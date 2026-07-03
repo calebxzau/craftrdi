@@ -1,0 +1,127 @@
+:host {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.app-shell {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #4fabe6;
+  color: #f5f7fa;
+}
+
+.scene-canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  outline: none;
+  touch-action: none;
+}
+
+.ui-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 20px;
+  pointer-events: none;
+}
+
+.top-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 8px;
+  background: rgba(16, 19, 27, 0.82);
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.22);
+  backdrop-filter: blur(18px);
+  pointer-events: auto;
+}
+
+.brand,
+.scene-status {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.brand {
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.brand-mark {
+  width: 12px;
+  height: 12px;
+  border: 3px solid #45d98c;
+  border-top-color: #ffcf4a;
+  border-right-color: #4cb9ff;
+}
+
+.scene-status {
+  color: #bbc2cd;
+  font-size: 12px;
+}
+
+.status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #45d98c;
+  box-shadow: 0 0 12px rgba(69, 217, 140, 0.8);
+}
+
+.scene-panel {
+  width: min(320px, calc(100vw - 40px));
+  margin-top: auto;
+  padding: 20px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 8px;
+  background: rgba(16, 19, 27, 0.86);
+  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.32);
+  backdrop-filter: blur(18px);
+  pointer-events: auto;
+}
+
+.eyebrow {
+  margin: 0 0 5px;
+  color: #70e1a6;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+h1 {
+  margin: 0;
+  font-size: 25px;
+  line-height: 1.2;
+}
+
+.description {
+  margin: 8px 0 18px;
+  color: #abb3c0;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+@media (max-width: 520px) {
+  .ui-overlay {
+    padding: 12px;
+  }
+
+  .scene-panel {
+    width: auto;
+  }
+
+  .scene-status {
+    display: none;
+  }
+}
