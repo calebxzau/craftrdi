@@ -1,0 +1,596 @@
+package calebxzau.craftrdi.client.window
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.hoverable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsHoveredAsState
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.input.pointer.*
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.FrameWindowScope
+import androidx.compose.ui.window.WindowPlacement
+import androidx.compose.ui.window.WindowState
+import calebxzau.craftrdi.client.account.AccountSessionStore
+import calebxzau.craftrdi.client.app.AppIcons
+import calebxzau.craftrdi.client.app.IconFontFamily
+import calebxzau.craftrdi.client.app.UIFontFamily
+import calebxzau.craftrdi.client.ui.PlayerHeadButton
+import calebxzau.craftrdi.client.ui.SimpleTooltip
+import calebxzau.craftrdi.client.util.baseRoundCornerRadius
+import org.koin.compose.koinInject
+import java.awt.*
+import kotlin.math.abs
+
+private val TitleBarHeight = 40.dp
+private val WindowButtonWidth = 46.dp
+private val EdgeResizeThickness = 6.dp
+private val CornerResizeSize = 10.dp
+
+private val TitleBarBackground = Color(0xFFF7F8FA)
+private val TitleBarDivider = Color(0xFFE1E4EA)
+private val TitleTextColor = Color(0xFF171A1F)
+private val WindowButtonColor = Color(0xFF3F4652)
+private val WindowButtonHover = Color(0xFFE9ECF2)
+private val CloseButtonHover = Color(0xFFE81123)
+private val ChromeIconButtonSize = 28.dp
+
+@Composable
+fun FrameWindowScope.WindowChrome(
+    windowState: WindowState,
+    minimumSize: Dimension,
+    onCloseRequest: () -> Unit,
+    onSwitchAccount: () -> Unit,
+    content: @Composable () -> Unit
+) {
+    val accountSessionStore = koinInject<AccountSessionStore>()
+    val accountSession by accountSessionStore.session.collectAsState()
+    val windowShape = if (windowState.placement == WindowPlacement.Floating) {
+        RoundedCornerShape(baseRoundCornerRadius)
+    } else {
+        RectangleShape
+    }
+
+    DisposableEffect(window, minimumSize) {
+        window.minimumSize = minimumSize
+        onDispose {}
+    }
+
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .clip(windowShape)
+            .background(Color.White)
+    ) {
+        Column(Modifier.fillMaxSize()) {
+            TitleBar(
+                window = window,
+                windowState = windowState,
+                accountName = accountSession?.account?.name ?: "请登录",
+                onCloseRequest = onCloseRequest,
+                onSwitchAccount = onSwitchAccount
+            )
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .weight(1f)
+            ) {
+                content()
+            }
+        }
+
+        if (windowState.placement == WindowPlacement.Floating) {
+            ResizeOverlay(window)
+        }
+    }
+}
+
+@Composable
+private fun TitleBar(
+    window: Window,
+    windowState: WindowState,
+    accountName: String,
+    onCloseRequest: () -> Unit,
+    onSwitchAccount: () -> Unit
+) {
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(TitleBarHeight)
+            .background(TitleBarBackground)
+    ) {
+        Row(
+            modifier = Modifier.fillMaxSize(),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Box(
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxHeight()
+                    .titleBarGestures(window, windowState),
+                contentAlignment = Alignment.CenterStart
+            ) {
+                Text(
+                    text = buildAnnotatedString {
+                        append("craft")
+                        withStyle(SpanStyle(fontWeight = FontWeight.Bold)) {
+                            append("rdi")
+                        }
+                    },
+                    modifier = Modifier.padding(start = 14.dp),
+                    color = TitleTextColor,
+                    fontFamily = UIFontFamily,
+                    fontSize = 18.sp
+                )
+            }
+
+            Row(
+                modifier = Modifier.padding(end = 10.dp),
+                horizontalArrangement = Arrangement.spacedBy(16.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                ChromeIconButton(
+                    icon = "\uDB80\uDF73",
+                    description = "Minecraft"
+                )
+                ChromeIconButton(
+                    icon = "\uF0E0",
+                    description = "邮件"
+                )
+                ChromeIconButton(
+                    icon = "\uF019",
+                    description = "下载"
+                )
+            }
+            Box(
+                modifier = Modifier
+                    .widthIn(max = 180.dp)
+                    .padding(horizontal = 10.dp,)
+            ) {
+                AccountMenu(
+                    accountName = accountName,
+                    onSwitchAccount = onSwitchAccount
+                )
+            }
+            WindowButton(
+                icon = AppIcons.Minimize,
+                description = "最小化",
+                onClick = { windowState.isMinimized = true }
+            )
+            WindowButton(
+                icon = if (windowState.placement == WindowPlacement.Maximized) {
+                    AppIcons.Restore
+                } else {
+                    AppIcons.Maximize
+                },
+                description = if (windowState.placement == WindowPlacement.Maximized) {
+                    "还原"
+                } else {
+                    "最大化"
+                },
+                onClick = windowState::toggleMaximized
+            )
+            WindowButton(
+                icon = AppIcons.Power,
+                description = "关闭",
+                closeButton = true,
+                onClick = onCloseRequest
+            )
+        }
+
+        Box(
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .fillMaxWidth()
+                .height(1.dp)
+                .background(TitleBarDivider)
+        )
+    }
+}
+
+@Composable
+private fun ChromeIconButton(
+    icon: String,
+    description: String,
+    onClick: () -> Unit = {}
+) {
+    SimpleTooltip(description) {
+        Surface(
+            onClick = onClick,
+            modifier = Modifier.size(ChromeIconButtonSize),
+            shape = CircleShape,
+            //color = Color.White,
+            contentColor = Color.Black,
+           // border = BorderStroke(1.dp, Color.Black)
+        ) {
+            Box(
+                modifier = Modifier.fillMaxSize(),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(
+                    text = icon,
+                    fontFamily = IconFontFamily,
+                    fontSize = 15.sp,
+                    color = Color.Black,
+                    maxLines = 1,
+                    softWrap = false
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun AccountMenu(
+    accountName: String,
+    onSwitchAccount: () -> Unit
+) {
+    var expanded by remember { mutableStateOf(false) }
+
+    Box {
+        PlayerHeadButton(
+            name = accountName,
+            skinImage = null,
+            avatarSize = 24.dp,
+            showName = true,
+            onClick = { expanded = true }
+        )
+        DropdownMenu(
+            expanded = expanded,
+            onDismissRequest = { expanded = false }
+        ) {
+            AccountMenuItem(
+                icon = "\uF007",
+                label = "个人信息",
+                onClick = {
+                    expanded = false
+                }
+            )
+            AccountMenuItem(
+                icon = "\uF2F5",
+                label = "切换账号",
+                onClick = {
+                    expanded = false
+                    onSwitchAccount()
+                }
+            )
+        }
+    }
+}
+
+@Composable
+private fun AccountMenuItem(
+    icon: String,
+    label: String,
+    onClick: () -> Unit
+) {
+    DropdownMenuItem(
+        text = {
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = icon,
+                    fontFamily = IconFontFamily,
+                    fontSize = 15.sp,
+                    color = MaterialTheme.colorScheme.primary
+                )
+                Text(
+                    text = label,
+                    style = MaterialTheme.typography.bodyMedium
+                )
+            }
+        },
+        onClick = onClick
+    )
+}
+
+@Composable
+private fun WindowButton(
+    icon: String,
+    description: String,
+    closeButton: Boolean = false,
+    onClick: () -> Unit
+) {
+    val interactionSource = remember { MutableInteractionSource() }
+    val hovered by interactionSource.collectIsHoveredAsState()
+    val background = when {
+        !hovered -> Color.Transparent
+        closeButton -> CloseButtonHover
+        else -> WindowButtonHover
+    }
+    val iconColor = if (hovered && closeButton) Color.White else WindowButtonColor
+
+    SimpleTooltip(description) {
+        Box(
+            modifier = Modifier
+                .size(WindowButtonWidth, TitleBarHeight)
+                .background(background)
+                .hoverable(interactionSource)
+                .pointerInput(onClick) {
+                    detectTapGestures {
+                        onClick()
+                    }
+                }
+                .semantics {
+                    contentDescription = description
+                    role = Role.Button
+                },
+            contentAlignment = Alignment.Center
+        ) {
+            Text(
+                text = icon,
+                color = iconColor,
+                fontFamily = IconFontFamily,
+                fontSize = 14.sp
+            )
+        }
+    }
+}
+
+private fun Modifier.titleBarGestures(
+    window: Window,
+    windowState: WindowState
+) = pointerInput(window, windowState) {
+    var initialMousePosition = Point()
+    var initialWindowPosition = Point()
+    var dragging = false
+    var moved = false
+    var lastClickAt = 0L
+
+    awaitPointerEventScope {
+        while (true) {
+            val event = awaitPointerEvent()
+            val change = event.changes.first()
+            val mousePosition = mousePositionOnScreen()
+            val pressed = !change.previousPressed && change.pressed
+            val released = change.previousPressed && !change.pressed
+
+            if (pressed && mousePosition != null) {
+                initialMousePosition = mousePosition
+                initialWindowPosition = Point(window.x, window.y)
+                dragging = windowState.placement == WindowPlacement.Floating
+                moved = false
+            }
+
+            if (
+                dragging &&
+                event.type == PointerEventType.Move &&
+                event.buttons.isPrimaryPressed &&
+                mousePosition != null
+            ) {
+                val deltaX = mousePosition.x - initialMousePosition.x
+                val deltaY = mousePosition.y - initialMousePosition.y
+                if (abs(deltaX) > 2 || abs(deltaY) > 2) {
+                    moved = true
+                }
+                window.setLocation(
+                    initialWindowPosition.x + deltaX,
+                    initialWindowPosition.y + deltaY
+                )
+            }
+
+            if (released) {
+                dragging = false
+                if (!moved) {
+                    val now = System.currentTimeMillis()
+                    if (now - lastClickAt <= 400) {
+                        windowState.toggleMaximized()
+                        lastClickAt = 0L
+                    } else {
+                        lastClickAt = now
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun BoxScope.ResizeOverlay(window: Window) {
+    Box(Modifier.fillMaxSize()) {
+        ResizeArea(
+            direction = ResizeDirection.Left,
+            modifier = Modifier
+                .align(Alignment.CenterStart)
+                .width(EdgeResizeThickness)
+                .fillMaxHeight(),
+            window = window
+        )
+        ResizeArea(
+            direction = ResizeDirection.Right,
+            modifier = Modifier
+                .align(Alignment.CenterEnd)
+                .width(EdgeResizeThickness)
+                .fillMaxHeight(),
+            window = window
+        )
+        ResizeArea(
+            direction = ResizeDirection.Top,
+            modifier = Modifier
+                .align(Alignment.TopCenter)
+                .fillMaxWidth()
+                .height(EdgeResizeThickness),
+            window = window
+        )
+        ResizeArea(
+            direction = ResizeDirection.Bottom,
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .fillMaxWidth()
+                .height(EdgeResizeThickness),
+            window = window
+        )
+        ResizeArea(
+            direction = ResizeDirection.TopLeft,
+            modifier = Modifier
+                .align(Alignment.TopStart)
+                .size(CornerResizeSize),
+            window = window
+        )
+        ResizeArea(
+            direction = ResizeDirection.TopRight,
+            modifier = Modifier
+                .align(Alignment.TopEnd)
+                .size(CornerResizeSize),
+            window = window
+        )
+        ResizeArea(
+            direction = ResizeDirection.BottomLeft,
+            modifier = Modifier
+                .align(Alignment.BottomStart)
+                .size(CornerResizeSize),
+            window = window
+        )
+        ResizeArea(
+            direction = ResizeDirection.BottomRight,
+            modifier = Modifier
+                .align(Alignment.BottomEnd)
+                .size(CornerResizeSize),
+            window = window
+        )
+    }
+}
+
+@Composable
+private fun ResizeArea(
+    direction: ResizeDirection,
+    modifier: Modifier,
+    window: Window
+) {
+    Box(
+        modifier = modifier
+            .pointerHoverIcon(PointerIcon(Cursor(direction.cursor)))
+            .resizeOnDrag(window, direction)
+    )
+}
+
+private fun Modifier.resizeOnDrag(
+    window: Window,
+    direction: ResizeDirection
+) = pointerInput(window, direction) {
+    var initialMousePosition = Point()
+    var initialWindowPosition = Point()
+    var initialWindowSize = Dimension()
+    var resizing = false
+
+    awaitPointerEventScope {
+        while (true) {
+            val event = awaitPointerEvent()
+            val change = event.changes.first()
+            val mousePosition = mousePositionOnScreen()
+            val pressed = !change.previousPressed && change.pressed
+
+            if (pressed && mousePosition != null) {
+                initialMousePosition = mousePosition
+                initialWindowPosition = Point(window.x, window.y)
+                initialWindowSize = Dimension(window.width, window.height)
+                resizing = true
+            }
+
+            if (!event.buttons.isPrimaryPressed || mousePosition == null) {
+                resizing = false
+            }
+
+            if (resizing && event.type == PointerEventType.Move && mousePosition != null) {
+                resizeWindow(
+                    window = window,
+                    direction = direction,
+                    initialMousePosition = initialMousePosition,
+                    initialWindowPosition = initialWindowPosition,
+                    initialWindowSize = initialWindowSize,
+                    mousePosition = mousePosition
+                )
+            }
+        }
+    }
+}
+
+private fun resizeWindow(
+    window: Window,
+    direction: ResizeDirection,
+    initialMousePosition: Point,
+    initialWindowPosition: Point,
+    initialWindowSize: Dimension,
+    mousePosition: Point
+) {
+    val deltaX = mousePosition.x - initialMousePosition.x
+    val deltaY = mousePosition.y - initialMousePosition.y
+    var x = initialWindowPosition.x
+    var y = initialWindowPosition.y
+    var width = initialWindowSize.width
+    var height = initialWindowSize.height
+
+    if (direction.left) {
+        width = (initialWindowSize.width - deltaX).coerceAtLeast(window.minimumSize.width)
+        x = initialWindowPosition.x + initialWindowSize.width - width
+    } else if (direction.right) {
+        width = (initialWindowSize.width + deltaX).coerceAtLeast(window.minimumSize.width)
+    }
+
+    if (direction.top) {
+        height = (initialWindowSize.height - deltaY).coerceAtLeast(window.minimumSize.height)
+        y = initialWindowPosition.y + initialWindowSize.height - height
+    } else if (direction.bottom) {
+        height = (initialWindowSize.height + deltaY).coerceAtLeast(window.minimumSize.height)
+    }
+
+    window.setBounds(x, y, width, height)
+}
+
+private fun WindowState.toggleMaximized() {
+    placement = if (placement == WindowPlacement.Maximized) {
+        WindowPlacement.Floating
+    } else {
+        WindowPlacement.Maximized
+    }
+}
+
+private fun mousePositionOnScreen(): Point? = MouseInfo.getPointerInfo()?.location
+
+private enum class ResizeDirection(
+    val cursor: Int,
+    val left: Boolean = false,
+    val top: Boolean = false,
+    val right: Boolean = false,
+    val bottom: Boolean = false
+) {
+    Left(Cursor.W_RESIZE_CURSOR, left = true),
+    Right(Cursor.E_RESIZE_CURSOR, right = true),
+    Top(Cursor.N_RESIZE_CURSOR, top = true),
+    Bottom(Cursor.S_RESIZE_CURSOR, bottom = true),
+    TopLeft(Cursor.NW_RESIZE_CURSOR, left = true, top = true),
+    TopRight(Cursor.NE_RESIZE_CURSOR, top = true, right = true),
+    BottomLeft(Cursor.SW_RESIZE_CURSOR, left = true, bottom = true),
+    BottomRight(Cursor.SE_RESIZE_CURSOR, right = true, bottom = true)
+}

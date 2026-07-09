@@ -1,0 +1,14 @@
+
+[database]
+host = "127.0.0.1"
+port = 27017
+name = "craftrdi"
+
+[jwt]
+issuer = "craftrdi"
+audience = "craftrdi-clients"
+realm = "CraftRDI"
+expiresInSeconds = 604800
+
+[storage]
+dataDir = "data"

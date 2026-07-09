@@ -1,0 +1,17 @@
+[versions]
+kotlin = "2.4.0"
+moddev = "2.0.141"
+minecraft = "1.20.1"
+forge = "47.4.20"
+parchment = "2023.09.03"
+mixin = "0.8.5"
+lwjgl = "3.3.2"
+
+[libraries]
+kotlin-stdlib = { module = "org.jetbrains.kotlin:kotlin-stdlib", version.ref = "kotlin" }
+lwjgl = { module = "org.lwjgl:lwjgl", version.ref = "lwjgl" }
+lwjgl-opengl = { module = "org.lwjgl:lwjgl-opengl", version.ref = "lwjgl" }
+
+[plugins]
+kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
+moddev-legacy-forge = { id = "net.neoforged.moddev.legacyforge", version.ref = "moddev" }

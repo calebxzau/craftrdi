@@ -1,0 +1,14 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "calebxzau.craftrdi.mc.mixin",
+  "compatibilityLevel": "JAVA_17",
+  "refmap": "craftrdi.mixins.refmap.json",
+  "mixins": [],
+  "client": [
+    "mTitleScreen"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
