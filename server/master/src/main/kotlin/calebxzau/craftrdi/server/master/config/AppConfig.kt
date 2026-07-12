@@ -11,9 +11,10 @@ data class AppConfig(
 
 @Serializable
 data class DatabaseConfig(
-    val host: String = "127.0.0.1",
-    val port: Int = 27017,
-    val name: String = "craftrdi"
+    val url: String = "jdbc:postgresql://127.0.0.1:5432/craftrdi",
+    val user: String = "craftrdi",
+    val password: String = "craftrdi",
+    val maximumPoolSize: Int = 10
 )
 
 @Serializable

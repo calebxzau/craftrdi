@@ -5,28 +5,15 @@ import calebxzau.craftrdi.server.master.account.LoginRequestContext
 import calebxzau.craftrdi.server.master.http.AuthError
 import calebxzau.craftrdi.server.master.http.RequestError
 import calebxzau.craftrdi.server.master.http.ok
-import calebxzau.craftrdi.shared.model.account.AccountLoginRequest
-import calebxzau.craftrdi.shared.model.account.AccountProfileUpdateRequest
-import calebxzau.craftrdi.shared.model.account.AccountRegisterRequest
-import calebxzau.craftrdi.shared.model.account.AccountResetPasswordByMsaRequest
-import calebxzau.craftrdi.shared.model.account.AccountSkinRequest
-import calebxzau.craftrdi.shared.model.account.MsaCredentialsDto
-import io.ktor.http.ContentType
-import io.ktor.http.HttpHeaders
-import io.ktor.server.application.ApplicationCall
-import io.ktor.server.auth.authenticate
-import io.ktor.server.auth.principal
-import io.ktor.server.auth.jwt.JWTPrincipal
-import io.ktor.server.plugins.origin
-import io.ktor.server.request.contentType
-import io.ktor.server.request.receive
-import io.ktor.server.request.queryParameters
-import io.ktor.server.routing.Route
-import io.ktor.server.routing.get
-import io.ktor.server.routing.post
-import io.ktor.server.routing.put
-import io.ktor.server.routing.route
-import org.bson.types.ObjectId
+import calebxzau.craftrdi.shared.model.account.*
+import io.ktor.http.*
+import io.ktor.server.application.*
+import io.ktor.server.auth.*
+import io.ktor.server.auth.jwt.*
+import io.ktor.server.plugins.*
+import io.ktor.server.request.*
+import io.ktor.server.routing.*
+import java.util.UUID
 
 fun Route.accountRoutes(accountService: AccountService) {
     route("/account") {
@@ -73,6 +60,12 @@ fun Route.accountRoutes(accountService: AccountService) {
                 val request = call.receiveJson<MsaCredentialsDto>()
                 call.ok(accountService.bindMsa(call.accountId(), request))
             }
+
+            delete("/me") {
+                val request = call.receiveJson<AccountDeleteRequest>()
+                accountService.deleteAccount(call.accountId(), request)
+                call.ok()
+            }
         }
     }
 }
@@ -87,17 +80,16 @@ private suspend inline fun <reified T : Any> ApplicationCall.receiveJson(): T {
 
 private fun ApplicationCall.loginContext(): LoginRequestContext =
     LoginRequestContext(
-        ip = request.origin.remoteHost,
+        ip = request.origin.remoteAddress,
         userAgent = request.headers[HttpHeaders.UserAgent]
     )
 
-private fun ApplicationCall.accountId(): ObjectId {
+private fun ApplicationCall.accountId(): UUID {
     val uid = principal<JWTPrincipal>()
         ?.payload
         ?.getClaim("uid")
         ?.asString()
-    if (uid.isNullOrBlank() || !ObjectId.isValid(uid)) {
-        throw AuthError("登录已失效，请重新登录")
-    }
-    return ObjectId(uid)
+    return uid
+        ?.let { runCatching { UUID.fromString(it) }.getOrNull() }
+        ?: throw AuthError("登录已失效，请重新登录")
 }

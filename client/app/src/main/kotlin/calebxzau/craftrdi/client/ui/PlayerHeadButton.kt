@@ -69,7 +69,7 @@ fun PlayerHeadButton(
 }
 
 @Composable
-private fun PlayerHeadImage(
+fun PlayerHeadImage(
     skinImage: ImageBitmap?,
     modifier: Modifier = Modifier
 ) {

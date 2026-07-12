@@ -4,8 +4,8 @@ import calebxzau.craftrdi.server.master.config.JwtConfig
 import com.auth0.jwt.JWT
 import com.auth0.jwt.algorithms.Algorithm
 import com.auth0.jwt.interfaces.JWTVerifier
-import org.bson.types.ObjectId
 import java.util.Date
+import java.util.UUID
 
 class JwtService(
     private val config: JwtConfig
@@ -23,11 +23,11 @@ class JwtService(
         builder.build()
     }
 
-    fun generateToken(accountId: ObjectId): String {
+    fun generateToken(accountId: UUID): String {
         val now = System.currentTimeMillis()
         val builder = JWT.create()
             .withIssuer(config.issuer)
-            .withClaim("uid", accountId.toHexString())
+            .withClaim("uid", accountId.toString())
             .withIssuedAt(Date(now))
 
         if (config.audience.isNotBlank()) {

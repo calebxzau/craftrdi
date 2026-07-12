@@ -24,6 +24,8 @@ include(
     ":app",
     ":assets:font",
     ":assets:image",
+    ":auth",
+    ":database",
     ":play",
     ":modpack",
     ":game",

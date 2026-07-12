@@ -1,6 +1,5 @@
 package calebxzau.craftrdi.client.screen.login
 
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -8,19 +7,31 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -28,53 +39,60 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import calebxzau.craftrdi.client.app.IconFontFamily
-import calebxzau.craftrdi.client.app.LocalAppBackgroundPainter
+import calebxzau.craftrdi.client.screen.register.RegisterMethod
 import calebxzau.craftrdi.client.ui.CircleIconButton
-import calebxzau.craftrdi.client.util.baseRoundCornerShape
+import calebxzau.craftrdi.client.ui.ScreenContentSize
+import calebxzau.craftrdi.client.ui.ScreenContentSurface
 import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
+import org.koin.compose.viewmodel.koinViewModel
+import org.koin.core.parameter.parametersOf
 
 @Serializable
-data object LoginRoute
+data class LoginRoute(val autoLogin: Boolean = true)
+
 @Composable
 fun LoginScreen(
-    onLogin: () -> Unit
+    autoLogin: Boolean,
+    onLogin: (String?) -> Unit,
+    onOpenRegister: (RegisterMethod) -> Unit,
+    viewModel: LoginViewModel = koinViewModel(parameters = { parametersOf(autoLogin) })
 ) {
-    var account by remember { mutableStateOf("") }
-    var password by remember { mutableStateOf("") }
-    var showPassword by remember { mutableStateOf(false) }
+    val state by viewModel.state.collectAsState()
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
-    val background = LocalAppBackgroundPainter.current
+    val passwordFocusRequester = remember { FocusRequester() }
+    var showRegisterMethodDialog by remember { mutableStateOf(false) }
+    var accountMenuExpanded by remember { mutableStateOf(false) }
     val showTodo: () -> Unit = {
         scope.launch {
             snackbarHostState.showSnackbar("暂未实现")
         }
     }
 
+    LaunchedEffect(viewModel) {
+        viewModel.events.collect { event ->
+            when (event) {
+                is LoginEvent.Success -> onLogin(event.warning)
+                is LoginEvent.Message -> snackbarHostState.showSnackbar(event.text)
+            }
+        }
+    }
+
     Box(modifier = Modifier.fillMaxSize()) {
-        Image(
-            painter = background,
-            contentDescription = null,
-            modifier = Modifier.fillMaxSize(),
-            contentScale = ContentScale.Crop
-        )
-        Surface(
-            modifier = Modifier
-                .align(Alignment.Center)
-                .fillMaxWidth(0.34f)
-                .fillMaxHeight(0.58f),
-            shape = baseRoundCornerShape,
-            color = MaterialTheme.colorScheme.surface.copy(alpha = 0.96f),
-            shadowElevation = 18.dp
+        ScreenContentSurface(
+            size = ScreenContentSize.SMALL
         ) {
             Column(
                 modifier = Modifier
@@ -98,39 +116,101 @@ fun LoginScreen(
                     verticalArrangement = Arrangement.spacedBy(14.dp),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
+                    Box(modifier = Modifier.fillMaxWidth()) {
+                        OutlinedTextField(
+                            value = state.account,
+                            onValueChange = viewModel::onAccountChanged,
+                            label = { Text("账号") },
+                            singleLine = true,
+                            enabled = !state.isLoading,
+                            isError = state.accountError != null,
+                            supportingText = state.accountError?.let { message ->
+                                { Text(message) }
+                            },
+                            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
+                            keyboardActions = KeyboardActions(
+                                onNext = { passwordFocusRequester.requestFocus() }
+                            ),
+                            trailingIcon = {
+                                Text(
+                                    text = "\uF078",
+                                    fontFamily = IconFontFamily,
+                                    color = MaterialTheme.colorScheme.primary,
+                                    modifier = Modifier.clickable(
+                                        enabled = !state.isLoading && state.savedAccounts.isNotEmpty()
+                                    ) {
+                                        accountMenuExpanded = !accountMenuExpanded
+                                    }
+                                )
+                            },
+                            textStyle = MaterialTheme.typography.bodyMedium,
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                        DropdownMenu(
+                            expanded = accountMenuExpanded && state.savedAccounts.isNotEmpty(),
+                            onDismissRequest = { accountMenuExpanded = false }
+                        ) {
+                            state.savedAccounts.forEach { account ->
+                                DropdownMenuItem(
+                                    text = { Text("${account.name} (${account.qq})") },
+                                    onClick = {
+                                        accountMenuExpanded = false
+                                        viewModel.selectSavedAccount(account)
+                                    },
+                                    trailingIcon = {
+                                        Text(
+                                            text = "\uF1F8",
+                                            fontFamily = IconFontFamily,
+                                            color = MaterialTheme.colorScheme.error,
+                                            modifier = Modifier.clickable(enabled = !state.isLoading) {
+                                                viewModel.deleteSavedAccount(account.qq)
+                                            }
+                                        )
+                                    },
+                                    enabled = !state.isLoading
+                                )
+                            }
+                        }
+                    }
                     OutlinedTextField(
-                        value = account,
-                        onValueChange = { account = it },
-                        label = { Text("账号") },
-                        singleLine = true,
-                        shape = baseRoundCornerShape,
-                        textStyle = MaterialTheme.typography.bodyMedium,
-                        modifier = Modifier.fillMaxWidth()
-                    )
-                    OutlinedTextField(
-                        value = password,
-                        onValueChange = { password = it },
+                        value = state.password,
+                        onValueChange = viewModel::onPasswordChanged,
                         label = { Text("密码") },
                         singleLine = true,
-                        shape = baseRoundCornerShape,
+                        enabled = !state.isLoading,
+                        isError = state.passwordError != null,
+                        supportingText = state.passwordError?.let { message ->
+                            { Text(message) }
+                        },
+                        keyboardOptions = KeyboardOptions(
+                            keyboardType = KeyboardType.Password,
+                            imeAction = ImeAction.Done
+                        ),
+                        keyboardActions = KeyboardActions(onDone = { viewModel.login() }),
+
                         textStyle = MaterialTheme.typography.bodyMedium,
-                        visualTransformation = if (showPassword) {
+                        visualTransformation = if (state.showPassword) {
                             VisualTransformation.None
                         } else {
                             PasswordVisualTransformation()
                         },
                         trailingIcon = {
                             Text(
-                                text = if (showPassword) "\uF06E" else "\uF070",
+                                text = if (state.showPassword) "\uF06E" else "\uF070",
                                 fontFamily = IconFontFamily,
                                 fontSize = 16.sp,
                                 color = MaterialTheme.colorScheme.primary,
                                 modifier = Modifier
                                     .padding(end = 8.dp)
-                                    .clickable { showPassword = !showPassword }
+                                    .clickable(
+                                        enabled = !state.isLoading,
+                                        onClick = viewModel::togglePasswordVisibility
+                                    )
                             )
                         },
-                        modifier = Modifier.fillMaxWidth()
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .focusRequester(passwordFocusRequester)
                     )
 
                     Row(
@@ -138,12 +218,9 @@ fun LoginScreen(
                         horizontalArrangement = Arrangement.Center,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        CircleIconButton(
-                            icon = "\uF2F6",
-                            label = "登录",
-                            size = 42.dp,
-                            contentPadding = PaddingValues(start = 14.dp, end = 18.dp),
-                            onClick = onLogin
+                        LoginSubmitButton(
+                            isLoading = state.isLoading,
+                            onClick = viewModel::login
                         )
                         Spacer(modifier = Modifier.width(10.dp))
                         CircleIconButton(
@@ -153,8 +230,15 @@ fun LoginScreen(
                             contentPadding = PaddingValues(start = 14.dp, end = 18.dp),
                             bgColor = MaterialTheme.colorScheme.secondaryContainer,
                             iconColor = MaterialTheme.colorScheme.onSecondaryContainer,
-                            onClick = showTodo
+                            enabled = !state.isLoading,
+                            onClick = { showRegisterMethodDialog = true }
                         )
+                    }
+
+                    if (state.isAutoLogin) {
+                        TextButton(onClick = viewModel::cancelAutoLogin) {
+                            Text("取消自动登录")
+                        }
                     }
 
                     CircleIconButton(
@@ -164,6 +248,7 @@ fun LoginScreen(
                         contentPadding = PaddingValues(start = 14.dp, end = 18.dp),
                         bgColor = MaterialTheme.colorScheme.tertiaryContainer,
                         iconColor = MaterialTheme.colorScheme.onTertiaryContainer,
+                        enabled = !state.isLoading,
                         onClick = showTodo
                     )
                 }
@@ -176,5 +261,69 @@ fun LoginScreen(
                 .align(Alignment.BottomCenter)
                 .padding(bottom = 24.dp)
         )
+    }
+
+    if (showRegisterMethodDialog) {
+        AlertDialog(
+            onDismissRequest = { showRegisterMethodDialog = false },
+            title = { Text("选择注册方式") },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        showRegisterMethodDialog = false
+                        onOpenRegister(RegisterMethod.MICROSOFT)
+                    }
+                ) {
+                    Text("微软正版账号注册")
+                }
+            },
+            dismissButton = {
+                OutlinedButton(
+                    onClick = {
+                        showRegisterMethodDialog = false
+                        onOpenRegister(RegisterMethod.STANDARD)
+                    }
+                ) {
+                    Text("普通账号注册")
+                }
+            }
+        )
+    }
+}
+
+@Composable
+private fun LoginSubmitButton(
+    isLoading: Boolean,
+    onClick: () -> Unit
+) {
+    TextButton(
+        onClick = onClick,
+        modifier = Modifier
+            .width(96.dp)
+            .height(42.dp),
+        enabled = !isLoading,
+        shape = RoundedCornerShape(percent = 50),
+        colors = ButtonDefaults.textButtonColors(
+            containerColor = MaterialTheme.colorScheme.primary,
+            contentColor = MaterialTheme.colorScheme.onPrimary,
+            disabledContainerColor = MaterialTheme.colorScheme.primary,
+            disabledContentColor = MaterialTheme.colorScheme.onPrimary
+        )
+    ) {
+        if (isLoading) {
+            CircularProgressIndicator(
+                modifier = Modifier.size(18.dp),
+                color = MaterialTheme.colorScheme.onPrimary,
+                strokeWidth = 2.dp
+            )
+        } else {
+            Text(
+                text = "\uF2F6",
+                fontFamily = IconFontFamily,
+                fontSize = 18.sp
+            )
+            Spacer(modifier = Modifier.width(8.dp))
+            Text("登录", style = MaterialTheme.typography.bodyMedium)
+        }
     }
 }

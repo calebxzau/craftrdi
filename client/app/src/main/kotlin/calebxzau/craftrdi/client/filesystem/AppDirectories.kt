@@ -8,6 +8,7 @@ object AppDirectories {
 
     val workingDir: Path = Path.of(System.getProperty("user.dir"))
     val configFile: Path = workingDir.resolve("config.toml")
+    val databaseFile: Path = workingDir.resolve("data.db")
     val userDataDir: Path = resolveUserDataDir()
     val minecraftDir: Path = workingDir.resolve("mc")
     val versionsDir: Path = minecraftDir.resolve("versions")

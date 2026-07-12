@@ -35,6 +35,7 @@ import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.FrameWindowScope
@@ -69,6 +70,7 @@ fun FrameWindowScope.WindowChrome(
     windowState: WindowState,
     minimumSize: Dimension,
     onCloseRequest: () -> Unit,
+    onOpenPersonalInfo: () -> Unit,
     onSwitchAccount: () -> Unit,
     content: @Composable () -> Unit
 ) {
@@ -96,7 +98,9 @@ fun FrameWindowScope.WindowChrome(
                 window = window,
                 windowState = windowState,
                 accountName = accountSession?.account?.name ?: "请登录",
+                isLoggedIn = accountSession != null,
                 onCloseRequest = onCloseRequest,
+                onOpenPersonalInfo = onOpenPersonalInfo,
                 onSwitchAccount = onSwitchAccount
             )
             Box(
@@ -119,7 +123,9 @@ private fun TitleBar(
     window: Window,
     windowState: WindowState,
     accountName: String,
+    isLoggedIn: Boolean,
     onCloseRequest: () -> Unit,
+    onOpenPersonalInfo: () -> Unit,
     onSwitchAccount: () -> Unit
 ) {
     Box(
@@ -178,6 +184,8 @@ private fun TitleBar(
             ) {
                 AccountMenu(
                     accountName = accountName,
+                    isLoggedIn = isLoggedIn,
+                    onOpenPersonalInfo = onOpenPersonalInfo,
                     onSwitchAccount = onSwitchAccount
                 )
             }
@@ -252,6 +260,8 @@ private fun ChromeIconButton(
 @Composable
 private fun AccountMenu(
     accountName: String,
+    isLoggedIn: Boolean,
+    onOpenPersonalInfo: () -> Unit,
     onSwitchAccount: () -> Unit
 ) {
     var expanded by remember { mutableStateOf(false) }
@@ -266,13 +276,16 @@ private fun AccountMenu(
         )
         DropdownMenu(
             expanded = expanded,
-            onDismissRequest = { expanded = false }
+            onDismissRequest = { expanded = false },
+            offset = DpOffset(0.dp, 12.dp),
         ) {
             AccountMenuItem(
                 icon = "\uF007",
                 label = "个人信息",
+                enabled = isLoggedIn,
                 onClick = {
                     expanded = false
+                    onOpenPersonalInfo()
                 }
             )
             AccountMenuItem(
@@ -291,6 +304,7 @@ private fun AccountMenu(
 private fun AccountMenuItem(
     icon: String,
     label: String,
+    enabled: Boolean = true,
     onClick: () -> Unit
 ) {
     DropdownMenuItem(
@@ -311,7 +325,9 @@ private fun AccountMenuItem(
                 )
             }
         },
-        onClick = onClick
+        onClick = onClick,
+        enabled = enabled,
+        modifier = Modifier.height(30.dp)
     )
 }
 

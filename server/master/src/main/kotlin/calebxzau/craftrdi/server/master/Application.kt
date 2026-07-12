@@ -3,12 +3,12 @@ package calebxzau.craftrdi.server.master
 import calebxzau.craftrdi.server.master.account.AccountRepository
 import calebxzau.craftrdi.server.master.account.AccountService
 import calebxzau.craftrdi.server.master.account.AuthLogRepository
-import calebxzau.craftrdi.server.master.account.LoginFailureLimiter
+import calebxzau.craftrdi.server.master.account.PasswordFailureLimiter
 import calebxzau.craftrdi.server.master.auth.JwtService
 import calebxzau.craftrdi.server.master.auth.configureAuthentication
 import calebxzau.craftrdi.server.master.config.AppConfigStore
 import calebxzau.craftrdi.server.master.di.serverModule
-import calebxzau.craftrdi.server.master.infra.mongo.MongoProvider
+import calebxzau.craftrdi.server.master.infra.postgres.DatabaseProvider
 import calebxzau.craftrdi.server.master.mojang.MojangProfileClient
 import calebxzau.craftrdi.server.master.plugins.configureCompression
 import calebxzau.craftrdi.server.master.plugins.configureLogging
@@ -20,7 +20,6 @@ import io.ktor.server.application.Application
 import io.ktor.server.application.ApplicationStopping
 import io.ktor.server.application.install
 import io.ktor.server.netty.EngineMain
-import kotlinx.coroutines.runBlocking
 import org.koin.ktor.plugin.Koin
 import org.koin.logger.slf4jLogger
 import java.nio.file.Files
@@ -34,29 +33,21 @@ fun Application.module() {
     val config = AppConfigStore.loadOrCreate()
     Files.createDirectories(Path.of(config.storage.dataDir))
 
-    val mongoProvider = MongoProvider(config.database)
-    val accountRepository = AccountRepository(mongoProvider.database)
-    val authLogRepository = AuthLogRepository(mongoProvider.database)
+    val databaseProvider = DatabaseProvider(config.database)
+    val accountRepository = AccountRepository()
+    val authLogRepository = AuthLogRepository()
     val jwtService = JwtService(config.jwt)
     val accountService = AccountService(
+        database = databaseProvider,
         accounts = accountRepository,
         authLogs = authLogRepository,
         mojangProfiles = MojangProfileClient(),
         jwtService = jwtService,
-        limiter = LoginFailureLimiter()
+        limiter = PasswordFailureLimiter()
     )
-    try {
-        runBlocking {
-            mongoProvider.ping()
-            accountRepository.ensureIndexes()
-        }
-    } catch (cause: Throwable) {
-        mongoProvider.close()
-        throw cause
-    }
 
     monitor.subscribe(ApplicationStopping) {
-        mongoProvider.close()
+        databaseProvider.close()
     }
 
     install(Koin) {
@@ -64,7 +55,7 @@ fun Application.module() {
         modules(
             serverModule(
                 config = config,
-                mongoProvider = mongoProvider,
+                databaseProvider = databaseProvider,
                 accountRepository = accountRepository,
                 authLogRepository = authLogRepository,
                 jwtService = jwtService,

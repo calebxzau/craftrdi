@@ -54,6 +54,11 @@ data class AccountResetPasswordByMsaRequest(
 )
 
 @Serializable
+data class AccountDeleteRequest(
+    val pwd: String
+)
+
+@Serializable
 data class AccountDto(
     val id: String,
     val name: String,

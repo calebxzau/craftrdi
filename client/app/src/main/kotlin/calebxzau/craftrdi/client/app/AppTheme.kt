@@ -1,6 +1,7 @@
 package calebxzau.craftrdi.client.app
 
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Shapes
 import androidx.compose.material3.Typography
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
@@ -8,6 +9,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.platform.Font
+import calebxzau.craftrdi.client.util.baseRoundCornerShape
 
 val UIFontFamily = FontFamily(
     Font("assets/fonts/oppo.ttf"),
@@ -21,6 +23,10 @@ val CodeFontFamily = FontFamily(
 )
 
 val IconFontFamily = FontFamily(Font("assets/fonts/symbolsnerdfont.ttf"))
+
+private val CraftrdiShapes = Shapes(
+    extraSmall = baseRoundCornerShape
+)
 
 private val CraftrdiLightColorScheme = lightColorScheme(
     primary = Color(0xFF386A1F),
@@ -111,6 +117,7 @@ fun AppTheme(content: @Composable () -> Unit) {
     MaterialTheme(
         colorScheme = CraftrdiLightColorScheme,
         typography = appTypography(),
+        shapes = CraftrdiShapes,
         content = content
     )
 }

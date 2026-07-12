@@ -1,109 +1,141 @@
 package calebxzau.craftrdi.server.master.account
 
 import calebxzau.craftrdi.shared.model.account.AccountClothDto
-import com.mongodb.MongoWriteException
-import com.mongodb.client.model.Filters.eq
-import com.mongodb.client.model.Filters.`in`
-import com.mongodb.client.model.IndexOptions
-import com.mongodb.client.model.Indexes
-import com.mongodb.client.model.Updates
-import com.mongodb.client.model.Updates.combine
-import com.mongodb.kotlin.client.coroutine.MongoDatabase
-import kotlinx.coroutines.flow.firstOrNull
-import kotlinx.coroutines.flow.toList
-import org.bson.codecs.pojo.annotations.BsonId
-import org.bson.types.ObjectId
+import org.jetbrains.exposed.v1.core.ColumnType
+import org.jetbrains.exposed.v1.core.ResultRow
+import org.jetbrains.exposed.v1.core.Table
+import org.jetbrains.exposed.v1.core.eq
+import org.jetbrains.exposed.v1.core.inList
+import org.jetbrains.exposed.v1.core.java.javaUUID
+import org.jetbrains.exposed.v1.jdbc.deleteWhere
+import org.jetbrains.exposed.v1.jdbc.insert
+import org.jetbrains.exposed.v1.jdbc.insertReturning
+import org.jetbrains.exposed.v1.jdbc.selectAll
+import org.jetbrains.exposed.v1.jdbc.update
+import org.jetbrains.exposed.v1.exceptions.ExposedSQLException
+import org.postgresql.util.PSQLException
 import java.util.UUID
 
-class AccountRepository(
-    database: MongoDatabase
-) {
-    private val collection = database.getCollection<AccountDocument>("account")
-
-    suspend fun ensureIndexes() {
-        collection.createIndex(
-            Indexes.ascending("name"),
-            IndexOptions().unique(true).name(NAME_INDEX)
-        )
-        collection.createIndex(
-            Indexes.ascending("qq"),
-            IndexOptions().unique(true).name(QQ_INDEX)
-        )
+class AccountRepository {
+    fun insert(account: NewAccount): AccountRecord = translateUniqueViolation {
+        AccountTable.insertReturning {
+            it[name] = account.name
+            it[qq] = account.qq
+            it[pwd] = account.pwd
+            it[msid] = account.msid
+            it[isSlim] = account.cloth.isSlim
+            it[skin] = account.cloth.skin
+            it[cape] = account.cloth.cape
+        }.single().toAccountRecord()
     }
 
-    suspend fun insert(account: AccountDocument) {
-        collection.insertOne(account)
-    }
+    fun findById(id: UUID): AccountRecord? =
+        AccountTable.selectAll()
+            .where { AccountTable.id eq id }
+            .singleOrNull()
+            ?.toAccountRecord()
 
-    suspend fun findById(id: ObjectId): AccountDocument? =
-        collection.find(eq("_id", id)).firstOrNull()
+    fun findByIdForUpdate(id: UUID): AccountRecord? =
+        AccountTable.selectAll()
+            .where { AccountTable.id eq id }
+            .forUpdate()
+            .singleOrNull()
+            ?.toAccountRecord()
 
-    suspend fun findByName(name: String): AccountDocument? =
-        collection.find(eq("name", name)).firstOrNull()
+    fun findByName(name: String): AccountRecord? =
+        AccountTable.selectAll()
+            .where { AccountTable.name eq name }
+            .singleOrNull()
+            ?.toAccountRecord()
 
-    suspend fun findByQq(qq: String): AccountDocument? =
-        collection.find(eq("qq", qq)).firstOrNull()
+    fun findByQq(qq: String): AccountRecord? =
+        AccountTable.selectAll()
+            .where { AccountTable.qq eq qq }
+            .singleOrNull()
+            ?.toAccountRecord()
 
-    suspend fun findByIds(ids: List<ObjectId>): List<AccountDocument> =
-        if (ids.isEmpty()) emptyList() else collection.find(`in`("_id", ids)).toList()
+    fun findByQqForUpdate(qq: String): AccountRecord? =
+        AccountTable.selectAll()
+            .where { AccountTable.qq eq qq }
+            .forUpdate()
+            .singleOrNull()
+            ?.toAccountRecord()
 
-    suspend fun findByNames(names: List<String>): List<AccountDocument> =
-        if (names.isEmpty()) emptyList() else collection.find(`in`("name", names)).toList()
+    fun findByIds(ids: List<UUID>): List<AccountRecord> =
+        if (ids.isEmpty()) {
+            emptyList()
+        } else {
+            AccountTable.selectAll()
+                .where { AccountTable.id inList ids }
+                .map { it.toAccountRecord() }
+        }
 
-    suspend fun findByLogin(usr: String): AccountDocument? {
-        if (ObjectId.isValid(usr)) {
-            findById(ObjectId(usr))?.let { return it }
+    fun findByNames(names: List<String>): List<AccountRecord> =
+        if (names.isEmpty()) {
+            emptyList()
+        } else {
+            AccountTable.selectAll()
+                .where { AccountTable.name inList names }
+                .map { it.toAccountRecord() }
+        }
+
+    fun findByLogin(usr: String): AccountRecord? {
+        runCatching { UUID.fromString(usr) }.getOrNull()?.let { id ->
+            findById(id)?.let { return it }
         }
         return findByQq(usr) ?: findByName(usr)
     }
 
-    suspend fun updateCloth(id: ObjectId, cloth: AccountClothDto) {
-        collection.updateOne(eq("_id", id), Updates.set(AccountDocument::cloth.name, cloth))
-    }
-
-    suspend fun updateProfile(id: ObjectId, name: String?, qq: String?, pwd: String?) {
-        val updates = buildList {
-            name?.let { add(Updates.set(AccountDocument::name.name, it)) }
-            qq?.let { add(Updates.set(AccountDocument::qq.name, it)) }
-            pwd?.let { add(Updates.set(AccountDocument::pwd.name, it)) }
-        }
-        if (updates.isNotEmpty()) {
-            collection.updateOne(eq("_id", id), combine(updates))
+    fun updateCloth(id: UUID, cloth: AccountClothDto) {
+        AccountTable.update({ AccountTable.id eq id }) {
+            it[isSlim] = cloth.isSlim
+            it[skin] = cloth.skin
+            it[cape] = cloth.cape
         }
     }
 
-    suspend fun updateMsa(id: ObjectId, msid: UUID, cloth: AccountClothDto) {
-        collection.updateOne(
-            eq("_id", id),
-            combine(
-                Updates.set(AccountDocument::msid.name, msid),
-                Updates.set(AccountDocument::cloth.name, cloth)
-            )
-        )
+    fun updateProfile(id: UUID, name: String?, qq: String?, pwd: String?) {
+        translateUniqueViolation {
+            AccountTable.update({ AccountTable.id eq id }) {
+                name?.let { value -> it[AccountTable.name] = value }
+                qq?.let { value -> it[AccountTable.qq] = value }
+                pwd?.let { value -> it[AccountTable.pwd] = value }
+            }
+        }
     }
 
-    suspend fun updatePassword(id: ObjectId, pwd: String) {
-        collection.updateOne(eq("_id", id), Updates.set(AccountDocument::pwd.name, pwd))
+    fun updateMsa(id: UUID, msid: UUID, cloth: AccountClothDto) {
+        translateUniqueViolation {
+            AccountTable.update({ AccountTable.id eq id }) {
+                it[AccountTable.msid] = msid
+                it[isSlim] = cloth.isSlim
+                it[skin] = cloth.skin
+                it[cape] = cloth.cape
+            }
+        }
     }
 
-    companion object {
-        const val NAME_INDEX = "account_name_unique"
-        const val QQ_INDEX = "account_qq_unique"
+    fun updatePassword(id: UUID, pwd: String) {
+        AccountTable.update({ AccountTable.id eq id }) {
+            it[AccountTable.pwd] = pwd
+        }
+    }
+
+    fun delete(id: UUID): Boolean =
+        AccountTable.deleteWhere { AccountTable.id eq id } == 1
+}
+
+class AuthLogRepository {
+    fun insert(log: AuthLogRecord) {
+        AuthLogTable.insert {
+            it[accountId] = log.accountId
+            it[ip] = log.ip
+            it[userAgent] = log.userAgent
+        }
     }
 }
 
-class AuthLogRepository(
-    database: MongoDatabase
-) {
-    private val collection = database.getCollection<AuthLogDocument>("auth_log")
-
-    suspend fun insert(log: AuthLogDocument) {
-        collection.insertOne(log)
-    }
-}
-
-data class AccountDocument(
-    @BsonId val id: ObjectId = ObjectId(),
+data class NewAccount(
     val name: String,
     val qq: String,
     val pwd: String,
@@ -111,20 +143,96 @@ data class AccountDocument(
     val cloth: AccountClothDto
 )
 
-data class AuthLogDocument(
-    val id: ObjectId = ObjectId(),
-    val accountId: ObjectId,
+data class AccountRecord(
+    val id: UUID,
+    val name: String,
+    val qq: String,
+    val pwd: String,
+    val msid: UUID?,
+    val cloth: AccountClothDto
+)
+
+data class AuthLogRecord(
+    val accountId: UUID,
     val ip: String,
     val userAgent: String?
 )
 
-fun MongoWriteException.duplicateFieldMessage(): String? {
-    val text = message ?: return null
-    return when {
-        AccountRepository.NAME_INDEX in text -> "昵称被占用"
-        AccountRepository.QQ_INDEX in text -> "QQ被占用"
-        "name" in text -> "昵称被占用"
-        "qq" in text -> "QQ被占用"
-        else -> null
-    }
+class AccountUniqueViolation(
+    val field: AccountUniqueField,
+    cause: Throwable
+) : RuntimeException(cause)
+
+enum class AccountUniqueField {
+    NAME,
+    QQ,
+    MSID
 }
+
+private object AccountTable : Table("account") {
+    val id = javaUUID("id").databaseGenerated()
+    val name = varchar("name", 24)
+    val qq = varchar("qq", 10)
+    val pwd = varchar("pwd", 16)
+    val msid = javaUUID("msid").nullable()
+    val isSlim = bool("is_slim")
+    val skin = text("skin")
+    val cape = text("cape").nullable()
+
+    override val primaryKey = PrimaryKey(id)
+}
+
+private object AuthLogTable : Table("auth_log") {
+    val id = javaUUID("id").databaseGenerated()
+    val accountId = javaUUID("account_id")
+    val ip = registerColumn<String>("ip", InetColumnType())
+    val userAgent = text("user_agent").nullable()
+
+    override val primaryKey = PrimaryKey(id)
+}
+
+private class InetColumnType : ColumnType<String>() {
+    override fun sqlType(): String = "INET"
+
+    override fun valueFromDB(value: Any): String = value.toString()
+
+    override fun parameterMarker(value: String?): String = "?::inet"
+}
+
+private fun ResultRow.toAccountRecord(): AccountRecord =
+    AccountRecord(
+        id = this[AccountTable.id],
+        name = this[AccountTable.name],
+        qq = this[AccountTable.qq],
+        pwd = this[AccountTable.pwd],
+        msid = this[AccountTable.msid],
+        cloth = AccountClothDto(
+            isSlim = this[AccountTable.isSlim],
+            skin = this[AccountTable.skin],
+            cape = this[AccountTable.cape]
+        )
+    )
+
+private inline fun <T> translateUniqueViolation(block: () -> T): T =
+    try {
+        block()
+    } catch (cause: ExposedSQLException) {
+        val field = when (cause.constraintName()) {
+            ACCOUNT_NAME_UNIQUE -> AccountUniqueField.NAME
+            ACCOUNT_QQ_UNIQUE -> AccountUniqueField.QQ
+            ACCOUNT_MSID_UNIQUE -> AccountUniqueField.MSID
+            else -> throw cause
+        }
+        throw AccountUniqueViolation(field, cause)
+    }
+
+private fun Throwable.constraintName(): String? =
+    generateSequence(this) { it.cause }
+        .filterIsInstance<PSQLException>()
+        .firstOrNull()
+        ?.serverErrorMessage
+        ?.constraint
+
+private const val ACCOUNT_NAME_UNIQUE = "account_name_unique"
+private const val ACCOUNT_QQ_UNIQUE = "account_qq_unique"
+private const val ACCOUNT_MSID_UNIQUE = "account_msid_unique"

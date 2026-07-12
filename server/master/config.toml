@@ -1,8 +1,9 @@
 
 [database]
-host = "127.0.0.1"
-port = 27017
-name = "craftrdi"
+url = "jdbc:postgresql://127.0.0.1:5432/craftrdi"
+user = "craftrdi"
+password = "craftrdi"
+maximumPoolSize = 10
 
 [jwt]
 issuer = "craftrdi"

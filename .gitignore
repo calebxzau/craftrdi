@@ -5,3 +5,5 @@
 **/out/
 **/run/
 *.iml
+.codex
+.agents

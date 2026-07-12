@@ -8,3 +8,55 @@
 2026-07-09 13:07:53.571 INFO  [main] [Koin] - Started 7 definitions in 2.799 ms
 2026-07-09 13:07:53.799 INFO  [main] Application - Application started in 1.22 seconds.
 2026-07-09 13:07:53.986 INFO  [main] Application - Responding at http://127.0.0.1:65100
+2026-07-10 13:45:04.237 INFO  [eventLoopGroupProxy-4-1] Application - [32m200 OK[m: [36mPOST[m - /account/login in 308ms
+2026-07-10 21:55:15.860 INFO  [main] org.mongodb.driver.client - MongoClient with metadata {"driver": {"name": "mongo-java-driver|kotlin|reactive-streams", "version": "5.8.0"}, "os": {"type": "Windows", "name": "Windows 11", "architecture": "amd64", "version": "10.0"}, "platform": "Java/Azul Systems, Inc./25.0.3+9-LTS|kotlin/2.4.0"} created with settings MongoClientSettings{readPreference=primary, writeConcern=WriteConcern{w=null, wTimeout=null ms, journal=null}, retryWrites=true, retryReads=true, readConcern=ReadConcern{level=null}, credential=null, transportSettings=null, commandListeners=[], codecRegistry=ProvidersCodecRegistry{codecProviders=[ValueCodecProvider{}, BsonValueCodecProvider{}, DBRefCodecProvider{}, DBObjectCodecProvider{}, DocumentCodecProvider{}, CollectionCodecProvider{}, IterableCodecProvider{}, MapCodecProvider{}, GeoJsonCodecProvider{}, GridFSFileCodecProvider{}, Jsr310CodecProvider{}, JsonObjectCodecProvider{}, BsonCodecProvider{}, com.mongodb.client.model.mql.ExpressionCodecProvider@1fde4f40, com.mongodb.Jep395RecordCodecProvider@49cf9028, com.mongodb.KotlinCodecProvider@2b61a019, EnumCodecProvider{}]}, loggerSettings=LoggerSettings{maxDocumentLength=1000}, clusterSettings={hosts=[127.0.0.1:27017], srvServiceName=mongodb, mode=SINGLE, requiredClusterType=UNKNOWN, requiredReplicaSetName='null', serverSelector='null', clusterListeners='[]', serverSelectionTimeout='30000 ms', localThreshold='15 ms'}, socketSettings=SocketSettings{connectTimeoutMS=10000, readTimeoutMS=0, receiveBufferSize=0, proxySettings=ProxySettings{host=null, port=null, username=null, password=null}}, heartbeatSocketSettings=SocketSettings{connectTimeoutMS=10000, readTimeoutMS=10000, receiveBufferSize=0, proxySettings=ProxySettings{host=null, port=null, username=null, password=null}}, connectionPoolSettings=ConnectionPoolSettings{maxSize=100, minSize=0, maxWaitTimeMS=120000, maxConnectionLifeTimeMS=0, maxConnectionIdleTimeMS=0, maintenanceInitialDelayMS=0, maintenanceFrequencyMS=60000, connectionPoolListeners=[], maxConnecting=2}, serverSettings=ServerSettings{heartbeatFrequencyMS=10000, minHeartbeatFrequencyMS=500, serverMonitoringMode=AUTO, serverListeners='[]', serverMonitorListeners='[]'}, sslSettings=SslSettings{enabled=false, invalidHostNameAllowed=false, context=null}, applicationName='null', compressorList=[], uuidRepresentation=STANDARD, serverApi=null, autoEncryptionSettings=null, dnsClient=null, inetAddressResolver=null, contextProvider=null, timeoutMS=null}
+2026-07-10 21:55:15.878 INFO  [cluster-6a50f9c398c473c1d6ae5b1c-127.0.0.1:27017] org.mongodb.driver.cluster - Monitor thread successfully connected to server with description ServerDescription{address=127.0.0.1:27017, type=STANDALONE, cryptd=false, state=CONNECTED, ok=true, minWireVersion=0, maxWireVersion=21, maxDocumentSize=16777216, logicalSessionTimeoutMinutes=30, roundTripTimeNanos=26577800, minRoundTripTimeNanos=0}
+2026-07-10 21:55:16.239 INFO  [main] [Koin] - Started 7 definitions in 3.671 ms
+2026-07-10 21:55:16.547 INFO  [main] Application - Application started in 1.357 seconds.
+2026-07-10 21:55:16.762 INFO  [main] Application - Responding at http://127.0.0.1:65100
+2026-07-10 21:56:30.800 INFO  [eventLoopGroupProxy-4-1] Application - [32m200 OK[m: [36mPOST[m - /account/register in 1165ms
+2026-07-11 16:00:29.992 INFO  [main] com.zaxxer.hikari.HikariDataSource - craftrdi-postgres - Starting...
+2026-07-11 16:00:30.179 INFO  [main] com.zaxxer.hikari.pool.HikariPool - craftrdi-postgres - Added connection org.postgresql.jdbc.PgConnection@511505e7
+2026-07-11 16:00:30.182 INFO  [main] com.zaxxer.hikari.HikariDataSource - craftrdi-postgres - Start completed.
+2026-07-11 16:00:30.562 INFO  [main] org.flywaydb.core.FlywayExecutor - Database: jdbc:postgresql://127.0.0.1:5432/craftrdi (PostgreSQL 18.4)
+2026-07-11 16:00:30.628 INFO  [main] o.f.c.i.schemahistory.JdbcTableSchemaHistory - Schema history table "public"."flyway_schema_history" does not exist yet
+2026-07-11 16:00:30.633 INFO  [main] org.flywaydb.core.internal.command.DbValidate - Successfully validated 1 migration (execution time 00:00.020s)
+2026-07-11 16:00:30.651 INFO  [main] o.f.c.i.schemahistory.JdbcTableSchemaHistory - Creating Schema History table "public"."flyway_schema_history" ...
+2026-07-11 16:00:30.702 INFO  [main] org.flywaydb.core.internal.command.DbMigrate - Current version of schema "public": << Empty Schema >>
+2026-07-11 16:00:30.716 INFO  [main] org.flywaydb.core.internal.command.DbMigrate - Migrating schema "public" to version "1 - create account schema"
+2026-07-11 16:00:30.751 INFO  [main] org.flywaydb.core.internal.command.DbMigrate - Successfully applied 1 migration to schema "public", now at version v1 (execution time 00:00.014s)
+2026-07-11 16:00:31.051 INFO  [main] [Koin] - Started 6 definitions in 2.889 ms
+2026-07-11 16:00:31.308 INFO  [main] Application - Application started in 1.867 seconds.
+2026-07-11 16:00:31.540 INFO  [main] Application - Responding at http://127.0.0.1:65100
+2026-07-11 16:36:35.927 INFO  [eventLoopGroupProxy-4-1] Application - [32m200 OK[m: [36mPOST[m - /account/register in 245ms
+2026-07-11 17:33:12.502 WARN  [craftrdi-postgres:housekeeper] com.zaxxer.hikari.pool.HikariPool - craftrdi-postgres - Thread starvation or clock leap detected (housekeeper delta=19m11s595ms253µs600ns).
+2026-07-11 18:56:06.878 WARN  [craftrdi-postgres:housekeeper] com.zaxxer.hikari.pool.HikariPool - craftrdi-postgres - Thread starvation or clock leap detected (housekeeper delta=1h22m54s377ms68µs400ns).
+2026-07-11 19:00:06.614 WARN  [craftrdi-postgres:housekeeper] com.zaxxer.hikari.pool.HikariPool - craftrdi-postgres - Thread starvation or clock leap detected (housekeeper delta=3m59s736ms21µs800ns).
+2026-07-11 19:39:01.484 INFO  [eventLoopGroupProxy-4-2] Application - [32m200 OK[m: [36mPOST[m - /account/login in 81ms
+2026-07-11 19:50:32.837 INFO  [eventLoopGroupProxy-4-3] Application - [32m200 OK[m: [36mPOST[m - /account/login in 28ms
+2026-07-11 19:51:33.513 INFO  [eventLoopGroupProxy-4-4] Application - [32m200 OK[m: [36mPOST[m - /account/login in 15ms
+2026-07-11 20:17:24.517 INFO  [eventLoopGroupProxy-4-5] Application - [32m200 OK[m: [36mPOST[m - /account/login in 17ms
+2026-07-11 20:38:09.364 INFO  [eventLoopGroupProxy-4-6] Application - [32m200 OK[m: [36mPOST[m - /account/login in 21ms
+2026-07-11 20:47:08.844 INFO  [eventLoopGroupProxy-4-7] Application - [32m200 OK[m: [36mPOST[m - /account/login in 20ms
+2026-07-11 21:22:20.240 INFO  [eventLoopGroupProxy-4-8] Application - [32m200 OK[m: [36mPOST[m - /account/login in 279ms
+2026-07-11 21:36:14.911 INFO  [eventLoopGroupProxy-4-9] Application - [32m200 OK[m: [36mPOST[m - /account/login in 35ms
+2026-07-11 22:36:50.774 INFO  [eventLoopGroupProxy-4-10] Application - [32m200 OK[m: [36mPOST[m - /account/login in 39ms
+2026-07-11 22:37:00.964 INFO  [eventLoopGroupProxy-4-10] Application - [32m200 OK[m: [36mPUT[m - /account/profile in 207ms
+2026-07-11 22:37:11.594 INFO  [eventLoopGroupProxy-4-10] Application - [32m200 OK[m: [36mPUT[m - /account/profile in 15ms
+2026-07-11 22:37:22.857 INFO  [eventLoopGroupProxy-4-10] Application - [32m200 OK[m: [36mPUT[m - /account/profile in 16ms
+2026-07-11 23:18:09.484 INFO  [eventLoopGroupProxy-4-11] Application - [32m200 OK[m: [36mPOST[m - /account/login in 20ms
+2026-07-12 09:51:38.708 WARN  [craftrdi-postgres:housekeeper] com.zaxxer.hikari.pool.PoolBase - craftrdi-postgres - Failed to validate connection org.postgresql.jdbc.PgConnection@2559ba5b (This connection has been closed.). Possibly consider using a shorter maxLifetime value.
+2026-07-12 09:51:38.710 WARN  [craftrdi-postgres:housekeeper] com.zaxxer.hikari.pool.HikariPool - craftrdi-postgres - Thread starvation or clock leap detected (housekeeper delta=10h32m48s246ms323µs200ns).
+2026-07-12 09:57:58.955 INFO  [KtorShutdownHook] com.zaxxer.hikari.HikariDataSource - craftrdi-postgres - Shutdown initiated...
+2026-07-12 09:57:58.962 INFO  [KtorShutdownHook] com.zaxxer.hikari.HikariDataSource - craftrdi-postgres - Shutdown completed.
+2026-07-12 11:15:55.910 INFO  [main] com.zaxxer.hikari.HikariDataSource - craftrdi-postgres - Starting...
+2026-07-12 11:15:56.087 INFO  [main] com.zaxxer.hikari.pool.HikariPool - craftrdi-postgres - Added connection org.postgresql.jdbc.PgConnection@51b1a8f6
+2026-07-12 11:15:56.088 INFO  [main] com.zaxxer.hikari.HikariDataSource - craftrdi-postgres - Start completed.
+2026-07-12 11:15:56.508 INFO  [main] org.flywaydb.core.FlywayExecutor - Database: jdbc:postgresql://127.0.0.1:5432/craftrdi (PostgreSQL 18.4)
+2026-07-12 11:15:56.589 INFO  [main] org.flywaydb.core.internal.command.DbValidate - Successfully validated 1 migration (execution time 00:00.034s)
+2026-07-12 11:15:56.616 INFO  [main] org.flywaydb.core.internal.command.DbMigrate - Current version of schema "public": 1
+2026-07-12 11:15:56.623 INFO  [main] org.flywaydb.core.internal.command.DbMigrate - Schema "public" is up to date. No migration necessary.
+2026-07-12 11:15:56.878 INFO  [main] [Koin] - Started 6 definitions in 3.338 ms
+2026-07-12 11:15:57.213 INFO  [main] Application - Application started in 1.941 seconds.
+2026-07-12 11:15:57.452 INFO  [main] Application - Responding at http://127.0.0.1:65100
+2026-07-12 11:17:13.251 INFO  [eventLoopGroupProxy-4-1] Application - [32m200 OK[m: [36mPOST[m - /account/login in 238ms

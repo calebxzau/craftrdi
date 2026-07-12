@@ -1,0 +1,25 @@
+CREATE TABLE saved_account (
+    qq TEXT NOT NULL PRIMARY KEY,
+    name TEXT NOT NULL,
+    password TEXT NOT NULL,
+    last_success_at INTEGER NOT NULL,
+    is_last_logged INTEGER NOT NULL DEFAULT 0
+);
+
+selectAll:
+SELECT qq, name, password, last_success_at, is_last_logged
+FROM saved_account
+ORDER BY last_success_at DESC;
+
+clearLastLogged:
+UPDATE saved_account
+SET is_last_logged = 0
+WHERE is_last_logged = 1;
+
+upsertAccount:
+INSERT OR REPLACE INTO saved_account(qq, name, password, last_success_at, is_last_logged)
+VALUES (?, ?, ?, ?, 1);
+
+deleteByQq:
+DELETE FROM saved_account
+WHERE qq = ?;

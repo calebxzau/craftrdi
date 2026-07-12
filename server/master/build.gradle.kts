@@ -40,11 +40,20 @@ dependencies {
     implementation(libs.koin.core)
     implementation(libs.koin.ktor)
     implementation(libs.koin.logger.slf4j)
-    implementation(libs.mongodb.driver.kotlin.coroutine)
+    implementation(libs.exposed.core)
+    implementation(libs.exposed.jdbc)
+    implementation(libs.hikari)
+    implementation(libs.flyway.core)
+    implementation(libs.flyway.postgresql)
+    implementation(libs.postgresql)
     implementation(libs.kotlin.logging)
     implementation(libs.logback.classic)
     implementation(libs.tomlkt)
     implementation(libs.zstd.jni)
+    testImplementation(kotlin("test-junit5"))
+    testImplementation(libs.testcontainers.postgresql)
+    testImplementation(libs.testcontainers.junit.jupiter)
+    testRuntimeOnly(libs.junit.jupiter.engine)
 }
 
 application {
@@ -70,4 +79,8 @@ tasks.withType<JavaExec>().configureEach {
     doFirst {
         runDir.mkdirs()
     }
+}
+
+tasks.test {
+    useJUnitPlatform()
 }

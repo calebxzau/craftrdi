@@ -1,5 +1,3 @@
-import org.gradle.api.internal.artifacts.dsl.dependencies.DependenciesExtensionModule.module
-
 plugins {
     alias(libs.plugins.kotlin.jvm)
     alias(libs.plugins.kotlin.serialization)
@@ -9,7 +7,10 @@ plugins {
 }
 
 dependencies {
+    implementation(project(":auth"))
+    implementation(project(":database"))
     implementation(project(":play"))
+    implementation(project(":server-api"))
     implementation(project(":shared:model"))
     implementation(compose.desktop.currentOs)
     implementation(libs.compose.material3)
@@ -29,9 +30,18 @@ dependencies {
     implementation(libs.koin.compose.viewmodel)
     implementation(libs.kotlin.logging)
     implementation(libs.tomlkt)
+    implementation(libs.lwjgl)
+    implementation(libs.lwjgl.glfw)
+    implementation(libs.lwjgl.opengl)
+    implementation(libs.joml)
     runtimeOnly(project(":assets:font"))
     runtimeOnly(project(":assets:image"))
     runtimeOnly(libs.logback.classic)
+    runtimeOnly("org.lwjgl:lwjgl:${libs.versions.lwjgl.get()}:natives-windows")
+    runtimeOnly("org.lwjgl:lwjgl-glfw:${libs.versions.lwjgl.get()}:natives-windows")
+    runtimeOnly("org.lwjgl:lwjgl-opengl:${libs.versions.lwjgl.get()}:natives-windows")
+    testImplementation(kotlin("test"))
+    testImplementation(libs.kotlinx.coroutines.test)
 }
 
 compose.desktop {

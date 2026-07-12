@@ -62,6 +62,7 @@ fun CircleIconButton(
     tooltip: String? = label,
     tooltipAnchorPosition: TooltipAnchorPosition = TooltipAnchorPosition.Below,
     size: Dp = 36.dp,
+    iconFontScale: Float = 0.5f,
     contentPadding: PaddingValues = ButtonDefaults.TextButtonContentPadding,
     bgColor: Color = MaterialTheme.colorScheme.primary,
     iconColor: Color = MaterialTheme.colorScheme.onPrimary,
@@ -70,7 +71,7 @@ fun CircleIconButton(
     onClick: () -> Unit
 ) {
     val inlineLabel = label?.takeIf { it.isNotBlank() }
-    val iconFontSize = remember(size) { (size.value * 0.5f).sp }
+    val iconFontSize = remember(size, iconFontScale) { (size.value * iconFontScale).sp }
 
     if (showText && inlineLabel != null) {
         BoxWithConstraints {

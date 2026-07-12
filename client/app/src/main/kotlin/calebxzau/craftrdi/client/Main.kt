@@ -16,8 +16,10 @@ import calebxzau.craftrdi.client.app.AppBackgroundProvider
 import calebxzau.craftrdi.client.app.AppTheme
 import calebxzau.craftrdi.client.app.appModule
 import calebxzau.craftrdi.client.config.AppConfigStore
+import calebxzau.craftrdi.client.database.SavedAccountStore
 import calebxzau.craftrdi.client.filesystem.AppDirectories
 import calebxzau.craftrdi.client.screen.login.LoginRoute
+import calebxzau.craftrdi.client.screen.personal.PersonalInfoRoute
 import calebxzau.craftrdi.client.util.loadImageBitmap
 import calebxzau.craftrdi.client.window.WindowChrome
 import io.ktor.client.HttpClient
@@ -55,6 +57,7 @@ fun main() {
         }
         val closeApplication = {
             logger.info { "Stopping craftrdi" }
+            koinApplication.koin.get<SavedAccountStore>().close()
             httpClient.close()
             koinApplication.close()
             exitApplication()
@@ -75,8 +78,13 @@ fun main() {
                         windowState = windowState,
                         minimumSize = minimumSize,
                         onCloseRequest = closeApplication,
+                        onOpenPersonalInfo = {
+                            navController.navigate(PersonalInfoRoute) {
+                                launchSingleTop = true
+                            }
+                        },
                         onSwitchAccount = {
-                            navController.navigate(LoginRoute) {
+                            navController.navigate(LoginRoute(autoLogin = false)) {
                                 popUpTo<LoginRoute> { inclusive = true }
                                 launchSingleTop = true
                             }

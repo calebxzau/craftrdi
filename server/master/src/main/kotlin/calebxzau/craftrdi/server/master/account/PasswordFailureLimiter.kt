@@ -1,12 +1,12 @@
 package calebxzau.craftrdi.server.master.account
 
-import org.bson.types.ObjectId
+import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
 
-class LoginFailureLimiter {
-    private val windows = ConcurrentHashMap<ObjectId, FailureWindow>()
+class PasswordFailureLimiter {
+    private val windows = ConcurrentHashMap<UUID, FailureWindow>()
 
-    fun isBlocked(accountId: ObjectId): Boolean {
+    fun isBlocked(accountId: UUID): Boolean {
         val window = windows[accountId] ?: return false
         if (window.isExpired()) {
             windows.remove(accountId, window)
@@ -15,7 +15,7 @@ class LoginFailureLimiter {
         return window.count >= MAX_FAILURES
     }
 
-    fun recordFailure(accountId: ObjectId) {
+    fun recordFailure(accountId: UUID) {
         val now = System.currentTimeMillis()
         windows.compute(accountId) { _, current ->
             if (current == null || current.isExpired(now)) {
@@ -26,7 +26,7 @@ class LoginFailureLimiter {
         }
     }
 
-    fun clear(accountId: ObjectId) {
+    fun clear(accountId: UUID) {
         windows.remove(accountId)
     }
 
@@ -40,6 +40,6 @@ class LoginFailureLimiter {
 
     companion object {
         private const val MAX_FAILURES = 5
-        private const val WINDOW_MILLIS = 60 * 60 * 1000L
+        private const val WINDOW_MILLIS = 10 * 60 * 1000L
     }
 }
