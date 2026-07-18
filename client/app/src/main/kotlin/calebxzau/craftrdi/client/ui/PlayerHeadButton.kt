@@ -26,7 +26,7 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import calebxzau.craftrdi.client.util.loadImageBitmap
 
-private const val DefaultSkinPath = "assets/images/steve_skin.png"
+internal const val DefaultSkinPath = "assets/images/steve_skin.png"
 
 @Composable
 fun PlayerHeadButton(

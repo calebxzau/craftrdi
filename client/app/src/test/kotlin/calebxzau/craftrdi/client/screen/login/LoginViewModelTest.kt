@@ -1,8 +1,10 @@
 package calebxzau.craftrdi.client.screen.login
 
+import calebxzau.craftrdi.client.account.AccountAuthCoordinator
 import calebxzau.craftrdi.client.account.AccountSessionStore
 import calebxzau.craftrdi.client.database.SavedAccount
 import calebxzau.craftrdi.client.database.SavedAccountStore
+import calebxzau.craftrdi.client.hwspec.HwSpecSource
 import calebxzau.craftrdi.client.serverapi.AccountApi
 import calebxzau.craftrdi.client.serverapi.ApiFailureKind
 import calebxzau.craftrdi.client.serverapi.ApiResult
@@ -13,6 +15,7 @@ import calebxzau.craftrdi.shared.model.account.AccountLoginResponse
 import calebxzau.craftrdi.shared.model.account.AccountProfileUpdateRequest
 import calebxzau.craftrdi.shared.model.account.AccountRegisterRequest
 import calebxzau.craftrdi.shared.model.account.AccountDeleteRequest
+import calebxzau.craftrdi.shared.model.system.HwSpec
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -23,6 +26,7 @@ import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -33,7 +37,24 @@ import kotlin.test.assertTrue
 @OptIn(ExperimentalCoroutinesApi::class)
 class LoginViewModelTest {
     @Test
-    fun loadsLastAccountAndAutomaticallyLogsInOnce() = runViewModelTest {
+    fun sendsHardwareSpecWithLoginRequest() = runViewModelTest {
+        val api = FakeAccountApi(ApiResult.Success(loginResponse()))
+        val hardwareSpec = hwSpec()
+        val viewModel = createViewModel(
+            api = api,
+            hwSpecSource = HwSpecSource { Result.success(hardwareSpec) }
+        )
+
+        viewModel.onAccountChanged("player")
+        viewModel.onPasswordChanged("secret")
+        viewModel.login()
+        advanceUntilIdle()
+
+        assertEquals(hardwareSpec, api.requests.single().hwSpec)
+    }
+
+    @Test
+    fun observesBackgroundAutomaticLoginWithoutEmittingPageSuccess() = runViewModelTest {
         val savedAccount = savedAccount()
         val savedAccountStore = FakeSavedAccountStore(listOf(savedAccount))
         val api = FakeAccountApi(ApiResult.Success(loginResponse(name = "Canonical")))
@@ -57,11 +78,11 @@ class LoginViewModelTest {
             ),
             savedAccountStore.recorded.single()
         )
-        assertIs<LoginEvent.Success>(viewModel.events.first())
+        assertNull(withTimeoutOrNull(1) { viewModel.events.first() })
     }
 
     @Test
-    fun switchAccountEntryLoadsHistoryWithoutAutoLogin() = runViewModelTest {
+    fun loginScreenLoadsHistoryWithoutStartingLogin() = runViewModelTest {
         val savedAccount = savedAccount()
         val api = FakeAccountApi(ApiResult.Success(loginResponse()))
         val viewModel = createViewModel(
@@ -302,18 +323,25 @@ class LoginViewModelTest {
         }
     }
 
-    private fun createViewModel(
+    private fun TestScope.createViewModel(
         autoLogin: Boolean = false,
         api: AccountApi,
         sessionStore: AccountSessionStore = AccountSessionStore(),
-        savedAccountStore: SavedAccountStore = FakeSavedAccountStore()
-    ) = LoginViewModel(
-        autoLogin = autoLogin,
-        accountApi = api,
-        accountSessionStore = sessionStore,
-        savedAccountStore = savedAccountStore,
-        currentTimeMillis = { 500 }
-    )
+        savedAccountStore: SavedAccountStore = FakeSavedAccountStore(),
+        hwSpecSource: HwSpecSource = HwSpecSource { Result.failure(IllegalStateException("unavailable")) }
+    ): LoginViewModel {
+        val coordinator = AccountAuthCoordinator(
+            accountApi = api,
+            accountSessionStore = sessionStore,
+            savedAccountStore = savedAccountStore,
+            hwSpecSource = hwSpecSource,
+            dispatcher = UnconfinedTestDispatcher(testScheduler),
+            currentTimeMillis = { 500 },
+        )
+        val viewModel = LoginViewModel(coordinator, savedAccountStore)
+        if (autoLogin) coordinator.startAutoLogin()
+        return viewModel
+    }
 
     private class FakeSavedAccountStore(
         accounts: List<SavedAccount> = emptyList(),
@@ -334,6 +362,8 @@ class LoginViewModelTest {
             recorded += account
             return deferredRecordResult?.await() ?: recordResult
         }
+
+        override suspend fun clearLastLogged(): Result<Unit> = Result.success(Unit)
 
         override suspend fun delete(qq: String): Result<Unit> {
             if (deleteResult.isSuccess) {
@@ -417,6 +447,17 @@ class LoginViewModelTest {
                 cloth = AccountClothDto()
             ),
             token = "jwt-token"
+        )
+
+        private fun hwSpec() = HwSpec(
+            model = "Manufacturer Model",
+            os = "Windows 11",
+            cpu = HwSpec.Cpu("CPU", 8, 16, 4_000_000_000),
+            gpus = emptyList(),
+            mems = emptyList(),
+            disk = emptyList(),
+            display = emptyList(),
+            videoMode = listOf("1920x1080@60")
         )
     }
 }

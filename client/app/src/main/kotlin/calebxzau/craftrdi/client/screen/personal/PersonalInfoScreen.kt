@@ -9,8 +9,10 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
@@ -23,30 +25,24 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.ImageBitmap
-import androidx.compose.ui.graphics.toComposeImageBitmap
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import calebxzau.craftrdi.client.account.AccountSessionStore
 import calebxzau.craftrdi.client.ui.CircleIconButton
 import calebxzau.craftrdi.client.ui.GpuPlayerModel
 import calebxzau.craftrdi.client.ui.ScreenContentSurface
 import calebxzau.craftrdi.client.ui.TitleRow
+import calebxzau.craftrdi.client.ui.rememberSkinImage
 import calebxzau.craftrdi.client.util.FlowRowV
 import calebxzau.craftrdi.client.util.baseRoundCornerShape
-import calebxzau.craftrdi.client.util.loadImageBitmap
-import io.ktor.client.HttpClient
-import io.ktor.client.call.body
-import io.ktor.client.request.get
-import kotlinx.coroutines.CancellationException
 import kotlinx.serialization.Serializable
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
-import org.jetbrains.skia.Image
 
 @Serializable
 data object PersonalInfoRoute
@@ -54,6 +50,7 @@ data object PersonalInfoRoute
 @Composable
 fun PersonalInfoScreen(
     onBack: () -> Unit,
+    onAccountDeleted: (String?) -> Unit,
     viewModel: PersonalInfoViewModel = koinViewModel()
 ) {
     val accountSessionStore = koinInject<AccountSessionStore>()
@@ -63,35 +60,40 @@ fun PersonalInfoScreen(
 
     LaunchedEffect(viewModel) {
         viewModel.events.collect { event ->
-            snackbarHostState.showSnackbar(
-                when (event) {
-                    PersonalInfoEvent.NameUpdated -> "昵称修改成功"
-                    is PersonalInfoEvent.Message -> event.text
-                }
-            )
+            when (event) {
+                PersonalInfoEvent.NameUpdated -> snackbarHostState.showSnackbar("昵称修改成功")
+                is PersonalInfoEvent.AccountDeleted -> onAccountDeleted(event.warning)
+                is PersonalInfoEvent.Message -> snackbarHostState.showSnackbar(event.text)
+            }
         }
     }
 
     Box(modifier = Modifier.fillMaxSize()) {
         ScreenContentSurface {
-            Column(modifier = Modifier.fillMaxSize()) {
-                TitleRow(
-                    title = "个人信息",
-                    onBack = onBack,
-                    modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp)
-                )
-                HorizontalDivider()
+            TitleRow(
+                title = "个人信息",
+                onBack = onBack,
+                modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp)
+            )
+            HorizontalDivider()
 
-                val account = session?.account
-                if (account == null) {
-                    Box(
-                        modifier = Modifier.fillMaxSize(),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Text("请先登录")
-                    }
-                } else {
-                    val skinImage = rememberSkinImage(account.cloth.skin)
+            val account = session?.account
+            if (account == null) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .weight(1f),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text("请先登录")
+                }
+            } else {
+                val skinImage = rememberSkinImage(account.cloth.skin)
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .weight(1f)
+                ) {
                     Row(
                         modifier = Modifier
                             .fillMaxSize()
@@ -139,6 +141,18 @@ fun PersonalInfoScreen(
                                 if (account.msid == null) "未绑定" else "已绑定"
                             )
                         }
+                    }
+
+                    TextButton(
+                        onClick = viewModel::openDeleteDialog,
+                        colors = ButtonDefaults.textButtonColors(
+                            contentColor = MaterialTheme.colorScheme.error
+                        ),
+                        modifier = Modifier
+                            .align(Alignment.BottomEnd)
+                            .padding(20.dp)
+                    ) {
+                        Text("永久删除账号")
                     }
                 }
             }
@@ -201,25 +215,59 @@ fun PersonalInfoScreen(
             }
         )
     }
-}
 
-@Composable
-private fun rememberSkinImage(url: String): ImageBitmap? {
-    val httpClient = koinInject<HttpClient>()
-    val fallback = remember {
-        runCatching { loadImageBitmap("assets/images/steve_skin.png") }.getOrNull()
+    if (state.isDeleteDialogOpen) {
+        AlertDialog(
+            onDismissRequest = viewModel::closeDeleteDialog,
+            title = { Text("永久删除账号") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Text("你的账号会被永久删除，所有的数据，包括云端存档都会消失")
+                    Text("账号删除后无法恢复，请输入密码确认")
+                    OutlinedTextField(
+                        value = state.deletePassword,
+                        onValueChange = viewModel::onDeletePasswordChanged,
+                        shape = baseRoundCornerShape,
+                        label = { Text("密码") },
+                        supportingText = state.deletePasswordError?.let { message ->
+                            { Text(message) }
+                        },
+                        isError = state.deletePasswordError != null,
+                        enabled = !state.isSubmitting,
+                        singleLine = true,
+                        visualTransformation = PasswordVisualTransformation(),
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password)
+                    )
+                }
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = viewModel::submitDeleteAccount,
+                    enabled = !state.isSubmitting && state.deletePassword.isNotEmpty(),
+                    colors = ButtonDefaults.textButtonColors(
+                        contentColor = MaterialTheme.colorScheme.error
+                    )
+                ) {
+                    if (state.isSubmitting) {
+                        CircularProgressIndicator(
+                            modifier = Modifier.size(16.dp),
+                            strokeWidth = 2.dp
+                        )
+                    } else {
+                        Text("确认删除")
+                    }
+                }
+            },
+            dismissButton = {
+                TextButton(
+                    onClick = viewModel::closeDeleteDialog,
+                    enabled = !state.isSubmitting
+                ) {
+                    Text("取消")
+                }
+            }
+        )
     }
-    val image by produceState(fallback, url) {
-        value = try {
-            Image.makeFromEncoded(httpClient.get(url).body<ByteArray>())
-                .toComposeImageBitmap()
-        } catch (exception: CancellationException) {
-            throw exception
-        } catch (_: Exception) {
-            fallback
-        }
-    }
-    return image
 }
 
 @Composable

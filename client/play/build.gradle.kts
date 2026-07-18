@@ -4,10 +4,15 @@ plugins {
 }
 
 dependencies {
+    implementation(project(":database"))
+    implementation(project(":download"))
     implementation(project(":modpack"))
     implementation(project(":game"))
     implementation(project(":task"))
-    implementation(project(":server-api"))
     implementation(project(":shared:model"))
     implementation(libs.kotlinx.coroutines.core)
+    implementation(libs.kotlinx.serialization.json)
+    testImplementation(kotlin("test"))
+    testImplementation(libs.kotlinx.coroutines.test)
+    testImplementation(libs.ktor.client.mock)
 }

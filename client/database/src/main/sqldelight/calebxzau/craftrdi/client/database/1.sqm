@@ -1,0 +1,10 @@
+CREATE TABLE modpack (
+    id TEXT NOT NULL PRIMARY KEY,
+    name TEXT NOT NULL,
+    version TEXT NOT NULL,
+    comment TEXT,
+    icon_url TEXT,
+    download_url TEXT,
+    mc_ver TEXT NOT NULL,
+    loader TEXT NOT NULL
+);

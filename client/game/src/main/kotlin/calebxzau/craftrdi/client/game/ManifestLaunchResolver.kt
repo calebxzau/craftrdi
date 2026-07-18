@@ -242,7 +242,7 @@ internal class ManifestLaunchResolver(
             .mapNotNull { library -> classpathOverrideKey(library)?.let { it to library } }
             .toMap()
         val usedOverrideKeys = mutableSetOf<String>()
-        return filteredBase.map { library ->
+        return (filteredBase.map { library ->
             val key = classpathOverrideKey(library)
             if (key == null) {
                 library
@@ -252,6 +252,17 @@ internal class ManifestLaunchResolver(
         } + filteredOverride.filter { library ->
             val key = classpathOverrideKey(library)
             key == null || key !in usedOverrideKeys
+        }).filter { it.matchesNativeArchitecture() }
+    }
+
+    private fun MojangLibrary.matchesNativeArchitecture(): Boolean {
+        val classifier = name.split(':').getOrNull(3) ?: return true
+        if (!classifier.startsWith("natives-")) return true
+        val lower = classifier.lowercase(Locale.ROOT)
+        return when {
+            "arm64" in lower || "aarch64" in lower -> platform.arch == CpuArch.ARM64
+            lower.endsWith("-x86") || "i386" in lower -> false
+            else -> platform.arch == CpuArch.X64
         }
     }
 

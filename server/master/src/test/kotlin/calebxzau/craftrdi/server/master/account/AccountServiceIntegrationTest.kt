@@ -11,6 +11,7 @@ import calebxzau.craftrdi.shared.model.account.AccountClothDto
 import calebxzau.craftrdi.shared.model.account.AccountDeleteRequest
 import calebxzau.craftrdi.shared.model.account.AccountLoginRequest
 import calebxzau.craftrdi.shared.model.account.AccountRegisterRequest
+import calebxzau.craftrdi.shared.model.system.HwSpec
 import kotlinx.coroutines.runBlocking
 import org.testcontainers.junit.jupiter.Container
 import org.testcontainers.junit.jupiter.Testcontainers
@@ -68,7 +69,11 @@ class AccountServiceIntegrationTest {
             context = requestContext("127.0.0.1")
         )
         service.login(
-            request = AccountLoginRequest(usr = registered.account.id, pwd = "secret"),
+            request = AccountLoginRequest(
+                usr = registered.account.id,
+                pwd = "secret",
+                hwSpec = hwSpec("Login Model")
+            ),
             context = requestContext("2001:db8::1")
         )
 
@@ -81,6 +86,34 @@ class AccountServiceIntegrationTest {
                     buildList {
                         while (result.next()) add(result.getString(1))
                     }.toSet()
+                }
+            }
+        )
+        assertEquals(
+            setOf("Register Model", "Login Model"),
+            database.transaction {
+                exec("SELECT hw_spec ->> 'model' FROM auth_log") { result ->
+                    buildSet {
+                        while (result.next()) add(result.getString(1))
+                    }
+                }
+            }
+        )
+    }
+
+    @Test
+    fun authenticationWithoutHardwareStoresNull() = runBlocking {
+        service.register(
+            request = accountRequest().copy(hwSpec = null),
+            context = requestContext()
+        )
+
+        assertEquals(
+            1L,
+            database.transaction {
+                exec("SELECT count(*) FROM auth_log WHERE hw_spec IS NULL") { result ->
+                    result.next()
+                    result.getLong(1)
                 }
             }
         )
@@ -102,7 +135,7 @@ class AccountServiceIntegrationTest {
                     AuthLogRecord(
                         accountId = account.id,
                         ip = "not-an-ip",
-                        userAgent = null
+                        hwSpec = null
                     )
                 )
             }
@@ -198,13 +231,24 @@ class AccountServiceIntegrationTest {
     ) = AccountRegisterRequest(
         name = name,
         qq = qq,
-        pwd = "secret"
+        pwd = "secret",
+        hwSpec = hwSpec("Register Model")
+    )
+
+    private fun hwSpec(model: String) = HwSpec(
+        model = model,
+        os = "Windows 11",
+        cpu = HwSpec.Cpu("CPU", 8, 16, 4_000_000_000),
+        gpus = emptyList(),
+        mems = emptyList(),
+        disk = emptyList(),
+        display = emptyList(),
+        videoMode = listOf("1920x1080@60")
     )
 
     private fun requestContext(ip: String = "127.0.0.1") =
         LoginRequestContext(
-            ip = ip,
-            userAgent = "integration-test"
+            ip = ip
         )
 
     companion object {

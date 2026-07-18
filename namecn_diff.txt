@@ -1,0 +1,1110 @@
+PCL WikiEntries 不安全中文名合并报告
+来源: client/mod-catalog/run/WikiEntries.txt
+判定规则: 同一 mcmodId 在展开 * 后仍有多个不同的非空中文名。
+页面数量: 78
+
+mcmodId: 19
+popularity: 23301
+不同中文名:
+  - 化学 (MineChem) - 非官方重编译版
+  - 化学 (MineChem)
+项目:
+  - curseForgeSlug: minechem-recompile
+    modrinthSlug: -
+    nameCn: 化学 (MineChem) - 非官方重编译版
+  - curseForgeSlug: minechem-archive
+    modrinthSlug: -
+    nameCn: 化学 (MineChem)
+  - curseForgeSlug: 73373
+    modrinthSlug: -
+    nameCn: 化学 (MineChem)
+
+mcmodId: 22
+popularity: 21872
+不同中文名:
+  - 高级机械 (AdvancedMachines) - Chocohead版
+  - 高级机械 (AdvancedMachines) - Immibis版
+项目:
+  - curseForgeSlug: advanced-machines
+    modrinthSlug: -
+    nameCn: 高级机械 (AdvancedMachines) - Chocohead版
+  - curseForgeSlug: -
+    modrinthSlug: advanced-machines-uuum
+    nameCn: 高级机械 (AdvancedMachines) - Immibis版
+
+mcmodId: 123
+popularity: 17867
+不同中文名:
+  - 开放式电脑外设 (OpenPeripheral) - 核心
+  - 开放式电脑外设 (OpenPeripheral) - 附加
+  - 开放式电脑外设 (OpenPeripheral) - 联动
+项目:
+  - curseForgeSlug: openperipheralcore
+    modrinthSlug: -
+    nameCn: 开放式电脑外设 (OpenPeripheral) - 核心
+  - curseForgeSlug: openperipheraladdons
+    modrinthSlug: -
+    nameCn: 开放式电脑外设 (OpenPeripheral) - 附加
+  - curseForgeSlug: openperipheralintegration
+    modrinthSlug: -
+    nameCn: 开放式电脑外设 (OpenPeripheral) - 联动
+
+mcmodId: 150
+popularity: 21940
+不同中文名:
+  - 神秘岛 (Mystcraft)
+  - 神秘岛 (Mystcraft) - Archived
+项目:
+  - curseForgeSlug: mystcraft
+    modrinthSlug: -
+    nameCn: 神秘岛 (Mystcraft)
+  - curseForgeSlug: -
+    modrinthSlug: mystcraft
+    nameCn: 神秘岛 (Mystcraft) - Archived
+
+mcmodId: 164
+popularity: 22651
+不同中文名:
+  - 红石计划 (ProjectRed) - 基础
+  - 红石计划：照明 (Project Red - Illumination)
+  - 红石计划 (ProjectRed)
+项目:
+  - curseForgeSlug: project-red-base
+    modrinthSlug: -
+    nameCn: 红石计划 (ProjectRed) - 基础
+  - curseForgeSlug: project-red-illumination
+    modrinthSlug: -
+    nameCn: 红石计划：照明 (Project Red - Illumination)
+  - curseForgeSlug: project-red-core
+    modrinthSlug: project-red-core
+    nameCn: 红石计划 (ProjectRed)
+
+mcmodId: 235
+popularity: 22302
+不同中文名:
+  - 洲际导弹 (ICBM)
+  - 洲际导弹 (ICBM) - 已停更
+项目:
+  - curseForgeSlug: icbm-classic
+    modrinthSlug: icbm
+    nameCn: 洲际导弹 (ICBM)
+  - curseForgeSlug: icbm
+    modrinthSlug: -
+    nameCn: 洲际导弹 (ICBM) - 已停更
+
+mcmodId: 557
+popularity: 23086
+不同中文名:
+  - 茶风·纪事 (Tea the Story)
+  - 茶风·纪事 (Tea the Story) - 资源包-音乐补充包
+项目:
+  - curseForgeSlug: tea-the-story
+    modrinthSlug: -
+    nameCn: 茶风·纪事 (Tea the Story)
+  - curseForgeSlug: 2668920
+    modrinthSlug: -
+    nameCn: 茶风·纪事 (Tea the Story) - 资源包-音乐补充包
+
+mcmodId: 628
+popularity: 23481
+不同中文名:
+  - 泰坦生物 (The Titans)
+  - 泰坦生物 (The Titans) - 旧
+项目:
+  - curseForgeSlug: the-titans-mod
+    modrinthSlug: -
+    nameCn: 泰坦生物 (The Titans)
+  - curseForgeSlug: the-titans-legacy
+    modrinthSlug: -
+    nameCn: 泰坦生物 (The Titans) - 旧
+
+mcmodId: 635
+popularity: 22700
+不同中文名:
+  - 真实地形生成 (Realistic Terrain Generation)
+  - 真实地形生成 (Realistic Terrain Generation) - RTG 原作者继续开发的分支
+项目:
+  - curseForgeSlug: realistic-terrain-generation
+    modrinthSlug: -
+    nameCn: 真实地形生成 (Realistic Terrain Generation)
+  - curseForgeSlug: realistic-terrain-generation-plus
+    modrinthSlug: -
+    nameCn: 真实地形生成 (Realistic Terrain Generation) - RTG 原作者继续开发的分支
+
+mcmodId: 700
+popularity: 21870
+不同中文名:
+  - 指南 (Guide-Api)
+  - 指南 (Guide-Api) - Archive
+项目:
+  - curseForgeSlug: guide-api
+    modrinthSlug: -
+    nameCn: 指南 (Guide-Api)
+  - curseForgeSlug: -
+    modrinthSlug: guide-api-legacy
+    nameCn: 指南 (Guide-Api) - Archive
+
+mcmodId: 814
+popularity: 23136
+不同中文名:
+  - 极限反应堆 (Extreme Reactors)
+  - 极限反应堆 (Extreme Reactors) - 仅 2.4.9 及以下，长期未更新
+项目:
+  - curseForgeSlug: extreme-reactors
+    modrinthSlug: -
+    nameCn: 极限反应堆 (Extreme Reactors)
+  - curseForgeSlug: -
+    modrinthSlug: extreme-reactors
+    nameCn: 极限反应堆 (Extreme Reactors) - 仅 2.4.9 及以下，长期未更新
+
+mcmodId: 867
+popularity: 21515
+不同中文名:
+  - 末影动物园 (Ender IO Zoo/Ender Zoo)
+  - 末影动物园 (Ender IO Zoo/Ender Zoo) - 独立的 Ender Zoo
+项目:
+  - curseForgeSlug: ender-io-zoo
+    modrinthSlug: enderio-zoo
+    nameCn: 末影动物园 (Ender IO Zoo/Ender Zoo)
+  - curseForgeSlug: ender-zoo
+    modrinthSlug: -
+    nameCn: 末影动物园 (Ender IO Zoo/Ender Zoo) - 独立的 Ender Zoo
+
+mcmodId: 885
+popularity: 22845
+不同中文名:
+  - 沉浸科技 (Immersive Technology) - 已停更
+  - 沉浸科技 (Immersive Technology)
+项目:
+  - curseForgeSlug: immersive-tech
+    modrinthSlug: -
+    nameCn: 沉浸科技 (Immersive Technology) - 已停更
+  - curseForgeSlug: mct-immersive-technology
+    modrinthSlug: mct-immersive-technology
+    nameCn: 沉浸科技 (Immersive Technology)
+
+mcmodId: 932
+popularity: 23021
+不同中文名:
+  - 物品物理掉落 (ItemPhysic) - 完整版
+  - 物品物理掉落 (ItemPhysic) - 轻量版
+项目:
+  - curseForgeSlug: itemphysic
+    modrinthSlug: itemphysic
+    nameCn: 物品物理掉落 (ItemPhysic) - 完整版
+  - curseForgeSlug: itemphysic-lite
+    modrinthSlug: itemphysic-lite
+    nameCn: 物品物理掉落 (ItemPhysic) - 轻量版
+
+mcmodId: 968
+popularity: 20127
+不同中文名:
+  - Quiver Bow - 官方原版
+  - Quiver Bow - 重制版
+项目:
+  - curseForgeSlug: quiverbow
+    modrinthSlug: -
+    nameCn: Quiver Bow - 官方原版
+  - curseForgeSlug: quiverbow-restrung
+    modrinthSlug: -
+    nameCn: Quiver Bow - 重制版
+
+mcmodId: 1134
+popularity: 23472
+不同中文名:
+  - 地质探秘/岩石狩猎 (RockHounding) - Mod核心-几乎没有添加物品，相当于前置
+  - 地质探秘/岩石狩猎 (RockHounding) - 化学分包-添加了大量机器与金属元素
+  - 地质探秘/岩石狩猎 (RockHounding) - 岩石分包-添加了大量岩石与有关装饰方块
+  - 地质探秘/岩石狩猎 (RockHounding)
+项目:
+  - curseForgeSlug: rockhounding-mod-core
+    modrinthSlug: -
+    nameCn: 地质探秘/岩石狩猎 (RockHounding) - Mod核心-几乎没有添加物品，相当于前置
+  - curseForgeSlug: rockhounding-mod-chemistry
+    modrinthSlug: -
+    nameCn: 地质探秘/岩石狩猎 (RockHounding) - 化学分包-添加了大量机器与金属元素
+  - curseForgeSlug: rockhounding-mod-rocks
+    modrinthSlug: -
+    nameCn: 地质探秘/岩石狩猎 (RockHounding) - 岩石分包-添加了大量岩石与有关装饰方块
+  - curseForgeSlug: rockhounding-mod-surface
+    modrinthSlug: -
+    nameCn: 地质探秘/岩石狩猎 (RockHounding)
+  - curseForgeSlug: rockhounding-mod-ore-tiers
+    modrinthSlug: -
+    nameCn: 地质探秘/岩石狩猎 (RockHounding)
+  - curseForgeSlug: rockhounding-fluid-pipeline
+    modrinthSlug: -
+    nameCn: 地质探秘/岩石狩猎 (RockHounding)
+  - curseForgeSlug: rockhounding-mod
+    modrinthSlug: -
+    nameCn: 地质探秘/岩石狩猎 (RockHounding)
+
+mcmodId: 1162
+popularity: 23336
+不同中文名:
+  - 鼠标手势 (Mouse Tweaks)
+  - 鼠标手势 (Mouse Tweaks) - 仅部分
+项目:
+  - curseForgeSlug: mouse-tweaks
+    modrinthSlug: -
+    nameCn: 鼠标手势 (Mouse Tweaks)
+  - curseForgeSlug: -
+    modrinthSlug: mouse-tweaks
+    nameCn: 鼠标手势 (Mouse Tweaks) - 仅部分
+
+mcmodId: 1200
+popularity: 21163
+不同中文名:
+  - 改善的世界 (Improving Minecraft)
+  - 改善的世界 (Improving Minecraft) - 他人的非官方重上传
+项目:
+  - curseForgeSlug: improving-minecraft
+    modrinthSlug: -
+    nameCn: 改善的世界 (Improving Minecraft)
+  - curseForgeSlug: improving-minecraft-fork
+    modrinthSlug: -
+    nameCn: 改善的世界 (Improving Minecraft) - 他人的非官方重上传
+
+mcmodId: 1246
+popularity: 11717
+不同中文名:
+  - 调色板 (TPalette)
+  - 调色板 (TPalette) - 文件覆盖
+项目:
+  - curseForgeSlug: tpalette-forge
+    modrinthSlug: -
+    nameCn: 调色板 (TPalette)
+  - curseForgeSlug: tpalette
+    modrinthSlug: -
+    nameCn: 调色板 (TPalette) - 文件覆盖
+
+mcmodId: 1455
+popularity: 22434
+不同中文名:
+  - 等价能源学 (Equivalent Energistics / Equivalent Energistics (LTS))
+  - 等价能源学 (Equivalent Energistics / Equivalent Energistics (LTS)) - （LTS）patch 版
+项目:
+  - curseForgeSlug: equivalent-energistics
+    modrinthSlug: -
+    nameCn: 等价能源学 (Equivalent Energistics / Equivalent Energistics (LTS))
+  - curseForgeSlug: equivalent-energistics-patched
+    modrinthSlug: -
+    nameCn: 等价能源学 (Equivalent Energistics / Equivalent Energistics (LTS)) - （LTS）patch 版
+
+mcmodId: 1701
+popularity: 23442
+不同中文名:
+  - Xaero的小地图 (Xaero's Minimap) - 默认版（功能完整）
+  - Xaero的小地图 (Xaero's Minimap) - 公平竞争版（功能部分缺失，已停更）
+  - Xaero的小地图 (Xaero's Minimap) - 完整版
+  - Xaero的小地图 (Xaero's Minimap) - 公平竞争版（已停更）
+项目:
+  - curseForgeSlug: xaeros-minimap
+    modrinthSlug: -
+    nameCn: Xaero的小地图 (Xaero's Minimap) - 默认版（功能完整）
+  - curseForgeSlug: xaeros-minimap-fair-play-edition
+    modrinthSlug: -
+    nameCn: Xaero的小地图 (Xaero's Minimap) - 公平竞争版（功能部分缺失，已停更）
+  - curseForgeSlug: -
+    modrinthSlug: xaeros-minimap
+    nameCn: Xaero的小地图 (Xaero's Minimap) - 完整版
+  - curseForgeSlug: -
+    modrinthSlug: xaeros-minimap-fair
+    nameCn: Xaero的小地图 (Xaero's Minimap) - 公平竞争版（已停更）
+
+mcmodId: 1979
+popularity: 22867
+不同中文名:
+  - 战争召唤2 (Call To Battle 2)
+  - 战争召唤2 (Call To Battle 2) - 远古
+项目:
+  - curseForgeSlug: call-to-battle-2-authentic-world-war-2-experience
+    modrinthSlug: -
+    nameCn: 战争召唤2 (Call To Battle 2)
+  - curseForgeSlug: call-to-battle-the-wwii-mod
+    modrinthSlug: -
+    nameCn: 战争召唤2 (Call To Battle 2) - 远古
+
+mcmodId: 2418
+popularity: 21600
+不同中文名:
+  - 厨房 (The Kitchen Mod)
+  - 厨房 (The Kitchen Mod) - Bug 修复版
+项目:
+  - curseForgeSlug: kitchen-mod
+    modrinthSlug: -
+    nameCn: 厨房 (The Kitchen Mod)
+  - curseForgeSlug: the-kitchen-mod-knife-and-fork
+    modrinthSlug: -
+    nameCn: 厨房 (The Kitchen Mod) - Bug 修复版
+
+mcmodId: 2773
+popularity: 23363
+不同中文名:
+  - 魔法艺术3：巧工魔艺 (Mana and Artifice) - 官方主要渠道
+  - 魔法艺术3：巧工魔艺 (Mana and Artifice)
+项目:
+  - curseForgeSlug: mana-and-artifice
+    modrinthSlug: -
+    nameCn: 魔法艺术3：巧工魔艺 (Mana and Artifice) - 官方主要渠道
+  - curseForgeSlug: -
+    modrinthSlug: mana-and-artifice
+    nameCn: 魔法艺术3：巧工魔艺 (Mana and Artifice)
+
+mcmodId: 2852
+popularity: 19648
+不同中文名:
+  - 野营物品 (Campanion)
+  - 野营物品 (Campanion) - Farbic
+项目:
+  - curseForgeSlug: campanion-forge
+    modrinthSlug: campanion
+    nameCn: 野营物品 (Campanion)
+  - curseForgeSlug: campanion
+    modrinthSlug: -
+    nameCn: 野营物品 (Campanion) - Farbic
+
+mcmodId: 3222
+popularity: 21438
+不同中文名:
+  - 额外船只 (Boatload / Extra Boats)
+  - 额外船只 (Extra Boats / Boatload)
+项目:
+  - curseForgeSlug: boatload
+    modrinthSlug: boatload
+    nameCn: 额外船只 (Boatload / Extra Boats)
+  - curseForgeSlug: extra-boats
+    modrinthSlug: extra-boats
+    nameCn: 额外船只 (Extra Boats / Boatload)
+
+mcmodId: 3721
+popularity: 19382
+不同中文名:
+  - 把未来带回现实 (Et Futurum Requiem) - ＜2.7.0
+  - 把未来带回现实 (Et Futurum Requiem) - ≥2.4.0
+项目:
+  - curseForgeSlug: et-futurum-requiem
+    modrinthSlug: -
+    nameCn: 把未来带回现实 (Et Futurum Requiem) - ＜2.7.0
+  - curseForgeSlug: -
+    modrinthSlug: etfuturum
+    nameCn: 把未来带回现实 (Et Futurum Requiem) - ≥2.4.0
+
+mcmodId: 4594
+popularity: 19801
+不同中文名:
+  - 量子拆解工艺 (Quantum Dis-Assembly Craft)
+  - 量子拆解工艺 (Quantum Dis-Assembly Craft) - 旧
+项目:
+  - curseForgeSlug: qdc-core-4-0
+    modrinthSlug: qdc-core-4.0
+    nameCn: 量子拆解工艺 (Quantum Dis-Assembly Craft)
+  - curseForgeSlug: qdc-quantum-dis-assembly-craft
+    modrinthSlug: -
+    nameCn: 量子拆解工艺 (Quantum Dis-Assembly Craft) - 旧
+
+mcmodId: 4655
+popularity: 21306
+不同中文名:
+  - 快速箱子渲染 (FastChest) - 已不再更新
+  - 快速箱子渲染 (FastChest) - 在此处更新
+项目:
+  - curseForgeSlug: fastchest
+    modrinthSlug: -
+    nameCn: 快速箱子渲染 (FastChest) - 已不再更新
+  - curseForgeSlug: -
+    modrinthSlug: fastchest
+    nameCn: 快速箱子渲染 (FastChest) - 在此处更新
+
+mcmodId: 4734
+popularity: 20825
+不同中文名:
+  - 适应性性能调整 (Adaptive Performance Tweaks)
+  - 适应性性能调整 (Adaptive Performance Tweaks) - 模块化版核心
+  - 适应性性能调整 (Adaptive Performance Tweaks) - 模块化版物品优化
+  - 适应性性能调整 (Adaptive Performance Tweaks) - 模块化版游戏规则优化
+  - 适应性性能调整 (Adaptive Performance Tweaks) - 模块化版玩家优化
+  - 适应性性能调整 (Adaptive Performance Tweaks) - 模块化版生物生成优化
+项目:
+  - curseForgeSlug: adaptive-performance-tweaks
+    modrinthSlug: adaptive-performance-tweaks
+    nameCn: 适应性性能调整 (Adaptive Performance Tweaks)
+  - curseForgeSlug: -
+    modrinthSlug: adaptive-performance-tweaks-core
+    nameCn: 适应性性能调整 (Adaptive Performance Tweaks) - 模块化版核心
+  - curseForgeSlug: -
+    modrinthSlug: adaptive-performance-tweaks-items
+    nameCn: 适应性性能调整 (Adaptive Performance Tweaks) - 模块化版物品优化
+  - curseForgeSlug: -
+    modrinthSlug: adaptive-performance-tweaks-gamerules
+    nameCn: 适应性性能调整 (Adaptive Performance Tweaks) - 模块化版游戏规则优化
+  - curseForgeSlug: -
+    modrinthSlug: adaptive-performance-tweaks-player
+    nameCn: 适应性性能调整 (Adaptive Performance Tweaks) - 模块化版玩家优化
+  - curseForgeSlug: -
+    modrinthSlug: adaptive-performance-tweaks-spawn
+    nameCn: 适应性性能调整 (Adaptive Performance Tweaks) - 模块化版生物生成优化
+
+mcmodId: 5312
+popularity: 22521
+不同中文名:
+  - 钠/Embeddium：附属 (Sodium/Embeddium Extras) - 全部
+  - 钠/Embeddium：附属 (Sodium/Embeddium Extras)
+项目:
+  - curseForgeSlug: magnesium-extras
+    modrinthSlug: -
+    nameCn: 钠/Embeddium：附属 (Sodium/Embeddium Extras) - 全部
+  - curseForgeSlug: -
+    modrinthSlug: sodium-extras
+    nameCn: 钠/Embeddium：附属 (Sodium/Embeddium Extras)
+
+mcmodId: 5438
+popularity: 18749
+不同中文名:
+  - 无尽深空 (Endless Deep Space) - 已弃用
+  - 无尽深空 (Endless Deep Space)
+项目:
+  - curseForgeSlug: endless-deep-space
+    modrinthSlug: -
+    nameCn: 无尽深空 (Endless Deep Space) - 已弃用
+  - curseForgeSlug: -
+    modrinthSlug: endless-deep-space
+    nameCn: 无尽深空 (Endless Deep Space)
+
+mcmodId: 6109
+popularity: 18134
+不同中文名:
+  - 象棋 (Chess) - 此已不受支持
+  - 象棋 (Chess) - >=3.0
+项目:
+  - curseForgeSlug: chess
+    modrinthSlug: -
+    nameCn: 象棋 (Chess) - 此已不受支持
+  - curseForgeSlug: -
+    modrinthSlug: chinesechess
+    nameCn: 象棋 (Chess) - >=3.0
+
+mcmodId: 6207
+popularity: 15352
+不同中文名:
+  - Illager Expansion - 由ZekeSmith创建的备份
+  - Illager Expansion - 现，由Patbox制作
+  - Illager Expansion - Safro 制作的修复版
+项目:
+  - curseForgeSlug: illager-expansion-fabric
+    modrinthSlug: -
+    nameCn: -
+  - curseForgeSlug: -
+    modrinthSlug: illager-expansion-forked
+    nameCn: Illager Expansion - 由ZekeSmith创建的备份
+  - curseForgeSlug: -
+    modrinthSlug: illager-expansion-polymer
+    nameCn: Illager Expansion - 现，由Patbox制作
+  - curseForgeSlug: -
+    modrinthSlug: illager-expansion-rematch
+    nameCn: Illager Expansion - Safro 制作的修复版
+
+mcmodId: 6459
+popularity: 20986
+不同中文名:
+  - 魔法类库 (MagicLib) - 正式版
+  - 魔法类库 (MagicLib) - 开发版
+  - 魔法类库 (MagicLib) - 测试版
+项目:
+  - curseForgeSlug: magiclib
+    modrinthSlug: magiclib
+    nameCn: 魔法类库 (MagicLib) - 正式版
+  - curseForgeSlug: magiclib-dev
+    modrinthSlug: -
+    nameCn: 魔法类库 (MagicLib) - 开发版
+  - curseForgeSlug: -
+    modrinthSlug: magiclib-dev
+    nameCn: 魔法类库 (MagicLib) - 测试版
+
+mcmodId: 6593
+popularity: 22538
+不同中文名:
+  - 内存泄漏修复 (Memory Leak Fix) - 已停止支持
+  - 内存泄漏修复 (Memory Leak Fix)
+项目:
+  - curseForgeSlug: memoryleakfix
+    modrinthSlug: -
+    nameCn: 内存泄漏修复 (Memory Leak Fix) - 已停止支持
+  - curseForgeSlug: -
+    modrinthSlug: memoryleakfix
+    nameCn: 内存泄漏修复 (Memory Leak Fix)
+
+mcmodId: 6628
+popularity: 14452
+不同中文名:
+  - Quilt 加载画面 (Quilt Loading Screen) - 不再更新
+  - Quilt 加载画面 (Quilt Loading Screen)
+项目:
+  - curseForgeSlug: quilt-loading-screen
+    modrinthSlug: -
+    nameCn: Quilt 加载画面 (Quilt Loading Screen) - 不再更新
+  - curseForgeSlug: -
+    modrinthSlug: quilt-loading-screen
+    nameCn: Quilt 加载画面 (Quilt Loading Screen)
+
+mcmodId: 6742
+popularity: 19752
+不同中文名:
+  - 不要饿死3 (DontStarve3) - 暂停更新
+  - 不要饿死3 (DontStarve3)
+项目:
+  - curseForgeSlug: dt3
+    modrinthSlug: -
+    nameCn: 不要饿死3 (DontStarve3) - 暂停更新
+  - curseForgeSlug: -
+    modrinthSlug: dt3
+    nameCn: 不要饿死3 (DontStarve3)
+
+mcmodId: 7034
+popularity: 21142
+不同中文名:
+  - 井然有矿 (Oreganized Mod) - 旧版
+  - 井然有矿 (Oreganized Mod) - 2.0+ 版
+  - 井然有矿 (Oreganized Mod)
+项目:
+  - curseForgeSlug: oreganized-mod
+    modrinthSlug: -
+    nameCn: 井然有矿 (Oreganized Mod) - 旧版
+  - curseForgeSlug: oreganized
+    modrinthSlug: -
+    nameCn: 井然有矿 (Oreganized Mod) - 2.0+ 版
+  - curseForgeSlug: -
+    modrinthSlug: oreganized
+    nameCn: 井然有矿 (Oreganized Mod)
+
+mcmodId: 7119
+popularity: 15591
+不同中文名:
+  - Macaw 的桥梁：你将去的生物群系附属 (Macaw's Bridges - Oh The Biomes You'll Go)
+  - Macaw 的桥梁：你将去的生物群系附属 (Macaw's Bridges - Oh The Biomes You'll Go) - 原，
+项目:
+  - curseForgeSlug: macaws-bridges-oh-the-biomes-youll-go
+    modrinthSlug: -
+    nameCn: Macaw 的桥梁：你将去的生物群系附属 (Macaw's Bridges - Oh The Biomes You'll Go)
+  - curseForgeSlug: macaws-byg-bwg
+    modrinthSlug: macaws-byg-bwg
+    nameCn: Macaw 的桥梁：你将去的生物群系附属 (Macaw's Bridges - Oh The Biomes You'll Go)
+  - curseForgeSlug: -
+    modrinthSlug: macaws-bridges-oh-the-biomes-youll-go
+    nameCn: Macaw 的桥梁：你将去的生物群系附属 (Macaw's Bridges - Oh The Biomes You'll Go) - 原，
+
+mcmodId: 7332
+popularity: 14652
+不同中文名:
+  - 橡皮鸭 (Rubber Duck)
+  - 橡皮鸭 (Rubber Duck) - 已归档
+项目:
+  - curseForgeSlug: rubber-duck
+    modrinthSlug: -
+    nameCn: 橡皮鸭 (Rubber Duck)
+  - curseForgeSlug: -
+    modrinthSlug: rubber-duck
+    nameCn: 橡皮鸭 (Rubber Duck) - 已归档
+
+mcmodId: 8618
+popularity: 18156
+不同中文名:
+  - Macaw 的屋顶：超多生物群系附属 (Macaw's Roofs - Biomes O' Plenty)
+  - Macaw 的屋顶：超多生物群系附属 (Macaw's Roofs - Biomes O' Plenty) - 原，
+项目:
+  - curseForgeSlug: macaws-roofs-biomes-o-plenty
+    modrinthSlug: -
+    nameCn: Macaw 的屋顶：超多生物群系附属 (Macaw's Roofs - Biomes O' Plenty)
+  - curseForgeSlug: macaws-terraformersmc
+    modrinthSlug: macaws-terraformersmc
+    nameCn: -
+  - curseForgeSlug: -
+    modrinthSlug: macaws-roofs-biomes-o-plenty
+    nameCn: Macaw 的屋顶：超多生物群系附属 (Macaw's Roofs - Biomes O' Plenty) - 原，
+
+mcmodId: 8628
+popularity: 14163
+不同中文名:
+  - Macaw 的栅栏与墙：超多生物群系附属 (Macaw's Fences - Biomes O' Plenty)
+  - Macaw 的栅栏与墙：超多生物群系附属 (Macaw's Fences - Biomes O' Plenty) - 原，
+项目:
+  - curseForgeSlug: macaws-fences-biomes-o-plenty
+    modrinthSlug: -
+    nameCn: Macaw 的栅栏与墙：超多生物群系附属 (Macaw's Fences - Biomes O' Plenty)
+  - curseForgeSlug: -
+    modrinthSlug: macaws-fences-biomes-o-plenty
+    nameCn: Macaw 的栅栏与墙：超多生物群系附属 (Macaw's Fences - Biomes O' Plenty) - 原，
+
+mcmodId: 9079
+popularity: 16523
+不同中文名:
+  - 每日冷笑话 (Daily Dad) - 客户端版
+  - 每日冷笑话 (Daily Dad) - 服务端版
+项目:
+  - curseForgeSlug: daily-dad
+    modrinthSlug: daily-dad
+    nameCn: 每日冷笑话 (Daily Dad) - 客户端版
+  - curseForgeSlug: daily-dad-server
+    modrinthSlug: daily-dad-server
+    nameCn: 每日冷笑话 (Daily Dad) - 服务端版
+
+mcmodId: 9479
+popularity: 14986
+不同中文名:
+  - Ragna Goblin - 新
+  - Ragna Goblin - 旧（不再更新）
+项目:
+  - curseForgeSlug: ragna-goblin-updated
+    modrinthSlug: -
+    nameCn: Ragna Goblin - 新
+  - curseForgeSlug: ragna-goblin
+    modrinthSlug: -
+    nameCn: Ragna Goblin - 旧（不再更新）
+
+mcmodId: 9805
+popularity: 11343
+不同中文名:
+  - 咒法组构学 (Hexbound)
+  - 咒法组构学 (Hexbound) - 原-
+项目:
+  - curseForgeSlug: hexbound-fork
+    modrinthSlug: hexbound-fork
+    nameCn: 咒法组构学 (Hexbound)
+  - curseForgeSlug: -
+    modrinthSlug: hexbound
+    nameCn: 咒法组构学 (Hexbound) - 原-
+
+mcmodId: 10035
+popularity: 22056
+不同中文名:
+  - 烛火晚宴 ([Let's Do] Candlelight) - [作者推荐]2.0.0+
+  - 烛火晚宴 ([Let's Do] Candlelight) - Legacy版，作者已停止维护
+项目:
+  - curseForgeSlug: lets-do-candlelight-farm-charm-compat
+    modrinthSlug: lets-do-candlelight-farmcharm-compat
+    nameCn: 烛火晚宴 ([Let's Do] Candlelight) - [作者推荐]2.0.0+
+  - curseForgeSlug: candlelight-lets-do-a-candlelight-dinner
+    modrinthSlug: lets-do-candlelight
+    nameCn: 烛火晚宴 ([Let's Do] Candlelight) - Legacy版，作者已停止维护
+
+mcmodId: 10144
+popularity: 11244
+不同中文名:
+  - 布罗艾：旧版 (Blåhaj：Legacy) - 无法访问
+  - 布罗艾：旧版 (Blåhaj：Legacy)
+项目:
+  - curseForgeSlug: blahaj-legacy
+    modrinthSlug: -
+    nameCn: 布罗艾：旧版 (Blåhaj：Legacy) - 无法访问
+  - curseForgeSlug: -
+    modrinthSlug: blahaj-legacy
+    nameCn: 布罗艾：旧版 (Blåhaj：Legacy)
+
+mcmodId: 11101
+popularity: 22460
+不同中文名:
+  - 馥郁烘焙 (Let's Do: Bakery) - [作者推荐]2.0.0+
+  - 馥郁烘焙 (Let's Do: Bakery) - Legacy版，作者已停止维护
+项目:
+  - curseForgeSlug: lets-do-bakery-farm-charm-compat
+    modrinthSlug: lets-do-bakery-farmcharm-compat
+    nameCn: 馥郁烘焙 (Let's Do: Bakery) - [作者推荐]2.0.0+
+  - curseForgeSlug: lets-do-bakery
+    modrinthSlug: lets-do-bakery
+    nameCn: 馥郁烘焙 (Let's Do: Bakery) - Legacy版，作者已停止维护
+
+mcmodId: 11107
+popularity: 16053
+不同中文名:
+  - 客户端管理 (JarsAuth) - 此已不受支持
+  - 客户端管理 (JarsAuth) - >= 4.0
+项目:
+  - curseForgeSlug: jarsauth
+    modrinthSlug: -
+    nameCn: 客户端管理 (JarsAuth) - 此已不受支持
+  - curseForgeSlug: -
+    modrinthSlug: jarsauth
+    nameCn: 客户端管理 (JarsAuth) - >= 4.0
+
+mcmodId: 11443
+popularity: 14915
+不同中文名:
+  - 更多矿物粒 (More Nugget)
+  - 更多矿物粒 (More Nugget) - Farbic，
+项目:
+  - curseForgeSlug: more-nugget
+    modrinthSlug: more-nugget
+    nameCn: 更多矿物粒 (More Nugget)
+  - curseForgeSlug: more-nugget-fabric
+    modrinthSlug: -
+    nameCn: 更多矿物粒 (More Nugget) - Farbic，
+
+mcmodId: 11655
+popularity: 13132
+不同中文名:
+  - soul-like armors: medieval weapons & armors - 旧版，
+  - soul-like armors: medieval weapons & armors - 重置版，
+项目:
+  - curseForgeSlug: remion
+    modrinthSlug: -
+    nameCn: soul-like armors: medieval weapons & armors - 旧版，
+  - curseForgeSlug: soul-like-armors-medieval-weapons-armors
+    modrinthSlug: -
+    nameCn: soul-like armors: medieval weapons & armors - 重置版，
+
+mcmodId: 11666
+popularity: 13831
+不同中文名:
+  - 黑暗魔艺 (Ars Oscura) - 无文件
+  - 黑暗魔艺 (Ars Oscura)
+项目:
+  - curseForgeSlug: ars-oscura
+    modrinthSlug: -
+    nameCn: 黑暗魔艺 (Ars Oscura) - 无文件
+  - curseForgeSlug: ars-ocultas
+    modrinthSlug: ars-ocultas
+    nameCn: 黑暗魔艺 (Ars Oscura)
+
+mcmodId: 11937
+popularity: 14334
+不同中文名:
+  - Soaring Structures 2 - 完整版
+  - Soaring Structures 2 - 轻量版
+项目:
+  - curseForgeSlug: soaring-structures-2
+    modrinthSlug: -
+    nameCn: Soaring Structures 2 - 完整版
+  - curseForgeSlug: soaring-structures-2-clean-version-fabric
+    modrinthSlug: -
+    nameCn: Soaring Structures 2 - 轻量版
+
+mcmodId: 12931
+popularity: 20476
+不同中文名:
+  - 中国式学校 (Chinese School Mod) - 非官方版0.1.x（此由作者提供）
+  - 中国式学校 (Chinese School Mod)
+项目:
+  - curseForgeSlug: -
+    modrinthSlug: wcsm
+    nameCn: 中国式学校 (Chinese School Mod) - 非官方版0.1.x（此由作者提供）
+  - curseForgeSlug: -
+    modrinthSlug: 0.0.1
+    nameCn: 中国式学校 (Chinese School Mod)
+
+mcmodId: 13710
+popularity: 22369
+不同中文名:
+  - 盛节精酿 (Let's Do Brewery) - [作者推荐]2.0.0+
+  - 盛节精酿 (Let's Do Brewery) - Legacy，作者已停止维护
+项目:
+  - curseForgeSlug: lets-do-brewery-farm-charm-compat
+    modrinthSlug: lets-do-brewery-farmcharm-compat
+    nameCn: 盛节精酿 (Let's Do Brewery) - [作者推荐]2.0.0+
+  - curseForgeSlug: lets-do-brewery
+    modrinthSlug: lets-do-brewery
+    nameCn: 盛节精酿 (Let's Do Brewery) - Legacy，作者已停止维护
+
+mcmodId: 14230
+popularity: 22909
+不同中文名:
+  - 丰饶食记 (Bountiful Fares) - 2.0.0 及以上
+  - 丰饶食记 (Bountiful Fares)
+项目:
+  - curseForgeSlug: bountiful-fares
+    modrinthSlug: -
+    nameCn: 丰饶食记 (Bountiful Fares) - 2.0.0 及以上
+  - curseForgeSlug: -
+    modrinthSlug: bountiful-fares
+    nameCn: 丰饶食记 (Bountiful Fares)
+
+mcmodId: 14619
+popularity: 19857
+不同中文名:
+  - 机械动力：光学 (Create Optical)
+  - 机械动力：光学 (Create Optical) - 不全
+项目:
+  - curseForgeSlug: create-optical
+    modrinthSlug: -
+    nameCn: 机械动力：光学 (Create Optical)
+  - curseForgeSlug: -
+    modrinthSlug: create-optical
+    nameCn: 机械动力：光学 (Create Optical) - 不全
+
+mcmodId: 15860
+popularity: 22346
+不同中文名:
+  - 深渊召唤 (Call From The Depths)
+  - 深渊召唤 (Call From The Depths) - 落后 更新不及时
+项目:
+  - curseForgeSlug: call-from-the-depths
+    modrinthSlug: -
+    nameCn: 深渊召唤 (Call From The Depths)
+  - curseForgeSlug: -
+    modrinthSlug: call-from-the-depths
+    nameCn: 深渊召唤 (Call From The Depths) - 落后 更新不及时
+
+mcmodId: 16601
+popularity: 12209
+不同中文名:
+  - Wooden Cog - 最新（已由Manwe_b接手）
+  - Wooden Cog - 已不再更新
+项目:
+  - curseForgeSlug: woodencog
+    modrinthSlug: -
+    nameCn: Wooden Cog - 最新（已由Manwe_b接手）
+  - curseForgeSlug: wooden-cog
+    modrinthSlug: -
+    nameCn: Wooden Cog - 已不再更新
+  - curseForgeSlug: -
+    modrinthSlug: woodencog
+    nameCn: -
+
+mcmodId: 16850
+popularity: 20379
+不同中文名:
+  - 下界之治 (Reign of Nether RTS)
+  - 下界之治 (Reign of Nether RTS) - 官方收录 PVP 对战地图包
+项目:
+  - curseForgeSlug: reign-of-nether-rts-in-minecraft
+    modrinthSlug: reign-of-nether-rts
+    nameCn: 下界之治 (Reign of Nether RTS)
+  - curseForgeSlug: 7119668
+    modrinthSlug: -
+    nameCn: 下界之治 (Reign of Nether RTS) - 官方收录 PVP 对战地图包
+
+mcmodId: 16884
+popularity: 7178
+不同中文名:
+  - 移除失明 (Remove Blindess) - 不全
+  - 移除失明 (Remove Blindess)
+项目:
+  - curseForgeSlug: remove-blindness
+    modrinthSlug: -
+    nameCn: 移除失明 (Remove Blindess) - 不全
+  - curseForgeSlug: -
+    modrinthSlug: remove-blindess
+    nameCn: 移除失明 (Remove Blindess)
+
+mcmodId: 18052
+popularity: 14862
+不同中文名:
+  - 乙硫醇的匠魂词条库 (EtST Lib)
+  - 乙硫醇的匠魂词条库 (EtST Lib) - 更新可能较慢
+项目:
+  - curseForgeSlug: etst-lib
+    modrinthSlug: -
+    nameCn: 乙硫醇的匠魂词条库 (EtST Lib)
+  - curseForgeSlug: -
+    modrinthSlug: etstlib
+    nameCn: 乙硫醇的匠魂词条库 (EtST Lib) - 更新可能较慢
+
+mcmodId: 18211
+popularity: 12409
+不同中文名:
+  - 百科闪烁标语++ (MCMod Splashes PlusPlus) - 部分常用
+  - 百科闪烁标语++ (MCMod Splashes PlusPlus) - 全
+项目:
+  - curseForgeSlug: mcmod-splash-plus-plus
+    modrinthSlug: -
+    nameCn: 百科闪烁标语++ (MCMod Splashes PlusPlus) - 部分常用
+  - curseForgeSlug: -
+    modrinthSlug: mcmod-splashes-plusplus
+    nameCn: 百科闪烁标语++ (MCMod Splashes PlusPlus) - 全
+
+mcmodId: 18518
+popularity: 19699
+不同中文名:
+  - 前沿匠艺系列 (Tinkers' Advanced) - 前沿匠艺-拆分前
+  - 前沿匠艺系列 (Tinkers' Advanced) - 前沿匠艺-核心
+  - 前沿匠艺系列 (Tinkers' Advanced) - 前沿匠艺-材料
+  - 前沿匠艺系列 (Tinkers' Advanced) - 前沿匠艺-工具
+  - 前沿匠艺系列 (Tinkers' Advanced) - 前沿匠艺-实用
+项目:
+  - curseForgeSlug: tinkers-advanced
+    modrinthSlug: tinkers-advanced
+    nameCn: 前沿匠艺系列 (Tinkers' Advanced) - 前沿匠艺-拆分前
+  - curseForgeSlug: tinkers-advanced-core
+    modrinthSlug: tinkers-advanced-core
+    nameCn: 前沿匠艺系列 (Tinkers' Advanced) - 前沿匠艺-核心
+  - curseForgeSlug: tinkers-advanced-materials
+    modrinthSlug: tinkers-advanced-materials
+    nameCn: 前沿匠艺系列 (Tinkers' Advanced) - 前沿匠艺-材料
+  - curseForgeSlug: tinkers-advanced-tools
+    modrinthSlug: -
+    nameCn: 前沿匠艺系列 (Tinkers' Advanced) - 前沿匠艺-工具
+  - curseForgeSlug: tinkers-advanced-utilities
+    modrinthSlug: -
+    nameCn: 前沿匠艺系列 (Tinkers' Advanced) - 前沿匠艺-实用
+
+mcmodId: 20165
+popularity: 14748
+不同中文名:
+  - 沉浸交通道路 (Immersion in Traffic Context) - 旧版
+  - 沉浸交通道路 (Immersion in Traffic Context)
+项目:
+  - curseForgeSlug: immersion-in-traffic-context
+    modrinthSlug: -
+    nameCn: 沉浸交通道路 (Immersion in Traffic Context) - 旧版
+  - curseForgeSlug: immersion-in-traffic-context-2
+    modrinthSlug: immersion-in-traffic-context
+    nameCn: 沉浸交通道路 (Immersion in Traffic Context)
+
+mcmodId: 21386
+popularity: 14772
+不同中文名:
+  - 存档时光机 (MineBackup)
+  - 存档时光机 (MineBackup) - 推荐的方式
+项目:
+  - curseForgeSlug: minebackup
+    modrinthSlug: -
+    nameCn: 存档时光机 (MineBackup)
+  - curseForgeSlug: -
+    modrinthSlug: minebackup
+    nameCn: 存档时光机 (MineBackup) - 推荐的方式
+
+mcmodId: 21428
+popularity: 12635
+不同中文名:
+  - VS Addition Continue - 更新慢
+  - VS Addition Continue - 更新较快
+项目:
+  - curseForgeSlug: vs-addition-continue
+    modrinthSlug: -
+    nameCn: VS Addition Continue - 更新慢
+  - curseForgeSlug: -
+    modrinthSlug: vs-addition-continue
+    nameCn: VS Addition Continue - 更新较快
+
+mcmodId: 21672
+popularity: 19626
+不同中文名:
+  - GD656击杀图标 (GD656Killicon) - 此的正式版页
+  - GD656击杀图标 (GD656Killicon) - 此的最及时的文件页
+项目:
+  - curseForgeSlug: gd656killicon
+    modrinthSlug: -
+    nameCn: GD656击杀图标 (GD656Killicon) - 此的正式版页
+  - curseForgeSlug: -
+    modrinthSlug: gd656killicon
+    nameCn: GD656击杀图标 (GD656Killicon) - 此的最及时的文件页
+
+mcmodId: 22076
+popularity: 6439
+不同中文名:
+  - 超级拴绳 (SuperLead) - 新项目
+  - 超级拴绳 (SuperLead) - 旧项目，不再更新
+  - 超级拴绳 (SuperLead)
+项目:
+  - curseForgeSlug: super-lead-rope
+    modrinthSlug: -
+    nameCn: 超级拴绳 (SuperLead) - 新项目
+  - curseForgeSlug: super-lead
+    modrinthSlug: -
+    nameCn: 超级拴绳 (SuperLead) - 旧项目，不再更新
+  - curseForgeSlug: -
+    modrinthSlug: superlead
+    nameCn: 超级拴绳 (SuperLead)
+
+mcmodId: 23332
+popularity: 1267
+不同中文名:
+  - Logistics Bridge - 原版
+  - Logistics Bridge - 修复版
+项目:
+  - curseForgeSlug: logistics-bridge
+    modrinthSlug: -
+    nameCn: Logistics Bridge - 原版
+  - curseForgeSlug: logistics-bridge-dmnedition
+    modrinthSlug: -
+    nameCn: Logistics Bridge - 修复版
+
+mcmodId: 24009
+popularity: 3359
+不同中文名:
+  - 快速帧率显示 (Fast FPS Display)
+  - 快速帧率显示 (Fast FPS Display) - 源代码/正式版/测试版
+项目:
+  - curseForgeSlug: fast-fps-display
+    modrinthSlug: -
+    nameCn: 快速帧率显示 (Fast FPS Display)
+  - curseForgeSlug: -
+    modrinthSlug: fast-fps-display
+    nameCn: 快速帧率显示 (Fast FPS Display) - 源代码/正式版/测试版
+
+mcmodId: 24146
+popularity: 11167
+不同中文名:
+  - DLC管理器 (DLC Manager) - 主要通道
+  - DLC管理器 (DLC Manager)
+项目:
+  - curseForgeSlug: dlc-manager
+    modrinthSlug: -
+    nameCn: DLC管理器 (DLC Manager) - 主要通道
+  - curseForgeSlug: -
+    modrinthSlug: dlc-manager
+    nameCn: DLC管理器 (DLC Manager)
+
+mcmodId: 24792
+popularity: 1729
+不同中文名:
+  - 自定义图腾粒子 (Custom Totem Particles) - 缺失 2.91 最新
+  - 自定义图腾粒子 (Custom Totem Particles)
+项目:
+  - curseForgeSlug: custom-totem-particles
+    modrinthSlug: -
+    nameCn: 自定义图腾粒子 (Custom Totem Particles) - 缺失 2.91 最新
+  - curseForgeSlug: -
+    modrinthSlug: custom-totem-particles
+    nameCn: 自定义图腾粒子 (Custom Totem Particles)
+
+mcmodId: 25069
+popularity: 3456
+不同中文名:
+  - 终末地游戏加载页面 (EndfieldPanorama) - 本体
+  - 终末地游戏加载页面 (EndfieldPanorama) - 本体所需的加载模块
+项目:
+  - curseForgeSlug: endfieldpanorama
+    modrinthSlug: endfieldpanorama
+    nameCn: 终末地游戏加载页面 (EndfieldPanorama) - 本体
+  - curseForgeSlug: endfieldearlywindowmodule
+    modrinthSlug: endfieldearlywindowmodule
+    nameCn: 终末地游戏加载页面 (EndfieldPanorama) - 本体所需的加载模块
+
+mcmodId: 25582
+popularity: 816
+不同中文名:
+  - 系统命令 (SysCmd) - 只包含最新
+  - 系统命令 (SysCmd)
+项目:
+  - curseForgeSlug: syscmd
+    modrinthSlug: -
+    nameCn: 系统命令 (SysCmd) - 只包含最新
+  - curseForgeSlug: -
+    modrinthSlug: syscmd
+    nameCn: 系统命令 (SysCmd)
+
+mcmodId: 26359
+popularity: 2851
+不同中文名:
+  - Grim Kingdoms: Vanilla Edition - 仅
+  - Grim Kingdoms: Vanilla Edition - 数据包
+项目:
+  - curseForgeSlug: grim-kingdoms-lost-structures-ruins-vanilla
+    modrinthSlug: -
+    nameCn: Grim Kingdoms: Vanilla Edition - 仅
+  - curseForgeSlug: -
+    modrinthSlug: grim-kingdoms-lost-structures-ruins-vanilla-edition
+    nameCn: Grim Kingdoms: Vanilla Edition - 数据包
+
+mcmodId: 26469
+popularity: 8231
+不同中文名:
+  - 机械动力航空学：工具枪 (Create Aeronautics: Toolgun)
+  - 机械动力航空学：工具枪 (Create Aeronautics: Toolgun) - 正在审核
+项目:
+  - curseForgeSlug: create-aeronauticstoolgun
+    modrinthSlug: -
+    nameCn: 机械动力航空学：工具枪 (Create Aeronautics: Toolgun)
+  - curseForgeSlug: -
+    modrinthSlug: create-aeronautics-toolgun
+    nameCn: 机械动力航空学：工具枪 (Create Aeronautics: Toolgun) - 正在审核

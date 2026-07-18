@@ -1,0 +1,227 @@
+CREATE TABLE mod_brief_metadata (
+    id INTEGER NOT NULL PRIMARY KEY CHECK (id = 1),
+    format_version INTEGER NOT NULL,
+    source_json_sha1 TEXT NOT NULL,
+    pinyin_aliases_sha1 TEXT NOT NULL,
+    mod_count INTEGER NOT NULL,
+    project_count INTEGER NOT NULL,
+    search_term_count INTEGER NOT NULL
+);
+
+CREATE TABLE mod_brief (
+    mcmod_id INTEGER NOT NULL PRIMARY KEY,
+    popularity INTEGER NOT NULL CHECK (popularity >= 0),
+    name TEXT NOT NULL CHECK (length(name) > 0),
+    name_cn TEXT,
+    intro TEXT,
+    logo_url TEXT
+);
+
+CREATE TABLE mod_brief_project (
+    mcmod_id INTEGER NOT NULL,
+    project_order INTEGER NOT NULL CHECK (project_order >= 0),
+    curseforge_slug TEXT COLLATE NOCASE,
+    modrinth_slug TEXT COLLATE NOCASE,
+    name_cn_override TEXT,
+    PRIMARY KEY (mcmod_id, project_order),
+    FOREIGN KEY (mcmod_id) REFERENCES mod_brief(mcmod_id) ON DELETE CASCADE,
+    CHECK (curseforge_slug IS NOT NULL OR modrinth_slug IS NOT NULL)
+);
+
+CREATE TABLE mod_brief_search_term (
+    mcmod_id INTEGER NOT NULL,
+    normalized_term TEXT NOT NULL COLLATE NOCASE CHECK (length(normalized_term) > 0),
+    weight INTEGER NOT NULL,
+    PRIMARY KEY (mcmod_id, normalized_term),
+    FOREIGN KEY (mcmod_id) REFERENCES mod_brief(mcmod_id) ON DELETE CASCADE
+);
+
+CREATE UNIQUE INDEX mod_brief_project_curseforge_slug
+ON mod_brief_project(curseforge_slug COLLATE NOCASE)
+WHERE curseforge_slug IS NOT NULL;
+
+CREATE UNIQUE INDEX mod_brief_project_modrinth_slug
+ON mod_brief_project(modrinth_slug COLLATE NOCASE)
+WHERE modrinth_slug IS NOT NULL;
+
+CREATE INDEX mod_brief_search_term_prefix
+ON mod_brief_search_term(normalized_term COLLATE NOCASE, weight DESC, mcmod_id);
+
+CREATE INDEX mod_brief_popularity
+ON mod_brief(popularity DESC, mcmod_id);
+
+insertMetadata:
+INSERT INTO mod_brief_metadata(
+    id,
+    format_version,
+    source_json_sha1,
+    pinyin_aliases_sha1,
+    mod_count,
+    project_count,
+    search_term_count
+)
+VALUES (1, ?, ?, ?, ?, ?, ?);
+
+selectMetadata:
+SELECT
+    format_version,
+    source_json_sha1,
+    pinyin_aliases_sha1,
+    mod_count,
+    project_count,
+    search_term_count
+FROM mod_brief_metadata
+WHERE id = 1;
+
+insertModBrief:
+INSERT INTO mod_brief(mcmod_id, popularity, name, name_cn, intro, logo_url)
+VALUES (?, ?, ?, ?, ?, ?);
+
+insertProject:
+INSERT INTO mod_brief_project(
+    mcmod_id,
+    project_order,
+    curseforge_slug,
+    modrinth_slug,
+    name_cn_override
+)
+VALUES (?, ?, ?, ?, ?);
+
+insertSearchTerm:
+INSERT INTO mod_brief_search_term(mcmod_id, normalized_term, weight)
+VALUES (?, ?, ?);
+
+countMods:
+SELECT count(*) FROM mod_brief;
+
+countProjects:
+SELECT count(*) FROM mod_brief_project;
+
+countSearchTerms:
+SELECT count(*) FROM mod_brief_search_term;
+
+selectByMcmodId:
+SELECT
+    mod_brief.mcmod_id,
+    mod_brief.popularity,
+    mod_brief.name,
+    mod_brief.name_cn,
+    mod_brief.intro,
+    mod_brief.logo_url,
+    mod_brief_project.project_order,
+    mod_brief_project.curseforge_slug,
+    mod_brief_project.modrinth_slug,
+    mod_brief_project.name_cn_override
+FROM mod_brief
+LEFT JOIN mod_brief_project ON mod_brief_project.mcmod_id = mod_brief.mcmod_id
+WHERE mod_brief.mcmod_id = :mcmodId
+ORDER BY mod_brief_project.project_order;
+
+selectByCurseForgeSlug:
+SELECT
+    mod_brief.mcmod_id,
+    mod_brief.popularity,
+    mod_brief.name,
+    mod_brief.name_cn,
+    mod_brief.intro,
+    mod_brief.logo_url,
+    mod_brief_project.project_order,
+    mod_brief_project.curseforge_slug,
+    mod_brief_project.modrinth_slug,
+    mod_brief_project.name_cn_override
+FROM mod_brief
+LEFT JOIN mod_brief_project ON mod_brief_project.mcmod_id = mod_brief.mcmod_id
+WHERE mod_brief.mcmod_id = (
+    SELECT mcmod_id
+    FROM mod_brief_project
+    WHERE curseforge_slug = :slug
+)
+ORDER BY mod_brief_project.project_order;
+
+selectByModrinthSlug:
+SELECT
+    mod_brief.mcmod_id,
+    mod_brief.popularity,
+    mod_brief.name,
+    mod_brief.name_cn,
+    mod_brief.intro,
+    mod_brief.logo_url,
+    mod_brief_project.project_order,
+    mod_brief_project.curseforge_slug,
+    mod_brief_project.modrinth_slug,
+    mod_brief_project.name_cn_override
+FROM mod_brief
+LEFT JOIN mod_brief_project ON mod_brief_project.mcmod_id = mod_brief.mcmod_id
+WHERE mod_brief.mcmod_id = (
+    SELECT mcmod_id
+    FROM mod_brief_project
+    WHERE modrinth_slug = :slug
+)
+ORDER BY mod_brief_project.project_order;
+
+search:
+WITH ranked_mod AS (
+    SELECT
+        mod_brief_search_term.mcmod_id,
+        max(
+            CASE
+                WHEN normalized_term = :normalizedQuery THEN 1000 + weight
+                ELSE weight
+            END
+        ) AS result_rank
+    FROM mod_brief_search_term
+    JOIN mod_brief ON mod_brief.mcmod_id = mod_brief_search_term.mcmod_id
+    WHERE normalized_term = :normalizedQuery
+       OR normalized_term LIKE :prefixPattern
+    GROUP BY mod_brief_search_term.mcmod_id, mod_brief.popularity
+    ORDER BY
+        result_rank DESC,
+        mod_brief.popularity DESC,
+        mod_brief_search_term.mcmod_id
+    LIMIT :resultLimit
+)
+SELECT
+    mod_brief.mcmod_id,
+    mod_brief.popularity,
+    mod_brief.name,
+    mod_brief.name_cn,
+    mod_brief.intro,
+    mod_brief.logo_url,
+    mod_brief_project.project_order,
+    mod_brief_project.curseforge_slug,
+    mod_brief_project.modrinth_slug,
+    mod_brief_project.name_cn_override
+FROM ranked_mod
+JOIN mod_brief ON mod_brief.mcmod_id = ranked_mod.mcmod_id
+LEFT JOIN mod_brief_project ON mod_brief_project.mcmod_id = mod_brief.mcmod_id
+ORDER BY
+    ranked_mod.result_rank DESC,
+    mod_brief.popularity DESC,
+    mod_brief.mcmod_id,
+    mod_brief_project.project_order;
+
+selectPopular:
+WITH popular_mod AS (
+    SELECT mcmod_id
+    FROM mod_brief
+    ORDER BY popularity DESC, mcmod_id
+    LIMIT :resultLimit
+)
+SELECT
+    mod_brief.mcmod_id,
+    mod_brief.popularity,
+    mod_brief.name,
+    mod_brief.name_cn,
+    mod_brief.intro,
+    mod_brief.logo_url,
+    mod_brief_project.project_order,
+    mod_brief_project.curseforge_slug,
+    mod_brief_project.modrinth_slug,
+    mod_brief_project.name_cn_override
+FROM popular_mod
+JOIN mod_brief ON mod_brief.mcmod_id = popular_mod.mcmod_id
+LEFT JOIN mod_brief_project ON mod_brief_project.mcmod_id = mod_brief.mcmod_id
+ORDER BY
+    mod_brief.popularity DESC,
+    mod_brief.mcmod_id,
+    mod_brief_project.project_order;

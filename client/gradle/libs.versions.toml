@@ -18,6 +18,11 @@ sqldelight = "2.3.2"
 sqlite = "3.53.2.0"
 lwjgl = "3.4.1"
 joml = "1.10.8"
+oshi = "7.3.1"
+jna = "5.19.0"
+jsoup = "1.22.2"
+jspecify = "1.0.0"
+pinyin-pro = "0.1.0"
 
 [libraries]
 compose-material3 = { module = "org.jetbrains.compose.material3:material3", version.ref = "material3" }
@@ -44,10 +49,16 @@ kotlin-logging = { module = "io.github.oshai:kotlin-logging-jvm", version.ref = 
 logback-classic = { module = "ch.qos.logback:logback-classic", version.ref = "logback" }
 tomlkt = { module = "net.peanuuutz.tomlkt:tomlkt", version.ref = "tomlkt" }
 sqldelight-sqlite-driver = { module = "app.cash.sqldelight:sqlite-driver", version.ref = "sqldelight" }
+sqldelight-coroutines-extensions = { module = "app.cash.sqldelight:coroutines-extensions", version.ref = "sqldelight" }
 lwjgl = { module = "org.lwjgl:lwjgl", version.ref = "lwjgl" }
 lwjgl-glfw = { module = "org.lwjgl:lwjgl-glfw", version.ref = "lwjgl" }
 lwjgl-opengl = { module = "org.lwjgl:lwjgl-opengl", version.ref = "lwjgl" }
 joml = { module = "org.joml:joml", version.ref = "joml" }
+oshi-core = { module = "com.github.oshi:oshi-core", version.ref = "oshi" }
+jna-platform = { module = "net.java.dev.jna:jna-platform-jpms", version.ref = "jna" }
+jsoup = { module = "org.jsoup:jsoup", version.ref = "jsoup" }
+jspecify = { module = "org.jspecify:jspecify", version.ref = "jspecify" }
+pinyin-pro = { module = "com.aeb.pinyin:pinyin-pro-4j", version.ref = "pinyin-pro" }
 
 [plugins]
 kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }

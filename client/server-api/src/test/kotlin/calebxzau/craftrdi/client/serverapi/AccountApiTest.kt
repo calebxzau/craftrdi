@@ -5,6 +5,7 @@ import calebxzau.craftrdi.shared.model.account.AccountDeleteRequest
 import calebxzau.craftrdi.shared.model.account.AccountProfileUpdateRequest
 import calebxzau.craftrdi.shared.model.account.AccountRegisterRequest
 import calebxzau.craftrdi.shared.model.account.MsaCredentialsDto
+import calebxzau.craftrdi.shared.model.system.HwSpec
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.MockRequestHandleScope
@@ -87,6 +88,7 @@ class AccountApiTest {
             val requestBody = request.body.toByteArray().decodeToString()
             assertTrue(requestBody.contains("\"usr\":\"player\""))
             assertTrue(requestBody.contains("\"pwd\":\"secret\""))
+            assertTrue(requestBody.contains("\"model\":\"Manufacturer Model\""))
 
             respond(
                 content = SUCCESS_RESPONSE,
@@ -97,13 +99,24 @@ class AccountApiTest {
         val api = createApi(engine)
 
         val result = assertIs<ApiResult.Success<*>>(
-            api.login(AccountLoginRequest(usr = "player", pwd = "secret"))
+            api.login(AccountLoginRequest(usr = "player", pwd = "secret", hwSpec = hwSpec()))
         )
         val session = assertIs<calebxzau.craftrdi.shared.model.account.AccountLoginResponse>(result.data)
 
         assertEquals("player", session.account.name)
         assertEquals("jwt-token", session.token)
     }
+
+    private fun hwSpec() = HwSpec(
+        model = "Manufacturer Model",
+        os = "Windows 11",
+        cpu = HwSpec.Cpu("CPU", 8, 16, 4_000_000_000),
+        gpus = emptyList(),
+        mems = emptyList(),
+        disk = emptyList(),
+        display = emptyList(),
+        videoMode = listOf("1920x1080@60")
+    )
 
     @Test
     fun sendsStandardRegistrationWithTenSecondTimeout() = runTest {

@@ -1,0 +1,54 @@
+CREATE TABLE modpack (
+    id TEXT NOT NULL PRIMARY KEY,
+    name TEXT NOT NULL COLLATE NOCASE UNIQUE,
+    comment TEXT,
+    icon_url TEXT,
+    download_url TEXT,
+    mc_ver TEXT NOT NULL,
+    loader TEXT NOT NULL
+);
+
+selectAll:
+SELECT id, name, comment, icon_url, download_url, mc_ver, loader
+FROM modpack
+ORDER BY name COLLATE NOCASE;
+
+selectById:
+SELECT id, name, comment, icon_url, download_url, mc_ver, loader
+FROM modpack
+WHERE id = ?;
+
+selectByName:
+SELECT id, name, comment, icon_url, download_url, mc_ver, loader
+FROM modpack
+WHERE name = ? COLLATE NOCASE;
+
+insert:
+INSERT INTO modpack(
+    id,
+    name,
+    comment,
+    icon_url,
+    download_url,
+    mc_ver,
+    loader
+)
+VALUES (?, ?, ?, ?, ?, ?, ?);
+
+updateById:
+UPDATE modpack
+SET name = ?,
+    comment = ?,
+    icon_url = ?,
+    download_url = ?,
+    mc_ver = ?,
+    loader = ?
+WHERE id = ?;
+
+deleteById:
+DELETE FROM modpack
+WHERE id = ?;
+
+deletePlayRecordsByModpack:
+DELETE FROM play_record
+WHERE modpack_id = ?;

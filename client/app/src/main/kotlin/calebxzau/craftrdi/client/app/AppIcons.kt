@@ -9,4 +9,9 @@ object AppIcons {
     const val Maximize = "\uEA72"
     const val Restore = "\uF2D2"
     const val Power = "\uF011"
+    const val Download = "\uF019"
+    const val AnglesDown = "\uF103"
+    const val Save = "\uF0C7"
+    const val Eye = "\uF06E"
+    const val EyeSlash = "\uF070"
 }

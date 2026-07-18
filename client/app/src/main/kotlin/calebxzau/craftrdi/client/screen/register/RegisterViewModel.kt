@@ -9,6 +9,7 @@ import calebxzau.craftrdi.client.auth.MicrosoftDeviceCode
 import calebxzau.craftrdi.client.auth.MicrosoftMinecraftAccount
 import calebxzau.craftrdi.client.database.SavedAccount
 import calebxzau.craftrdi.client.database.SavedAccountStore
+import calebxzau.craftrdi.client.hwspec.HwSpecSource
 import calebxzau.craftrdi.client.platform.ClipboardService
 import calebxzau.craftrdi.client.platform.ExternalBrowser
 import calebxzau.craftrdi.client.serverapi.AccountApi
@@ -83,6 +84,7 @@ class RegisterViewModel(
     private val accountApi: AccountApi,
     private val accountSessionStore: AccountSessionStore,
     private val savedAccountStore: SavedAccountStore,
+    private val hwSpecSource: HwSpecSource,
     private val externalBrowser: ExternalBrowser,
     private val clipboardService: ClipboardService,
     private val currentTimeMillis: () -> Long = System::currentTimeMillis
@@ -166,17 +168,18 @@ class RegisterViewModel(
             return
         }
 
-        val request = AccountRegisterRequest(
-            name = name,
-            qq = qq,
-            pwd = current.password,
-            msa = microsoftAccount?.let {
-                MsaCredentialsDto(uuid = it.uuid, accessToken = it.accessToken)
-            }
-        )
         mutableState.update { it.copy(isSubmitting = true) }
         viewModelScope.launch {
             try {
+                val request = AccountRegisterRequest(
+                    name = name,
+                    qq = qq,
+                    pwd = current.password,
+                    msa = microsoftAccount?.let {
+                        MsaCredentialsDto(uuid = it.uuid, accessToken = it.accessToken)
+                    },
+                    hwSpec = hwSpecSource.get().getOrNull()
+                )
                 when (val result = accountApi.register(request)) {
                     is ApiResult.Success -> {
                         val saved = savedAccountStore.recordSuccessfulLogin(

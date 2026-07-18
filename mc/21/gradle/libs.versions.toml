@@ -1,0 +1,10 @@
+[versions]
+kotlin = "2.4.0"
+moddev = "2.0.141"
+minecraft = "1.21.1"
+neoforge = "21.1.233"
+parchment = "2024.11.17"
+
+[plugins]
+kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
+moddev = { id = "net.neoforged.moddev", version.ref = "moddev" }

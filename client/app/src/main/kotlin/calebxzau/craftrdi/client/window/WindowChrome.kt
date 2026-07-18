@@ -25,6 +25,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.input.pointer.*
 import androidx.compose.ui.semantics.Role
@@ -47,6 +48,7 @@ import calebxzau.craftrdi.client.app.IconFontFamily
 import calebxzau.craftrdi.client.app.UIFontFamily
 import calebxzau.craftrdi.client.ui.PlayerHeadButton
 import calebxzau.craftrdi.client.ui.SimpleTooltip
+import calebxzau.craftrdi.client.ui.rememberSkinImage
 import calebxzau.craftrdi.client.util.baseRoundCornerRadius
 import org.koin.compose.koinInject
 import java.awt.*
@@ -70,12 +72,19 @@ fun FrameWindowScope.WindowChrome(
     windowState: WindowState,
     minimumSize: Dimension,
     onCloseRequest: () -> Unit,
+    onOpenHome: () -> Unit,
+    onOpenSettings: () -> Unit,
+    onOpenPlay: () -> Unit,
+    onLogin: () -> Unit,
+    onLogout: () -> Unit,
     onOpenPersonalInfo: () -> Unit,
-    onSwitchAccount: () -> Unit,
     content: @Composable () -> Unit
 ) {
     val accountSessionStore = koinInject<AccountSessionStore>()
     val accountSession by accountSessionStore.session.collectAsState()
+    val showAuthenticatedActions = accountSession != null
+    val skinUrl = accountSession?.account?.cloth?.skin
+    val skinImage = if (skinUrl == null) null else rememberSkinImage(skinUrl)
     val windowShape = if (windowState.placement == WindowPlacement.Floating) {
         RoundedCornerShape(baseRoundCornerRadius)
     } else {
@@ -98,10 +107,15 @@ fun FrameWindowScope.WindowChrome(
                 window = window,
                 windowState = windowState,
                 accountName = accountSession?.account?.name ?: "请登录",
-                isLoggedIn = accountSession != null,
+                skinImage = skinImage,
+                showAuthenticatedActions = showAuthenticatedActions,
                 onCloseRequest = onCloseRequest,
+                onOpenHome = onOpenHome,
+                onOpenSettings = onOpenSettings,
+                onOpenPlay = onOpenPlay,
+                onLogin = onLogin,
+                onLogout = onLogout,
                 onOpenPersonalInfo = onOpenPersonalInfo,
-                onSwitchAccount = onSwitchAccount
             )
             Box(
                 modifier = Modifier
@@ -123,10 +137,15 @@ private fun TitleBar(
     window: Window,
     windowState: WindowState,
     accountName: String,
-    isLoggedIn: Boolean,
+    skinImage: ImageBitmap?,
+    showAuthenticatedActions: Boolean,
     onCloseRequest: () -> Unit,
+    onOpenHome: () -> Unit,
+    onOpenSettings: () -> Unit,
+    onOpenPlay: () -> Unit,
+    onLogin: () -> Unit,
+    onLogout: () -> Unit,
     onOpenPersonalInfo: () -> Unit,
-    onSwitchAccount: () -> Unit
 ) {
     Box(
         modifier = Modifier
@@ -138,43 +157,75 @@ private fun TitleBar(
             modifier = Modifier.fillMaxSize(),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Box(
+            Row(
                 modifier = Modifier
                     .weight(1f)
-                    .fillMaxHeight()
-                    .titleBarGestures(window, windowState),
-                contentAlignment = Alignment.CenterStart
+                    .fillMaxHeight(),
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(
-                    text = buildAnnotatedString {
-                        append("craft")
-                        withStyle(SpanStyle(fontWeight = FontWeight.Bold)) {
-                            append("rdi")
-                        }
-                    },
-                    modifier = Modifier.padding(start = 14.dp),
-                    color = TitleTextColor,
-                    fontFamily = UIFontFamily,
-                    fontSize = 18.sp
+                Box(
+                    modifier = Modifier
+                        .fillMaxHeight()
+                        .titleBarGestures(window, windowState)
+                        .padding(start = 14.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        text = buildAnnotatedString {
+                            append("craft")
+                            withStyle(SpanStyle(fontWeight = FontWeight.Bold)) {
+                                append("rdi")
+                            }
+                        },
+                        color = TitleTextColor,
+                        fontFamily = UIFontFamily,
+                        fontSize = 18.sp
+                    )
+                }
+
+                Spacer(modifier = Modifier.width(8.dp))
+                ChromeIconButton(
+                    icon = "\uF015",
+                    description = "主页",
+                    onClick = onOpenHome
+                )
+
+                Box(
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxHeight()
+                        .titleBarGestures(window, windowState)
                 )
             }
+            if (showAuthenticatedActions) {
+                Row(
+                    modifier = Modifier.padding(end = 8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
 
+                    ChromeIconButton(
+                        icon = "\uF0E0",
+                        description = "邮件"
+                    )
+
+                }
+            }
             Row(
                 modifier = Modifier.padding(end = 10.dp),
-                horizontalArrangement = Arrangement.spacedBy(16.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 ChromeIconButton(
                     icon = "\uDB80\uDF73",
-                    description = "Minecraft"
+                    description = "Minecraft",
+                    onClick = onOpenPlay
                 )
+                TaskMenuButton()
                 ChromeIconButton(
-                    icon = "\uF0E0",
-                    description = "邮件"
-                )
-                ChromeIconButton(
-                    icon = "\uF019",
-                    description = "下载"
+                    icon = AppIcons.Settings,
+                    description = "设置",
+                    onClick = onOpenSettings,
                 )
             }
             Box(
@@ -184,9 +235,11 @@ private fun TitleBar(
             ) {
                 AccountMenu(
                     accountName = accountName,
-                    isLoggedIn = isLoggedIn,
+                    skinImage = skinImage,
+                    isLoggedIn = showAuthenticatedActions,
+                    onLogin = onLogin,
+                    onLogout = onLogout,
                     onOpenPersonalInfo = onOpenPersonalInfo,
-                    onSwitchAccount = onSwitchAccount
                 )
             }
             WindowButton(
@@ -226,7 +279,7 @@ private fun TitleBar(
 }
 
 @Composable
-private fun ChromeIconButton(
+internal fun ChromeIconButton(
     icon: String,
     description: String,
     onClick: () -> Unit = {}
@@ -260,16 +313,29 @@ private fun ChromeIconButton(
 @Composable
 private fun AccountMenu(
     accountName: String,
+    skinImage: ImageBitmap?,
     isLoggedIn: Boolean,
+    onLogin: () -> Unit,
+    onLogout: () -> Unit,
     onOpenPersonalInfo: () -> Unit,
-    onSwitchAccount: () -> Unit
 ) {
     var expanded by remember { mutableStateOf(false) }
+
+    if (!isLoggedIn) {
+        PlayerHeadButton(
+            name = accountName,
+            skinImage = skinImage,
+            avatarSize = 24.dp,
+            showName = true,
+            onClick = onLogin,
+        )
+        return
+    }
 
     Box {
         PlayerHeadButton(
             name = accountName,
-            skinImage = null,
+            skinImage = skinImage,
             avatarSize = 24.dp,
             showName = true,
             onClick = { expanded = true }
@@ -282,7 +348,6 @@ private fun AccountMenu(
             AccountMenuItem(
                 icon = "\uF007",
                 label = "个人信息",
-                enabled = isLoggedIn,
                 onClick = {
                     expanded = false
                     onOpenPersonalInfo()
@@ -290,10 +355,10 @@ private fun AccountMenu(
             )
             AccountMenuItem(
                 icon = "\uF2F5",
-                label = "切换账号",
+                label = "退出登录",
                 onClick = {
                     expanded = false
-                    onSwitchAccount()
+                    onLogout()
                 }
             )
         }

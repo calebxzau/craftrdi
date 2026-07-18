@@ -41,33 +41,32 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import calebxzau.craftrdi.client.app.IconFontFamily
 import calebxzau.craftrdi.client.screen.register.RegisterMethod
 import calebxzau.craftrdi.client.ui.CircleIconButton
+import calebxzau.craftrdi.client.ui.ContentBody
 import calebxzau.craftrdi.client.ui.ScreenContentSize
 import calebxzau.craftrdi.client.ui.ScreenContentSurface
+import calebxzau.craftrdi.client.ui.TitleRow
 import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
 import org.koin.compose.viewmodel.koinViewModel
-import org.koin.core.parameter.parametersOf
 
 @Serializable
-data class LoginRoute(val autoLogin: Boolean = true)
+data object LoginRoute
 
 @Composable
 fun LoginScreen(
-    autoLogin: Boolean,
+    onBack: () -> Unit,
     onLogin: (String?) -> Unit,
     onOpenRegister: (RegisterMethod) -> Unit,
-    viewModel: LoginViewModel = koinViewModel(parameters = { parametersOf(autoLogin) })
+    viewModel: LoginViewModel = koinViewModel()
 ) {
     val state by viewModel.state.collectAsState()
     val snackbarHostState = remember { SnackbarHostState() }
@@ -94,23 +93,15 @@ fun LoginScreen(
         ScreenContentSurface(
             size = ScreenContentSize.SMALL
         ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(24.dp),
+            TitleRow(
+                title = "登录",
+                onBack = onBack,
+                modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp),
+            )
+            ContentBody(
                 verticalArrangement = Arrangement.Center,
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                Text(
-                    text = "登录",
-                    style = MaterialTheme.typography.headlineSmall,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onSurface,
-                    modifier = Modifier.fillMaxWidth(),
-                    textAlign = TextAlign.Center
-                )
-                Spacer(modifier = Modifier.height(28.dp))
-
                 Column(
                     modifier = Modifier.fillMaxWidth(0.86f),
                     verticalArrangement = Arrangement.spacedBy(14.dp),

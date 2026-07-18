@@ -1,5 +1,6 @@
 package calebxzau.craftrdi.shared.model.account
 
+import calebxzau.craftrdi.shared.model.system.HwSpec
 import kotlinx.serialization.Serializable
 
 const val DEFAULT_SKIN_URL =
@@ -23,13 +24,15 @@ data class AccountRegisterRequest(
     val name: String,
     val qq: String,
     val pwd: String,
-    val msa: MsaCredentialsDto? = null
+    val msa: MsaCredentialsDto? = null,
+    val hwSpec: HwSpec? = null
 )
 
 @Serializable
 data class AccountLoginRequest(
     val usr: String,
-    val pwd: String
+    val pwd: String,
+    val hwSpec: HwSpec? = null
 )
 
 @Serializable

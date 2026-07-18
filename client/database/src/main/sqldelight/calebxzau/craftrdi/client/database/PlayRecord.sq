@@ -1,0 +1,75 @@
+CREATE TABLE play_record (
+    id TEXT NOT NULL PRIMARY KEY,
+    modpack_id TEXT NOT NULL,
+    started_at INTEGER NOT NULL,
+    ended_at INTEGER,
+    last_heartbeat_at INTEGER NOT NULL,
+    end_reason TEXT,
+    exit_code INTEGER,
+    FOREIGN KEY (modpack_id) REFERENCES modpack(id) ON DELETE CASCADE
+);
+
+CREATE INDEX play_record_modpack_started_idx
+ON play_record(modpack_id, started_at DESC);
+
+selectAll:
+SELECT id, modpack_id, started_at, ended_at, last_heartbeat_at, end_reason, exit_code
+FROM play_record
+ORDER BY started_at DESC;
+
+selectOpen:
+SELECT id, modpack_id, started_at, ended_at, last_heartbeat_at, end_reason, exit_code
+FROM play_record
+WHERE ended_at IS NULL;
+
+selectByModpack:
+SELECT id, modpack_id, started_at, ended_at, last_heartbeat_at, end_reason, exit_code
+FROM play_record
+WHERE modpack_id = ?
+ORDER BY started_at DESC;
+
+selectStats:
+SELECT modpack_id,
+       COUNT(*) AS play_count,
+       COALESCE(SUM(
+           CASE
+               WHEN ended_at IS NOT NULL AND ended_at >= started_at
+                   THEN (ended_at - started_at) / 1000
+               WHEN ended_at IS NULL AND last_heartbeat_at >= started_at
+                   THEN (last_heartbeat_at - started_at) / 1000
+               ELSE 0
+           END
+       ), 0) AS play_duration_seconds
+FROM play_record
+GROUP BY modpack_id;
+
+insertRecord:
+INSERT INTO play_record(
+    id,
+    modpack_id,
+    started_at,
+    ended_at,
+    last_heartbeat_at,
+    end_reason,
+    exit_code
+)
+VALUES (?, ?, ?, NULL, ?, NULL, NULL);
+
+heartbeat:
+UPDATE play_record
+SET last_heartbeat_at = ?
+WHERE id = ? AND ended_at IS NULL;
+
+finish:
+UPDATE play_record
+SET ended_at = ?,
+    last_heartbeat_at = ?,
+    end_reason = ?,
+    exit_code = ?
+WHERE id = ? AND ended_at IS NULL;
+
+recoverInterrupted:
+UPDATE play_record
+SET ended_at = last_heartbeat_at,
+    end_reason = 'INTERRUPTED'
+WHERE ended_at IS NULL;

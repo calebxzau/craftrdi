@@ -6,6 +6,7 @@ import calebxzau.craftrdi.server.master.http.RequestError
 import calebxzau.craftrdi.server.master.infra.postgres.DatabaseProvider
 import calebxzau.craftrdi.server.master.mojang.MojangProfileClient
 import calebxzau.craftrdi.shared.model.account.*
+import calebxzau.craftrdi.shared.model.system.HwSpec
 import java.util.UUID
 
 class AccountService(
@@ -38,7 +39,7 @@ class AccountService(
                         cloth = verifiedMsa?.cloth ?: AccountClothDto()
                     )
                 )
-                authLogs.insert(context.toAuthLog(inserted.id))
+                authLogs.insert(context.toAuthLog(inserted.id, request.hwSpec))
                 inserted
             }
         }
@@ -61,7 +62,7 @@ class AccountService(
                 throw AuthError("账号或密码错误")
             }
 
-            authLogs.insert(context.toAuthLog(current.id))
+            authLogs.insert(context.toAuthLog(current.id, request.hwSpec))
             current
         }
         limiter.clear(account.id)
@@ -230,14 +231,13 @@ sealed interface PublicInfoQuery {
 }
 
 data class LoginRequestContext(
-    val ip: String,
-    val userAgent: String?
+    val ip: String
 ) {
-    fun toAuthLog(accountId: UUID): AuthLogRecord =
+    fun toAuthLog(accountId: UUID, hwSpec: HwSpec?): AuthLogRecord =
         AuthLogRecord(
             accountId = accountId,
             ip = ip,
-            userAgent = userAgent
+            hwSpec = hwSpec
         )
 }
 

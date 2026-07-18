@@ -1,6 +1,9 @@
 package calebxzau.craftrdi.server.master.account
 
 import calebxzau.craftrdi.shared.model.account.AccountClothDto
+import calebxzau.craftrdi.shared.model.system.HwSpec
+import kotlinx.serialization.encodeToString
+import kotlinx.serialization.json.Json
 import org.jetbrains.exposed.v1.core.ColumnType
 import org.jetbrains.exposed.v1.core.ResultRow
 import org.jetbrains.exposed.v1.core.Table
@@ -130,7 +133,7 @@ class AuthLogRepository {
         AuthLogTable.insert {
             it[accountId] = log.accountId
             it[ip] = log.ip
-            it[userAgent] = log.userAgent
+            it[hwSpec] = log.hwSpec?.let { spec -> authLogJson.encodeToString(spec) }
         }
     }
 }
@@ -155,7 +158,7 @@ data class AccountRecord(
 data class AuthLogRecord(
     val accountId: UUID,
     val ip: String,
-    val userAgent: String?
+    val hwSpec: HwSpec?
 )
 
 class AccountUniqueViolation(
@@ -186,7 +189,7 @@ private object AuthLogTable : Table("auth_log") {
     val id = javaUUID("id").databaseGenerated()
     val accountId = javaUUID("account_id")
     val ip = registerColumn<String>("ip", InetColumnType())
-    val userAgent = text("user_agent").nullable()
+    val hwSpec = registerColumn<String>("hw_spec", JsonbColumnType()).nullable()
 
     override val primaryKey = PrimaryKey(id)
 }
@@ -198,6 +201,16 @@ private class InetColumnType : ColumnType<String>() {
 
     override fun parameterMarker(value: String?): String = "?::inet"
 }
+
+private class JsonbColumnType : ColumnType<String>() {
+    override fun sqlType(): String = "JSONB"
+
+    override fun valueFromDB(value: Any): String = value.toString()
+
+    override fun parameterMarker(value: String?): String = "?::jsonb"
+}
+
+private val authLogJson = Json.Default
 
 private fun ResultRow.toAccountRecord(): AccountRecord =
     AccountRecord(

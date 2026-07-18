@@ -1,6 +1,8 @@
 package calebxzau.craftrdi.client.screen.personal
 
 import calebxzau.craftrdi.client.account.AccountSessionStore
+import calebxzau.craftrdi.client.database.SavedAccount
+import calebxzau.craftrdi.client.database.SavedAccountStore
 import calebxzau.craftrdi.client.serverapi.AccountApi
 import calebxzau.craftrdi.client.serverapi.ApiFailureKind
 import calebxzau.craftrdi.client.serverapi.ApiResult
@@ -32,7 +34,7 @@ class PersonalInfoViewModelTest {
     @Test
     fun validatesNameBeforeSendingRequest() = runViewModelTest {
         val api = FakeAccountApi(ApiResult.Success(account("unused")))
-        val viewModel = PersonalInfoViewModel(api, sessionStore())
+        val viewModel = PersonalInfoViewModel(api, sessionStore(), FakeSavedAccountStore())
 
         viewModel.openRenameDialog()
         viewModel.onNameChanged("x")
@@ -46,7 +48,7 @@ class PersonalInfoViewModelTest {
     @Test
     fun doesNotSendRequestWhenNameIsUnchanged() = runViewModelTest {
         val api = FakeAccountApi(ApiResult.Success(account("unused")))
-        val viewModel = PersonalInfoViewModel(api, sessionStore())
+        val viewModel = PersonalInfoViewModel(api, sessionStore(), FakeSavedAccountStore())
 
         viewModel.openRenameDialog()
         viewModel.submitName()
@@ -60,7 +62,7 @@ class PersonalInfoViewModelTest {
         val updatedAccount = account("new_player")
         val api = FakeAccountApi(ApiResult.Success(updatedAccount))
         val sessionStore = sessionStore()
-        val viewModel = PersonalInfoViewModel(api, sessionStore)
+        val viewModel = PersonalInfoViewModel(api, sessionStore, FakeSavedAccountStore())
 
         viewModel.openRenameDialog()
         viewModel.onNameChanged("  new_player  ")
@@ -85,7 +87,7 @@ class PersonalInfoViewModelTest {
                 message = "昵称被占用"
             )
         )
-        val viewModel = PersonalInfoViewModel(api, sessionStore)
+        val viewModel = PersonalInfoViewModel(api, sessionStore, FakeSavedAccountStore())
 
         viewModel.openRenameDialog()
         viewModel.onNameChanged("taken_name")
@@ -102,7 +104,7 @@ class PersonalInfoViewModelTest {
     fun preventsDuplicateSubmissionWhileRequestIsRunning() = runViewModelTest {
         val result = CompletableDeferred<ApiResult<AccountDto>>()
         val api = DeferredAccountApi(result)
-        val viewModel = PersonalInfoViewModel(api, sessionStore())
+        val viewModel = PersonalInfoViewModel(api, sessionStore(), FakeSavedAccountStore())
 
         viewModel.openRenameDialog()
         viewModel.onNameChanged("new_player")
@@ -123,7 +125,7 @@ class PersonalInfoViewModelTest {
         val result = CompletableDeferred<ApiResult<AccountDto>>()
         val api = DeferredAccountApi(result)
         val sessionStore = sessionStore()
-        val viewModel = PersonalInfoViewModel(api, sessionStore)
+        val viewModel = PersonalInfoViewModel(api, sessionStore, FakeSavedAccountStore())
 
         viewModel.openRenameDialog()
         viewModel.onNameChanged("new_player")
@@ -138,6 +140,103 @@ class PersonalInfoViewModelTest {
         advanceUntilIdle()
 
         assertEquals(replacementSession, sessionStore.session.value)
+    }
+
+    @Test
+    fun deletesAccountClearsSessionAndRemovesSavedLogin() = runViewModelTest {
+        val api = DeleteAccountApi(ApiResult.Success(Unit))
+        val sessionStore = sessionStore()
+        val savedAccountStore = FakeSavedAccountStore()
+        val viewModel = PersonalInfoViewModel(api, sessionStore, savedAccountStore)
+
+        viewModel.openDeleteDialog()
+        viewModel.onDeletePasswordChanged("secret")
+        viewModel.submitDeleteAccount()
+        advanceUntilIdle()
+
+        assertEquals("jwt-token", api.token)
+        assertEquals(AccountDeleteRequest(pwd = "secret"), api.request)
+        assertEquals(listOf("123456"), savedAccountStore.deletedAccounts)
+        assertEquals(null, sessionStore.session.value)
+        assertFalse(viewModel.state.value.isDeleteDialogOpen)
+        assertEquals("", viewModel.state.value.deletePassword)
+        assertEquals(null, assertIs<PersonalInfoEvent.AccountDeleted>(viewModel.events.first()).warning)
+    }
+
+    @Test
+    fun requiresPasswordBeforeDeletingAccount() = runViewModelTest {
+        val api = DeleteAccountApi(ApiResult.Success(Unit))
+        val viewModel = PersonalInfoViewModel(api, sessionStore(), FakeSavedAccountStore())
+
+        viewModel.openDeleteDialog()
+        viewModel.submitDeleteAccount()
+
+        assertEquals("请输入密码", viewModel.state.value.deletePasswordError)
+        assertEquals(null, api.request)
+    }
+
+    @Test
+    fun keepsSessionAndDialogWhenAccountDeletionFails() = runViewModelTest {
+        val api = DeleteAccountApi(
+            ApiResult.Failure(
+                kind = ApiFailureKind.SERVER,
+                message = "密码错误"
+            )
+        )
+        val sessionStore = sessionStore()
+        val savedAccountStore = FakeSavedAccountStore()
+        val viewModel = PersonalInfoViewModel(api, sessionStore, savedAccountStore)
+
+        viewModel.openDeleteDialog()
+        viewModel.onDeletePasswordChanged("wrong")
+        viewModel.submitDeleteAccount()
+        advanceUntilIdle()
+
+        assertEquals(loginResponse(), sessionStore.session.value)
+        assertTrue(viewModel.state.value.isDeleteDialogOpen)
+        assertFalse(viewModel.state.value.isSubmitting)
+        assertTrue(savedAccountStore.deletedAccounts.isEmpty())
+        assertEquals("密码错误", assertIs<PersonalInfoEvent.Message>(viewModel.events.first()).text)
+    }
+
+    @Test
+    fun preventsDuplicateAccountDeletionWhileRequestIsRunning() = runViewModelTest {
+        val result = CompletableDeferred<ApiResult<Unit>>()
+        val api = DeferredDeleteAccountApi(result)
+        val viewModel = PersonalInfoViewModel(api, sessionStore(), FakeSavedAccountStore())
+
+        viewModel.openDeleteDialog()
+        viewModel.onDeletePasswordChanged("secret")
+        viewModel.submitDeleteAccount()
+        viewModel.submitDeleteAccount()
+        viewModel.closeDeleteDialog()
+
+        assertEquals(1, api.requestCount)
+        assertTrue(viewModel.state.value.isDeleteDialogOpen)
+
+        result.complete(ApiResult.Success(Unit))
+        advanceUntilIdle()
+    }
+
+    @Test
+    fun logsOutWhenSavedLoginCleanupFailsAfterAccountDeletion() = runViewModelTest {
+        val sessionStore = sessionStore()
+        val viewModel = PersonalInfoViewModel(
+            DeleteAccountApi(ApiResult.Success(Unit)),
+            sessionStore,
+            FakeSavedAccountStore(deleteResult = Result.failure(IllegalStateException("disk error")))
+        )
+
+        viewModel.openDeleteDialog()
+        viewModel.onDeletePasswordChanged("secret")
+        viewModel.submitDeleteAccount()
+        advanceUntilIdle()
+
+        assertEquals(null, sessionStore.session.value)
+        assertEquals(
+            "账号已删除，但本地登录记录清理失败",
+            assertIs<PersonalInfoEvent.AccountDeleted>(viewModel.events.first()).warning
+        )
     }
 
     private fun runViewModelTest(block: suspend TestScope.() -> Unit) = runTest {
@@ -183,6 +282,58 @@ class PersonalInfoViewModelTest {
         override suspend fun login(request: AccountLoginRequest): ApiResult<AccountLoginResponse> = error("Not used")
         override suspend fun register(request: AccountRegisterRequest): ApiResult<AccountLoginResponse> = error("Not used")
         override suspend fun deleteAccount(token: String, request: AccountDeleteRequest): ApiResult<Unit> = error("Not used")
+    }
+
+    private class DeleteAccountApi(
+        private val result: ApiResult<Unit>
+    ) : AccountApi {
+        var token: String? = null
+        var request: AccountDeleteRequest? = null
+
+        override suspend fun deleteAccount(
+            token: String,
+            request: AccountDeleteRequest
+        ): ApiResult<Unit> {
+            this.token = token
+            this.request = request
+            return result
+        }
+
+        override suspend fun login(request: AccountLoginRequest): ApiResult<AccountLoginResponse> = error("Not used")
+        override suspend fun register(request: AccountRegisterRequest): ApiResult<AccountLoginResponse> = error("Not used")
+        override suspend fun updateProfile(token: String, request: AccountProfileUpdateRequest): ApiResult<AccountDto> = error("Not used")
+    }
+
+    private class DeferredDeleteAccountApi(
+        private val result: CompletableDeferred<ApiResult<Unit>>
+    ) : AccountApi {
+        var requestCount = 0
+
+        override suspend fun deleteAccount(
+            token: String,
+            request: AccountDeleteRequest
+        ): ApiResult<Unit> {
+            requestCount++
+            return result.await()
+        }
+
+        override suspend fun login(request: AccountLoginRequest): ApiResult<AccountLoginResponse> = error("Not used")
+        override suspend fun register(request: AccountRegisterRequest): ApiResult<AccountLoginResponse> = error("Not used")
+        override suspend fun updateProfile(token: String, request: AccountProfileUpdateRequest): ApiResult<AccountDto> = error("Not used")
+    }
+
+    private class FakeSavedAccountStore(
+        private val deleteResult: Result<Unit> = Result.success(Unit)
+    ) : SavedAccountStore {
+        val deletedAccounts = mutableListOf<String>()
+
+        override suspend fun list(): Result<List<SavedAccount>> = Result.success(emptyList())
+        override suspend fun recordSuccessfulLogin(account: SavedAccount): Result<Unit> = Result.success(Unit)
+        override suspend fun clearLastLogged(): Result<Unit> = Result.success(Unit)
+        override suspend fun delete(qq: String): Result<Unit> {
+            deletedAccounts += qq
+            return deleteResult
+        }
     }
 
     companion object {

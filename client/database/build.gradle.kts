@@ -4,7 +4,10 @@ plugins {
 }
 
 dependencies {
+    implementation(project(":game"))
+    implementation(project(":shared:model"))
     implementation(libs.kotlinx.coroutines.core)
+    implementation(libs.sqldelight.coroutines.extensions)
     implementation(libs.sqldelight.sqlite.driver) {
         exclude(group = "org.xerial", module = "sqlite-jdbc")
     }

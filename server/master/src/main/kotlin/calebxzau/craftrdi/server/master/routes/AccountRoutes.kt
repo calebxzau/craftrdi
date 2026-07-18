@@ -80,8 +80,7 @@ private suspend inline fun <reified T : Any> ApplicationCall.receiveJson(): T {
 
 private fun ApplicationCall.loginContext(): LoginRequestContext =
     LoginRequestContext(
-        ip = request.origin.remoteAddress,
-        userAgent = request.headers[HttpHeaders.UserAgent]
+        ip = request.origin.remoteAddress
     )
 
 private fun ApplicationCall.accountId(): UUID {

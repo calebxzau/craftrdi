@@ -60,3 +60,458 @@
 2026-07-12 11:15:57.213 INFO  [main] Application - Application started in 1.941 seconds.
 2026-07-12 11:15:57.452 INFO  [main] Application - Responding at http://127.0.0.1:65100
 2026-07-12 11:17:13.251 INFO  [eventLoopGroupProxy-4-1] Application - [32m200 OK[m: [36mPOST[m - /account/login in 238ms
+2026-07-12 11:44:29.322 INFO  [eventLoopGroupProxy-4-2] Application - [32m200 OK[m: [36mPOST[m - /account/login in 26ms
+2026-07-12 11:47:23.642 INFO  [eventLoopGroupProxy-4-2] Application - [32m200 OK[m: [36mDELETE[m - /account/me in 110ms
+2026-07-12 11:47:43.116 INFO  [eventLoopGroupProxy-4-2] Application - [32m200 OK[m: [36mDELETE[m - /account/me in 9ms
+2026-07-12 11:47:44.182 INFO  [eventLoopGroupProxy-4-2] Application - [32m200 OK[m: [36mDELETE[m - /account/me in 19ms
+2026-07-12 13:52:03.580 WARN  [craftrdi-postgres:housekeeper] com.zaxxer.hikari.pool.HikariPool - craftrdi-postgres - Thread starvation or clock leap detected (housekeeper delta=1h21m6s562ms836µs400ns).
+2026-07-12 14:07:49.007 WARN  [craftrdi-postgres:housekeeper] com.zaxxer.hikari.pool.HikariPool - craftrdi-postgres - Thread starvation or clock leap detected (housekeeper delta=15m45s426ms959µs500ns).
+2026-07-12 14:15:12.032 WARN  [craftrdi-postgres:housekeeper] com.zaxxer.hikari.pool.HikariPool - craftrdi-postgres - Thread starvation or clock leap detected (housekeeper delta=7m23s25ms621µs200ns).
+2026-07-12 14:19:51.978 WARN  [craftrdi-postgres:housekeeper] com.zaxxer.hikari.pool.HikariPool - craftrdi-postgres - Thread starvation or clock leap detected (housekeeper delta=4m39s946ms365µs).
+2026-07-12 15:06:21.025 WARN  [craftrdi-postgres:housekeeper] com.zaxxer.hikari.pool.HikariPool - craftrdi-postgres - Thread starvation or clock leap detected (housekeeper delta=46m29s47ms199µs600ns).
+2026-07-12 15:34:35.136 WARN  [craftrdi-postgres:housekeeper] com.zaxxer.hikari.pool.HikariPool - craftrdi-postgres - Thread starvation or clock leap detected (housekeeper delta=28m14s109ms979µs500ns).
+2026-07-12 16:30:53.286 WARN  [craftrdi-postgres:housekeeper] com.zaxxer.hikari.pool.HikariPool - craftrdi-postgres - Thread starvation or clock leap detected (housekeeper delta=27m17s696ms854µs).
+2026-07-12 17:59:40.429 INFO  [Test worker] org.testcontainers.images.PullPolicy - Image pull policy will be performed by: DefaultPullPolicy()
+2026-07-12 17:59:40.437 INFO  [Test worker] org.testcontainers.utility.ImageNameSubstitutor - Image name substitution will be performed by: DefaultImageNameSubstitutor (composite of 'ConfigurationFileImageNameSubstitutor' and 'PrefixingImageNameSubstitutor')
+2026-07-12 17:59:40.461 INFO  [Test worker] org.testcontainers.DockerClientFactory - Testcontainers version: 2.0.5
+2026-07-12 17:59:41.112 INFO  [Test worker] o.t.dockerclient.DockerClientProviderStrategy - Found Docker environment with local Npipe socket (npipe:////./pipe/docker_engine)
+2026-07-12 17:59:41.120 INFO  [Test worker] org.testcontainers.DockerClientFactory - Docker host IP address is localhost
+2026-07-12 17:59:41.142 INFO  [Test worker] org.testcontainers.DockerClientFactory - Connected to docker: 
+  Server Version: 29.6.1
+  API Version: 1.55
+  Operating System: Docker Desktop
+  Total Memory: 14827 MB
+  Labels: 
+    com.docker.desktop.address=npipe://\\.\pipe\docker_cli
+2026-07-12 17:59:41.259 INFO  [Test worker] tc.testcontainers/ryuk:0.14.0 - Pulling docker image: testcontainers/ryuk:0.14.0. Please be patient; this may take some time but only needs to be done once.
+2026-07-12 17:59:41.436 INFO  [Test worker] org.testcontainers.utility.RegistryAuthLocator - Credential helper/store (docker-credential-desktop) does not have credentials for https://index.docker.io/v1/
+2026-07-12 17:59:46.901 INFO  [docker-java-stream-347378208] tc.testcontainers/ryuk:0.14.0 - Starting to pull image
+2026-07-12 17:59:46.918 INFO  [docker-java-stream-347378208] tc.testcontainers/ryuk:0.14.0 - Pulling image layers:  0 pending,  0 downloaded,  0 extracted, (0 bytes/0 bytes)
+2026-07-12 17:59:49.980 INFO  [docker-java-stream-347378208] tc.testcontainers/ryuk:0.14.0 - Pulling image layers:  1 pending,  1 downloaded,  0 extracted, (0 bytes/? MB)
+2026-07-12 17:59:50.013 INFO  [docker-java-stream-347378208] tc.testcontainers/ryuk:0.14.0 - Pulling image layers:  1 pending,  1 downloaded,  1 extracted, (0 bytes/? MB)
+2026-07-12 17:59:53.938 INFO  [docker-java-stream-347378208] tc.testcontainers/ryuk:0.14.0 - Pulling image layers:  0 pending,  2 downloaded,  1 extracted, (2 MB/2 MB)
+2026-07-12 17:59:53.941 INFO  [docker-java-stream-347378208] tc.testcontainers/ryuk:0.14.0 - Pulling image layers:  0 pending,  2 downloaded,  2 extracted, (2 MB/2 MB)
+2026-07-12 17:59:53.946 INFO  [docker-java-stream-347378208] tc.testcontainers/ryuk:0.14.0 - Pull complete. 2 layers, pulled in 7s (downloaded 2 MB at 292 KB/s)
+2026-07-12 17:59:53.946 INFO  [Test worker] tc.testcontainers/ryuk:0.14.0 - Image testcontainers/ryuk:0.14.0 pull took PT12.6868733S
+2026-07-12 17:59:54.022 INFO  [Test worker] tc.testcontainers/ryuk:0.14.0 - Creating container for image: testcontainers/ryuk:0.14.0
+2026-07-12 17:59:54.181 INFO  [Test worker] tc.testcontainers/ryuk:0.14.0 - Container testcontainers/ryuk:0.14.0 is starting: 765376412d3732e91770d477b5bdd6adf94a253d8da3f51215b225188b4986ca
+2026-07-12 17:59:54.843 INFO  [Test worker] tc.testcontainers/ryuk:0.14.0 - Container testcontainers/ryuk:0.14.0 started in PT0.8202336S
+2026-07-12 17:59:54.851 INFO  [Test worker] org.testcontainers.utility.RyukResourceReaper - Ryuk started - will monitor and terminate Testcontainers containers on JVM exit
+2026-07-12 17:59:54.851 INFO  [Test worker] org.testcontainers.DockerClientFactory - Checking the system...
+2026-07-12 17:59:54.852 INFO  [Test worker] org.testcontainers.DockerClientFactory - ✔︎ Docker server version should be at least 1.6.0
+2026-07-12 17:59:54.858 INFO  [Test worker] tc.postgres:18 - Pulling docker image: postgres:18. Please be patient; this may take some time but only needs to be done once.
+2026-07-12 17:59:56.742 INFO  [docker-java-stream-735012823] tc.postgres:18 - Starting to pull image
+2026-07-12 17:59:56.744 INFO  [docker-java-stream-735012823] tc.postgres:18 - Pulling image layers:  0 pending,  0 downloaded,  0 extracted, (0 bytes/0 bytes)
+2026-07-12 17:59:59.223 INFO  [Test worker] tc.postgres:18 - Image postgres:18 pull took PT4.3646801S
+2026-07-12 17:59:59.299 INFO  [Test worker] tc.postgres:18 - Creating container for image: postgres:18
+2026-07-12 17:59:59.378 INFO  [Test worker] tc.postgres:18 - Container postgres:18 is starting: 0b39d77dcde372cc09946b7d7fc840bd17a846d27e252f11465c6c0272a09ee8
+2026-07-12 18:00:01.056 INFO  [Test worker] tc.postgres:18 - Container postgres:18 started in PT1.7575412S
+2026-07-12 18:00:01.057 INFO  [Test worker] tc.postgres:18 - Container is started (JDBC URL: jdbc:postgresql://localhost:41568/craftrdi?loggerLevel=OFF)
+2026-07-12 18:00:01.123 INFO  [Test worker] com.zaxxer.hikari.HikariDataSource - craftrdi-postgres - Starting...
+2026-07-12 18:00:01.322 INFO  [Test worker] com.zaxxer.hikari.pool.HikariPool - craftrdi-postgres - Added connection org.postgresql.jdbc.PgConnection@67f63d26
+2026-07-12 18:00:01.324 INFO  [Test worker] com.zaxxer.hikari.HikariDataSource - craftrdi-postgres - Start completed.
+2026-07-12 18:00:01.744 INFO  [Test worker] org.flywaydb.core.FlywayExecutor - Database: jdbc:postgresql://localhost:41568/craftrdi?loggerLevel=OFF (PostgreSQL 18.4)
+2026-07-12 18:00:01.823 INFO  [Test worker] o.f.c.i.schemahistory.JdbcTableSchemaHistory - Schema history table "public"."flyway_schema_history" does not exist yet
+2026-07-12 18:00:01.827 INFO  [Test worker] org.flywaydb.core.internal.command.DbValidate - Successfully validated 1 migration (execution time 00:00.020s)
+2026-07-12 18:00:01.847 INFO  [Test worker] o.f.c.i.schemahistory.JdbcTableSchemaHistory - Creating Schema History table "public"."flyway_schema_history" ...
+2026-07-12 18:00:01.893 INFO  [Test worker] org.flywaydb.core.internal.command.DbMigrate - Current version of schema "public": << Empty Schema >>
+2026-07-12 18:00:01.904 INFO  [Test worker] org.flywaydb.core.internal.command.DbMigrate - Migrating schema "public" to version "1 - create account schema"
+2026-07-12 18:00:01.930 INFO  [Test worker] org.flywaydb.core.internal.command.DbMigrate - Successfully applied 1 migration to schema "public", now at version v1 (execution time 00:00.012s)
+2026-07-12 18:00:02.353 INFO  [Test worker] com.zaxxer.hikari.HikariDataSource - craftrdi-postgres - Shutdown initiated...
+2026-07-12 18:00:02.355 INFO  [Test worker] com.zaxxer.hikari.HikariDataSource - craftrdi-postgres - Shutdown completed.
+2026-07-12 18:00:02.367 INFO  [Test worker] com.zaxxer.hikari.HikariDataSource - craftrdi-postgres - Starting...
+2026-07-12 18:00:02.384 INFO  [Test worker] com.zaxxer.hikari.pool.HikariPool - craftrdi-postgres - Added connection org.postgresql.jdbc.PgConnection@7c5c20ed
+2026-07-12 18:00:02.385 INFO  [Test worker] com.zaxxer.hikari.HikariDataSource - craftrdi-postgres - Start completed.
+2026-07-12 18:00:02.396 INFO  [Test worker] org.flywaydb.core.FlywayExecutor - Database: jdbc:postgresql://localhost:41568/craftrdi?loggerLevel=OFF (PostgreSQL 18.4)
+2026-07-12 18:00:02.412 INFO  [Test worker] org.flywaydb.core.internal.command.DbValidate - Successfully validated 1 migration (execution time 00:00.005s)
+2026-07-12 18:00:02.432 INFO  [Test worker] org.flywaydb.core.internal.command.DbMigrate - Current version of schema "public": 1
+2026-07-12 18:00:02.433 INFO  [Test worker] org.flywaydb.core.internal.command.DbMigrate - Schema "public" is up to date. No migration necessary.
+2026-07-12 18:00:02.482 INFO  [Test worker] com.zaxxer.hikari.HikariDataSource - craftrdi-postgres - Shutdown initiated...
+2026-07-12 18:00:02.483 INFO  [Test worker] com.zaxxer.hikari.HikariDataSource - craftrdi-postgres - Shutdown completed.
+2026-07-12 18:00:02.486 INFO  [Test worker] com.zaxxer.hikari.HikariDataSource - craftrdi-postgres - Starting...
+2026-07-12 18:00:02.496 INFO  [Test worker] com.zaxxer.hikari.pool.HikariPool - craftrdi-postgres - Added connection org.postgresql.jdbc.PgConnection@52285a5f
+2026-07-12 18:00:02.496 INFO  [Test worker] com.zaxxer.hikari.HikariDataSource - craftrdi-postgres - Start completed.
+2026-07-12 18:00:02.507 INFO  [Test worker] org.flywaydb.core.FlywayExecutor - Database: jdbc:postgresql://localhost:41568/craftrdi?loggerLevel=OFF (PostgreSQL 18.4)
+2026-07-12 18:00:02.523 INFO  [Test worker] org.flywaydb.core.internal.command.DbValidate - Successfully validated 1 migration (execution time 00:00.005s)
+2026-07-12 18:00:02.544 INFO  [Test worker] org.flywaydb.core.internal.command.DbMigrate - Current version of schema "public": 1
+2026-07-12 18:00:02.545 INFO  [Test worker] org.flywaydb.core.internal.command.DbMigrate - Schema "public" is up to date. No migration necessary.
+2026-07-12 18:00:02.612 INFO  [Test worker] com.zaxxer.hikari.HikariDataSource - craftrdi-postgres - Shutdown initiated...
+2026-07-12 18:00:02.639 INFO  [Test worker] com.zaxxer.hikari.HikariDataSource - craftrdi-postgres - Shutdown completed.
+2026-07-12 18:00:02.641 INFO  [Test worker] com.zaxxer.hikari.HikariDataSource - craftrdi-postgres - Starting...
+2026-07-12 18:00:02.651 INFO  [Test worker] com.zaxxer.hikari.pool.HikariPool - craftrdi-postgres - Added connection org.postgresql.jdbc.PgConnection@11ad095c
+2026-07-12 18:00:02.653 INFO  [Test worker] com.zaxxer.hikari.HikariDataSource - craftrdi-postgres - Start completed.
+2026-07-12 18:00:02.665 INFO  [Test worker] org.flywaydb.core.FlywayExecutor - Database: jdbc:postgresql://localhost:41568/craftrdi?loggerLevel=OFF (PostgreSQL 18.4)
+2026-07-12 18:00:02.679 INFO  [Test worker] org.flywaydb.core.internal.command.DbValidate - Successfully validated 1 migration (execution time 00:00.004s)
+2026-07-12 18:00:02.697 INFO  [Test worker] org.flywaydb.core.internal.command.DbMigrate - Current version of schema "public": 1
+2026-07-12 18:00:02.698 INFO  [Test worker] org.flywaydb.core.internal.command.DbMigrate - Schema "public" is up to date. No migration necessary.
+2026-07-12 18:00:02.724 INFO  [Test worker] com.zaxxer.hikari.HikariDataSource - craftrdi-postgres - Shutdown initiated...
+2026-07-12 18:00:02.725 INFO  [Test worker] com.zaxxer.hikari.HikariDataSource - craftrdi-postgres - Shutdown completed.
+2026-07-12 18:00:02.727 INFO  [Test worker] com.zaxxer.hikari.HikariDataSource - craftrdi-postgres - Starting...
+2026-07-12 18:00:02.737 INFO  [Test worker] com.zaxxer.hikari.pool.HikariPool - craftrdi-postgres - Added connection org.postgresql.jdbc.PgConnection@7752c0e7
+2026-07-12 18:00:02.738 INFO  [Test worker] com.zaxxer.hikari.HikariDataSource - craftrdi-postgres - Start completed.
+2026-07-12 18:00:02.748 INFO  [Test worker] org.flywaydb.core.FlywayExecutor - Database: jdbc:postgresql://localhost:41568/craftrdi?loggerLevel=OFF (PostgreSQL 18.4)
+2026-07-12 18:00:02.761 INFO  [Test worker] org.flywaydb.core.internal.command.DbValidate - Successfully validated 1 migration (execution time 00:00.004s)
+2026-07-12 18:00:02.778 INFO  [Test worker] org.flywaydb.core.internal.command.DbMigrate - Current version of schema "public": 1
+2026-07-12 18:00:02.778 INFO  [Test worker] org.flywaydb.core.internal.command.DbMigrate - Schema "public" is up to date. No migration necessary.
+2026-07-12 18:00:02.813 INFO  [Test worker] com.zaxxer.hikari.HikariDataSource - craftrdi-postgres - Shutdown initiated...
+2026-07-12 18:00:02.814 INFO  [Test worker] com.zaxxer.hikari.HikariDataSource - craftrdi-postgres - Shutdown completed.
+2026-07-12 18:00:02.816 INFO  [Test worker] com.zaxxer.hikari.HikariDataSource - craftrdi-postgres - Starting...
+2026-07-12 18:00:02.827 INFO  [Test worker] com.zaxxer.hikari.pool.HikariPool - craftrdi-postgres - Added connection org.postgresql.jdbc.PgConnection@65d7eea4
+2026-07-12 18:00:02.827 INFO  [Test worker] com.zaxxer.hikari.HikariDataSource - craftrdi-postgres - Start completed.
+2026-07-12 18:00:02.835 INFO  [Test worker] org.flywaydb.core.FlywayExecutor - Database: jdbc:postgresql://localhost:41568/craftrdi?loggerLevel=OFF (PostgreSQL 18.4)
+2026-07-12 18:00:02.848 INFO  [Test worker] org.flywaydb.core.internal.command.DbValidate - Successfully validated 1 migration (execution time 00:00.004s)
+2026-07-12 18:00:02.871 INFO  [Test worker] org.flywaydb.core.internal.command.DbMigrate - Current version of schema "public": 1
+2026-07-12 18:00:02.873 INFO  [Test worker] org.flywaydb.core.internal.command.DbMigrate - Schema "public" is up to date. No migration necessary.
+2026-07-12 18:00:02.945 INFO  [Test worker] com.zaxxer.hikari.HikariDataSource - craftrdi-postgres - Shutdown initiated...
+2026-07-12 18:00:02.972 INFO  [Test worker] com.zaxxer.hikari.HikariDataSource - craftrdi-postgres - Shutdown completed.
+2026-07-12 18:00:02.974 INFO  [Test worker] com.zaxxer.hikari.HikariDataSource - craftrdi-postgres - Starting...
+2026-07-12 18:00:02.983 INFO  [Test worker] com.zaxxer.hikari.pool.HikariPool - craftrdi-postgres - Added connection org.postgresql.jdbc.PgConnection@4e2109fe
+2026-07-12 18:00:02.985 INFO  [Test worker] com.zaxxer.hikari.HikariDataSource - craftrdi-postgres - Start completed.
+2026-07-12 18:00:02.993 INFO  [Test worker] org.flywaydb.core.FlywayExecutor - Database: jdbc:postgresql://localhost:41568/craftrdi?loggerLevel=OFF (PostgreSQL 18.4)
+2026-07-12 18:00:03.007 INFO  [Test worker] org.flywaydb.core.internal.command.DbValidate - Successfully validated 1 migration (execution time 00:00.004s)
+2026-07-12 18:00:03.024 INFO  [Test worker] org.flywaydb.core.internal.command.DbMigrate - Current version of schema "public": 1
+2026-07-12 18:00:03.025 INFO  [Test worker] org.flywaydb.core.internal.command.DbMigrate - Schema "public" is up to date. No migration necessary.
+2026-07-12 18:00:03.058 INFO  [Test worker] com.zaxxer.hikari.HikariDataSource - craftrdi-postgres - Shutdown initiated...
+2026-07-12 18:00:03.059 INFO  [Test worker] com.zaxxer.hikari.HikariDataSource - craftrdi-postgres - Shutdown completed.
+2026-07-12 18:00:57.688 INFO  [Test worker] org.testcontainers.images.PullPolicy - Image pull policy will be performed by: DefaultPullPolicy()
+2026-07-12 18:00:57.695 INFO  [Test worker] org.testcontainers.utility.ImageNameSubstitutor - Image name substitution will be performed by: DefaultImageNameSubstitutor (composite of 'ConfigurationFileImageNameSubstitutor' and 'PrefixingImageNameSubstitutor')
+2026-07-12 18:00:57.706 INFO  [Test worker] org.testcontainers.DockerClientFactory - Testcontainers version: 2.0.5
+2026-07-12 18:00:57.919 INFO  [Test worker] o.t.dockerclient.DockerClientProviderStrategy - Loaded org.testcontainers.dockerclient.NpipeSocketClientProviderStrategy from ~/.testcontainers.properties, will try it first
+2026-07-12 18:00:58.324 INFO  [Test worker] o.t.dockerclient.DockerClientProviderStrategy - Found Docker environment with local Npipe socket (npipe:////./pipe/docker_engine)
+2026-07-12 18:00:58.325 INFO  [Test worker] org.testcontainers.DockerClientFactory - Docker host IP address is localhost
+2026-07-12 18:00:58.344 INFO  [Test worker] org.testcontainers.DockerClientFactory - Connected to docker: 
+  Server Version: 29.6.1
+  API Version: 1.55
+  Operating System: Docker Desktop
+  Total Memory: 14827 MB
+  Labels: 
+    com.docker.desktop.address=npipe://\\.\pipe\docker_cli
+2026-07-12 18:00:58.434 INFO  [Test worker] tc.testcontainers/ryuk:0.14.0 - Creating container for image: testcontainers/ryuk:0.14.0
+2026-07-12 18:00:58.550 INFO  [Test worker] org.testcontainers.utility.RegistryAuthLocator - Credential helper/store (docker-credential-desktop) does not have credentials for https://index.docker.io/v1/
+2026-07-12 18:00:58.685 INFO  [Test worker] tc.testcontainers/ryuk:0.14.0 - Container testcontainers/ryuk:0.14.0 is starting: c6b3ca9d212d90ce52a9b2497a88ef8ee9e21ad262cbec22f6e42258152f0940
+2026-07-12 18:00:59.237 INFO  [Test worker] tc.testcontainers/ryuk:0.14.0 - Container testcontainers/ryuk:0.14.0 started in PT0.8020509S
+2026-07-12 18:00:59.244 INFO  [Test worker] org.testcontainers.utility.RyukResourceReaper - Ryuk started - will monitor and terminate Testcontainers containers on JVM exit
+2026-07-12 18:00:59.244 INFO  [Test worker] org.testcontainers.DockerClientFactory - Checking the system...
+2026-07-12 18:00:59.246 INFO  [Test worker] org.testcontainers.DockerClientFactory - ✔︎ Docker server version should be at least 1.6.0
+2026-07-12 18:00:59.246 INFO  [Test worker] tc.postgres:18 - Creating container for image: postgres:18
+2026-07-12 18:00:59.313 INFO  [Test worker] tc.postgres:18 - Container postgres:18 is starting: a23e34d4ad86a8d82aeca971d094481b6b58a55eb9adc86540d74c293bab1404
+2026-07-12 18:01:00.800 INFO  [Test worker] tc.postgres:18 - Container postgres:18 started in PT1.5539203S
+2026-07-12 18:01:00.800 INFO  [Test worker] tc.postgres:18 - Container is started (JDBC URL: jdbc:postgresql://localhost:41148/craftrdi?loggerLevel=OFF)
+2026-07-12 18:01:00.823 INFO  [Test worker] com.zaxxer.hikari.HikariDataSource - craftrdi-postgres - Starting...
+2026-07-12 18:01:00.949 INFO  [Test worker] com.zaxxer.hikari.pool.HikariPool - craftrdi-postgres - Added connection org.postgresql.jdbc.PgConnection@3db432c2
+2026-07-12 18:01:00.950 INFO  [Test worker] com.zaxxer.hikari.HikariDataSource - craftrdi-postgres - Start completed.
+2026-07-12 18:01:01.260 INFO  [Test worker] org.flywaydb.core.FlywayExecutor - Database: jdbc:postgresql://localhost:41148/craftrdi?loggerLevel=OFF (PostgreSQL 18.4)
+2026-07-12 18:01:01.319 INFO  [Test worker] o.f.c.i.schemahistory.JdbcTableSchemaHistory - Schema history table "public"."flyway_schema_history" does not exist yet
+2026-07-12 18:01:01.323 INFO  [Test worker] org.flywaydb.core.internal.command.DbValidate - Successfully validated 1 migration (execution time 00:00.016s)
+2026-07-12 18:01:01.338 INFO  [Test worker] o.f.c.i.schemahistory.JdbcTableSchemaHistory - Creating Schema History table "public"."flyway_schema_history" ...
+2026-07-12 18:01:01.375 INFO  [Test worker] org.flywaydb.core.internal.command.DbMigrate - Current version of schema "public": << Empty Schema >>
+2026-07-12 18:01:01.386 INFO  [Test worker] org.flywaydb.core.internal.command.DbMigrate - Migrating schema "public" to version "1 - create account schema"
+2026-07-12 18:01:01.418 INFO  [Test worker] org.flywaydb.core.internal.command.DbMigrate - Successfully applied 1 migration to schema "public", now at version v1 (execution time 00:00.017s)
+2026-07-12 18:01:01.791 INFO  [Test worker] com.zaxxer.hikari.HikariDataSource - craftrdi-postgres - Shutdown initiated...
+2026-07-12 18:01:01.792 INFO  [Test worker] com.zaxxer.hikari.HikariDataSource - craftrdi-postgres - Shutdown completed.
+2026-07-12 18:01:01.801 INFO  [Test worker] com.zaxxer.hikari.HikariDataSource - craftrdi-postgres - Starting...
+2026-07-12 18:01:01.811 INFO  [Test worker] com.zaxxer.hikari.pool.HikariPool - craftrdi-postgres - Added connection org.postgresql.jdbc.PgConnection@733fae8
+2026-07-12 18:01:01.811 INFO  [Test worker] com.zaxxer.hikari.HikariDataSource - craftrdi-postgres - Start completed.
+2026-07-12 18:01:01.821 INFO  [Test worker] org.flywaydb.core.FlywayExecutor - Database: jdbc:postgresql://localhost:41148/craftrdi?loggerLevel=OFF (PostgreSQL 18.4)
+2026-07-12 18:01:01.837 INFO  [Test worker] org.flywaydb.core.internal.command.DbValidate - Successfully validated 1 migration (execution time 00:00.006s)
+2026-07-12 18:01:01.856 INFO  [Test worker] org.flywaydb.core.internal.command.DbMigrate - Current version of schema "public": 1
+2026-07-12 18:01:01.857 INFO  [Test worker] org.flywaydb.core.internal.command.DbMigrate - Schema "public" is up to date. No migration necessary.
+2026-07-12 18:01:01.908 INFO  [Test worker] com.zaxxer.hikari.HikariDataSource - craftrdi-postgres - Shutdown initiated...
+2026-07-12 18:01:01.909 INFO  [Test worker] com.zaxxer.hikari.HikariDataSource - craftrdi-postgres - Shutdown completed.
+2026-07-12 18:01:01.912 INFO  [Test worker] com.zaxxer.hikari.HikariDataSource - craftrdi-postgres - Starting...
+2026-07-12 18:01:01.924 INFO  [Test worker] com.zaxxer.hikari.pool.HikariPool - craftrdi-postgres - Added connection org.postgresql.jdbc.PgConnection@3d798e76
+2026-07-12 18:01:01.924 INFO  [Test worker] com.zaxxer.hikari.HikariDataSource - craftrdi-postgres - Start completed.
+2026-07-12 18:01:01.934 INFO  [Test worker] org.flywaydb.core.FlywayExecutor - Database: jdbc:postgresql://localhost:41148/craftrdi?loggerLevel=OFF (PostgreSQL 18.4)
+2026-07-12 18:01:01.954 INFO  [Test worker] org.flywaydb.core.internal.command.DbValidate - Successfully validated 1 migration (execution time 00:00.006s)
+2026-07-12 18:01:01.972 INFO  [Test worker] org.flywaydb.core.internal.command.DbMigrate - Current version of schema "public": 1
+2026-07-12 18:01:01.972 INFO  [Test worker] org.flywaydb.core.internal.command.DbMigrate - Schema "public" is up to date. No migration necessary.
+2026-07-12 18:01:02.033 INFO  [Test worker] com.zaxxer.hikari.HikariDataSource - craftrdi-postgres - Shutdown initiated...
+2026-07-12 18:01:02.067 INFO  [Test worker] com.zaxxer.hikari.HikariDataSource - craftrdi-postgres - Shutdown completed.
+2026-07-12 18:01:02.069 INFO  [Test worker] com.zaxxer.hikari.HikariDataSource - craftrdi-postgres - Starting...
+2026-07-12 18:01:02.085 INFO  [Test worker] com.zaxxer.hikari.pool.HikariPool - craftrdi-postgres - Added connection org.postgresql.jdbc.PgConnection@2f471037
+2026-07-12 18:01:02.086 INFO  [Test worker] com.zaxxer.hikari.HikariDataSource - craftrdi-postgres - Start completed.
+2026-07-12 18:01:02.101 INFO  [Test worker] org.flywaydb.core.FlywayExecutor - Database: jdbc:postgresql://localhost:41148/craftrdi?loggerLevel=OFF (PostgreSQL 18.4)
+2026-07-12 18:01:02.119 INFO  [Test worker] org.flywaydb.core.internal.command.DbValidate - Successfully validated 1 migration (execution time 00:00.005s)
+2026-07-12 18:01:02.136 INFO  [Test worker] org.flywaydb.core.internal.command.DbMigrate - Current version of schema "public": 1
+2026-07-12 18:01:02.137 INFO  [Test worker] org.flywaydb.core.internal.command.DbMigrate - Schema "public" is up to date. No migration necessary.
+2026-07-12 18:01:02.167 INFO  [Test worker] com.zaxxer.hikari.HikariDataSource - craftrdi-postgres - Shutdown initiated...
+2026-07-12 18:01:02.169 INFO  [Test worker] com.zaxxer.hikari.HikariDataSource - craftrdi-postgres - Shutdown completed.
+2026-07-12 18:01:02.172 INFO  [Test worker] com.zaxxer.hikari.HikariDataSource - craftrdi-postgres - Starting...
+2026-07-12 18:01:02.180 INFO  [Test worker] com.zaxxer.hikari.pool.HikariPool - craftrdi-postgres - Added connection org.postgresql.jdbc.PgConnection@429e7914
+2026-07-12 18:01:02.181 INFO  [Test worker] com.zaxxer.hikari.HikariDataSource - craftrdi-postgres - Start completed.
+2026-07-12 18:01:02.190 INFO  [Test worker] org.flywaydb.core.FlywayExecutor - Database: jdbc:postgresql://localhost:41148/craftrdi?loggerLevel=OFF (PostgreSQL 18.4)
+2026-07-12 18:01:02.203 INFO  [Test worker] org.flywaydb.core.internal.command.DbValidate - Successfully validated 1 migration (execution time 00:00.005s)
+2026-07-12 18:01:02.222 INFO  [Test worker] org.flywaydb.core.internal.command.DbMigrate - Current version of schema "public": 1
+2026-07-12 18:01:02.223 INFO  [Test worker] org.flywaydb.core.internal.command.DbMigrate - Schema "public" is up to date. No migration necessary.
+2026-07-12 18:01:02.259 INFO  [Test worker] com.zaxxer.hikari.HikariDataSource - craftrdi-postgres - Shutdown initiated...
+2026-07-12 18:01:02.259 INFO  [Test worker] com.zaxxer.hikari.HikariDataSource - craftrdi-postgres - Shutdown completed.
+2026-07-12 18:01:02.262 INFO  [Test worker] com.zaxxer.hikari.HikariDataSource - craftrdi-postgres - Starting...
+2026-07-12 18:01:02.270 INFO  [Test worker] com.zaxxer.hikari.pool.HikariPool - craftrdi-postgres - Added connection org.postgresql.jdbc.PgConnection@1aeff8ca
+2026-07-12 18:01:02.271 INFO  [Test worker] com.zaxxer.hikari.HikariDataSource - craftrdi-postgres - Start completed.
+2026-07-12 18:01:02.280 INFO  [Test worker] org.flywaydb.core.FlywayExecutor - Database: jdbc:postgresql://localhost:41148/craftrdi?loggerLevel=OFF (PostgreSQL 18.4)
+2026-07-12 18:01:02.296 INFO  [Test worker] org.flywaydb.core.internal.command.DbValidate - Successfully validated 1 migration (execution time 00:00.005s)
+2026-07-12 18:01:02.313 INFO  [Test worker] org.flywaydb.core.internal.command.DbMigrate - Current version of schema "public": 1
+2026-07-12 18:01:02.313 INFO  [Test worker] org.flywaydb.core.internal.command.DbMigrate - Schema "public" is up to date. No migration necessary.
+2026-07-12 18:01:02.349 INFO  [Test worker] com.zaxxer.hikari.HikariDataSource - craftrdi-postgres - Shutdown initiated...
+2026-07-12 18:01:02.350 INFO  [Test worker] com.zaxxer.hikari.HikariDataSource - craftrdi-postgres - Shutdown completed.
+2026-07-12 18:01:02.351 INFO  [Test worker] com.zaxxer.hikari.HikariDataSource - craftrdi-postgres - Starting...
+2026-07-12 18:01:02.364 INFO  [Test worker] com.zaxxer.hikari.pool.HikariPool - craftrdi-postgres - Added connection org.postgresql.jdbc.PgConnection@58fbcb71
+2026-07-12 18:01:02.364 INFO  [Test worker] com.zaxxer.hikari.HikariDataSource - craftrdi-postgres - Start completed.
+2026-07-12 18:01:02.371 INFO  [Test worker] org.flywaydb.core.FlywayExecutor - Database: jdbc:postgresql://localhost:41148/craftrdi?loggerLevel=OFF (PostgreSQL 18.4)
+2026-07-12 18:01:02.384 INFO  [Test worker] org.flywaydb.core.internal.command.DbValidate - Successfully validated 1 migration (execution time 00:00.004s)
+2026-07-12 18:01:02.401 INFO  [Test worker] org.flywaydb.core.internal.command.DbMigrate - Current version of schema "public": 1
+2026-07-12 18:01:02.402 INFO  [Test worker] org.flywaydb.core.internal.command.DbMigrate - Schema "public" is up to date. No migration necessary.
+2026-07-12 18:01:02.430 INFO  [Test worker] com.zaxxer.hikari.HikariDataSource - craftrdi-postgres - Shutdown initiated...
+2026-07-12 18:01:02.430 INFO  [Test worker] com.zaxxer.hikari.HikariDataSource - craftrdi-postgres - Shutdown completed.
+2026-07-12 18:02:43.826 INFO  [Test worker] org.testcontainers.images.PullPolicy - Image pull policy will be performed by: DefaultPullPolicy()
+2026-07-12 18:02:43.832 INFO  [Test worker] org.testcontainers.utility.ImageNameSubstitutor - Image name substitution will be performed by: DefaultImageNameSubstitutor (composite of 'ConfigurationFileImageNameSubstitutor' and 'PrefixingImageNameSubstitutor')
+2026-07-12 18:02:43.842 INFO  [Test worker] org.testcontainers.DockerClientFactory - Testcontainers version: 2.0.5
+2026-07-12 18:02:44.038 INFO  [Test worker] o.t.dockerclient.DockerClientProviderStrategy - Loaded org.testcontainers.dockerclient.NpipeSocketClientProviderStrategy from ~/.testcontainers.properties, will try it first
+2026-07-12 18:02:44.429 INFO  [Test worker] o.t.dockerclient.DockerClientProviderStrategy - Found Docker environment with local Npipe socket (npipe:////./pipe/docker_engine)
+2026-07-12 18:02:44.430 INFO  [Test worker] org.testcontainers.DockerClientFactory - Docker host IP address is localhost
+2026-07-12 18:02:44.452 INFO  [Test worker] org.testcontainers.DockerClientFactory - Connected to docker: 
+  Server Version: 29.6.1
+  API Version: 1.55
+  Operating System: Docker Desktop
+  Total Memory: 14827 MB
+  Labels: 
+    com.docker.desktop.address=npipe://\\.\pipe\docker_cli
+2026-07-12 18:02:44.546 INFO  [Test worker] tc.testcontainers/ryuk:0.14.0 - Creating container for image: testcontainers/ryuk:0.14.0
+2026-07-12 18:02:44.666 INFO  [Test worker] org.testcontainers.utility.RegistryAuthLocator - Credential helper/store (docker-credential-desktop) does not have credentials for https://index.docker.io/v1/
+2026-07-12 18:02:44.782 INFO  [Test worker] tc.testcontainers/ryuk:0.14.0 - Container testcontainers/ryuk:0.14.0 is starting: 8c3a40e4882823a19f84416caaa06768835aafa142f9403c13980c619c7cefe2
+2026-07-12 18:02:45.373 INFO  [Test worker] tc.testcontainers/ryuk:0.14.0 - Container testcontainers/ryuk:0.14.0 started in PT0.8261157S
+2026-07-12 18:02:45.379 INFO  [Test worker] org.testcontainers.utility.RyukResourceReaper - Ryuk started - will monitor and terminate Testcontainers containers on JVM exit
+2026-07-12 18:02:45.379 INFO  [Test worker] org.testcontainers.DockerClientFactory - Checking the system...
+2026-07-12 18:02:45.380 INFO  [Test worker] org.testcontainers.DockerClientFactory - ✔︎ Docker server version should be at least 1.6.0
+2026-07-12 18:02:45.380 INFO  [Test worker] tc.postgres:18 - Creating container for image: postgres:18
+2026-07-12 18:02:45.455 INFO  [Test worker] tc.postgres:18 - Container postgres:18 is starting: 8cda53eeb0b480d43a2a1b16d3b3fab7c737e70d861c86a0ce24f188edd269a5
+2026-07-12 18:02:46.948 INFO  [Test worker] tc.postgres:18 - Container postgres:18 started in PT1.5679932S
+2026-07-12 18:02:46.949 INFO  [Test worker] tc.postgres:18 - Container is started (JDBC URL: jdbc:postgresql://localhost:41452/craftrdi?loggerLevel=OFF)
+2026-07-12 18:02:46.974 INFO  [Test worker] com.zaxxer.hikari.HikariDataSource - craftrdi-postgres - Starting...
+2026-07-12 18:02:47.109 INFO  [Test worker] com.zaxxer.hikari.pool.HikariPool - craftrdi-postgres - Added connection org.postgresql.jdbc.PgConnection@691500ab
+2026-07-12 18:02:47.111 INFO  [Test worker] com.zaxxer.hikari.HikariDataSource - craftrdi-postgres - Start completed.
+2026-07-12 18:02:47.417 INFO  [Test worker] org.flywaydb.core.FlywayExecutor - Database: jdbc:postgresql://localhost:41452/craftrdi?loggerLevel=OFF (PostgreSQL 18.4)
+2026-07-12 18:02:47.478 INFO  [Test worker] o.f.c.i.schemahistory.JdbcTableSchemaHistory - Schema history table "public"."flyway_schema_history" does not exist yet
+2026-07-12 18:02:47.481 INFO  [Test worker] org.flywaydb.core.internal.command.DbValidate - Successfully validated 2 migrations (execution time 00:00.023s)
+2026-07-12 18:02:47.496 INFO  [Test worker] o.f.c.i.schemahistory.JdbcTableSchemaHistory - Creating Schema History table "public"."flyway_schema_history" ...
+2026-07-12 18:02:47.533 INFO  [Test worker] org.flywaydb.core.internal.command.DbMigrate - Current version of schema "public": << Empty Schema >>
+2026-07-12 18:02:47.544 INFO  [Test worker] org.flywaydb.core.internal.command.DbMigrate - Migrating schema "public" to version "1 - create account schema"
+2026-07-12 18:02:47.574 INFO  [Test worker] org.flywaydb.core.internal.command.DbMigrate - Migrating schema "public" to version "2 - recreate auth log with hw spec"
+2026-07-12 18:02:47.590 INFO  [Test worker] org.flywaydb.core.internal.command.DbMigrate - Successfully applied 2 migrations to schema "public", now at version v2 (execution time 00:00.021s)
+2026-07-12 18:02:47.937 INFO  [Test worker] com.zaxxer.hikari.HikariDataSource - craftrdi-postgres - Shutdown initiated...
+2026-07-12 18:02:47.938 INFO  [Test worker] com.zaxxer.hikari.HikariDataSource - craftrdi-postgres - Shutdown completed.
+2026-07-12 18:02:47.949 INFO  [Test worker] com.zaxxer.hikari.HikariDataSource - craftrdi-postgres - Starting...
+2026-07-12 18:02:47.961 INFO  [Test worker] com.zaxxer.hikari.pool.HikariPool - craftrdi-postgres - Added connection org.postgresql.jdbc.PgConnection@7ba06506
+2026-07-12 18:02:47.961 INFO  [Test worker] com.zaxxer.hikari.HikariDataSource - craftrdi-postgres - Start completed.
+2026-07-12 18:02:47.969 INFO  [Test worker] org.flywaydb.core.FlywayExecutor - Database: jdbc:postgresql://localhost:41452/craftrdi?loggerLevel=OFF (PostgreSQL 18.4)
+2026-07-12 18:02:47.986 INFO  [Test worker] org.flywaydb.core.internal.command.DbValidate - Successfully validated 2 migrations (execution time 00:00.006s)
+2026-07-12 18:02:48.004 INFO  [Test worker] org.flywaydb.core.internal.command.DbMigrate - Current version of schema "public": 2
+2026-07-12 18:02:48.005 INFO  [Test worker] org.flywaydb.core.internal.command.DbMigrate - Schema "public" is up to date. No migration necessary.
+2026-07-12 18:02:48.062 INFO  [Test worker] com.zaxxer.hikari.HikariDataSource - craftrdi-postgres - Shutdown initiated...
+2026-07-12 18:02:48.104 INFO  [Test worker] com.zaxxer.hikari.HikariDataSource - craftrdi-postgres - Shutdown completed.
+2026-07-12 18:02:48.107 INFO  [Test worker] com.zaxxer.hikari.HikariDataSource - craftrdi-postgres - Starting...
+2026-07-12 18:02:48.119 INFO  [Test worker] com.zaxxer.hikari.pool.HikariPool - craftrdi-postgres - Added connection org.postgresql.jdbc.PgConnection@618f627b
+2026-07-12 18:02:48.119 INFO  [Test worker] com.zaxxer.hikari.HikariDataSource - craftrdi-postgres - Start completed.
+2026-07-12 18:02:48.130 INFO  [Test worker] org.flywaydb.core.FlywayExecutor - Database: jdbc:postgresql://localhost:41452/craftrdi?loggerLevel=OFF (PostgreSQL 18.4)
+2026-07-12 18:02:48.150 INFO  [Test worker] org.flywaydb.core.internal.command.DbValidate - Successfully validated 2 migrations (execution time 00:00.008s)
+2026-07-12 18:02:48.170 INFO  [Test worker] org.flywaydb.core.internal.command.DbMigrate - Current version of schema "public": 2
+2026-07-12 18:02:48.170 INFO  [Test worker] org.flywaydb.core.internal.command.DbMigrate - Schema "public" is up to date. No migration necessary.
+2026-07-12 18:02:48.236 INFO  [Test worker] com.zaxxer.hikari.HikariDataSource - craftrdi-postgres - Shutdown initiated...
+2026-07-12 18:02:48.264 INFO  [Test worker] com.zaxxer.hikari.HikariDataSource - craftrdi-postgres - Shutdown completed.
+2026-07-12 18:02:48.266 INFO  [Test worker] com.zaxxer.hikari.HikariDataSource - craftrdi-postgres - Starting...
+2026-07-12 18:02:48.277 INFO  [Test worker] com.zaxxer.hikari.pool.HikariPool - craftrdi-postgres - Added connection org.postgresql.jdbc.PgConnection@5a51336a
+2026-07-12 18:02:48.277 INFO  [Test worker] com.zaxxer.hikari.HikariDataSource - craftrdi-postgres - Start completed.
+2026-07-12 18:02:48.287 INFO  [Test worker] org.flywaydb.core.FlywayExecutor - Database: jdbc:postgresql://localhost:41452/craftrdi?loggerLevel=OFF (PostgreSQL 18.4)
+2026-07-12 18:02:48.305 INFO  [Test worker] org.flywaydb.core.internal.command.DbValidate - Successfully validated 2 migrations (execution time 00:00.007s)
+2026-07-12 18:02:48.325 INFO  [Test worker] org.flywaydb.core.internal.command.DbMigrate - Current version of schema "public": 2
+2026-07-12 18:02:48.325 INFO  [Test worker] org.flywaydb.core.internal.command.DbMigrate - Schema "public" is up to date. No migration necessary.
+2026-07-12 18:02:48.358 INFO  [Test worker] com.zaxxer.hikari.HikariDataSource - craftrdi-postgres - Shutdown initiated...
+2026-07-12 18:02:48.359 INFO  [Test worker] com.zaxxer.hikari.HikariDataSource - craftrdi-postgres - Shutdown completed.
+2026-07-12 18:02:48.362 INFO  [Test worker] com.zaxxer.hikari.HikariDataSource - craftrdi-postgres - Starting...
+2026-07-12 18:02:48.373 INFO  [Test worker] com.zaxxer.hikari.pool.HikariPool - craftrdi-postgres - Added connection org.postgresql.jdbc.PgConnection@2b1a901d
+2026-07-12 18:02:48.373 INFO  [Test worker] com.zaxxer.hikari.HikariDataSource - craftrdi-postgres - Start completed.
+2026-07-12 18:02:48.385 INFO  [Test worker] org.flywaydb.core.FlywayExecutor - Database: jdbc:postgresql://localhost:41452/craftrdi?loggerLevel=OFF (PostgreSQL 18.4)
+2026-07-12 18:02:48.400 INFO  [Test worker] org.flywaydb.core.internal.command.DbValidate - Successfully validated 2 migrations (execution time 00:00.004s)
+2026-07-12 18:02:48.419 INFO  [Test worker] org.flywaydb.core.internal.command.DbMigrate - Current version of schema "public": 2
+2026-07-12 18:02:48.419 INFO  [Test worker] org.flywaydb.core.internal.command.DbMigrate - Schema "public" is up to date. No migration necessary.
+2026-07-12 18:02:48.457 INFO  [Test worker] com.zaxxer.hikari.HikariDataSource - craftrdi-postgres - Shutdown initiated...
+2026-07-12 18:02:48.458 INFO  [Test worker] com.zaxxer.hikari.HikariDataSource - craftrdi-postgres - Shutdown completed.
+2026-07-12 18:02:48.460 INFO  [Test worker] com.zaxxer.hikari.HikariDataSource - craftrdi-postgres - Starting...
+2026-07-12 18:02:48.469 INFO  [Test worker] com.zaxxer.hikari.pool.HikariPool - craftrdi-postgres - Added connection org.postgresql.jdbc.PgConnection@5a466dd
+2026-07-12 18:02:48.469 INFO  [Test worker] com.zaxxer.hikari.HikariDataSource - craftrdi-postgres - Start completed.
+2026-07-12 18:02:48.479 INFO  [Test worker] org.flywaydb.core.FlywayExecutor - Database: jdbc:postgresql://localhost:41452/craftrdi?loggerLevel=OFF (PostgreSQL 18.4)
+2026-07-12 18:02:48.494 INFO  [Test worker] org.flywaydb.core.internal.command.DbValidate - Successfully validated 2 migrations (execution time 00:00.006s)
+2026-07-12 18:02:48.517 INFO  [Test worker] org.flywaydb.core.internal.command.DbMigrate - Current version of schema "public": 2
+2026-07-12 18:02:48.518 INFO  [Test worker] org.flywaydb.core.internal.command.DbMigrate - Schema "public" is up to date. No migration necessary.
+2026-07-12 18:02:48.554 INFO  [Test worker] com.zaxxer.hikari.HikariDataSource - craftrdi-postgres - Shutdown initiated...
+2026-07-12 18:02:48.555 INFO  [Test worker] com.zaxxer.hikari.HikariDataSource - craftrdi-postgres - Shutdown completed.
+2026-07-12 18:02:48.557 INFO  [Test worker] com.zaxxer.hikari.HikariDataSource - craftrdi-postgres - Starting...
+2026-07-12 18:02:48.567 INFO  [Test worker] com.zaxxer.hikari.pool.HikariPool - craftrdi-postgres - Added connection org.postgresql.jdbc.PgConnection@4cb4c4cc
+2026-07-12 18:02:48.568 INFO  [Test worker] com.zaxxer.hikari.HikariDataSource - craftrdi-postgres - Start completed.
+2026-07-12 18:02:48.575 INFO  [Test worker] org.flywaydb.core.FlywayExecutor - Database: jdbc:postgresql://localhost:41452/craftrdi?loggerLevel=OFF (PostgreSQL 18.4)
+2026-07-12 18:02:48.590 INFO  [Test worker] org.flywaydb.core.internal.command.DbValidate - Successfully validated 2 migrations (execution time 00:00.004s)
+2026-07-12 18:02:48.605 INFO  [Test worker] org.flywaydb.core.internal.command.DbMigrate - Current version of schema "public": 2
+2026-07-12 18:02:48.606 INFO  [Test worker] org.flywaydb.core.internal.command.DbMigrate - Schema "public" is up to date. No migration necessary.
+2026-07-12 18:02:48.637 INFO  [Test worker] com.zaxxer.hikari.HikariDataSource - craftrdi-postgres - Shutdown initiated...
+2026-07-12 18:02:48.638 INFO  [Test worker] com.zaxxer.hikari.HikariDataSource - craftrdi-postgres - Shutdown completed.
+2026-07-12 18:13:17.310 INFO  [KtorShutdownHook] com.zaxxer.hikari.HikariDataSource - craftrdi-postgres - Shutdown initiated...
+2026-07-12 18:13:17.320 INFO  [KtorShutdownHook] com.zaxxer.hikari.HikariDataSource - craftrdi-postgres - Shutdown completed.
+2026-07-12 18:13:21.100 INFO  [main] com.zaxxer.hikari.HikariDataSource - craftrdi-postgres - Starting...
+2026-07-12 18:13:21.249 INFO  [main] com.zaxxer.hikari.pool.HikariPool - craftrdi-postgres - Added connection org.postgresql.jdbc.PgConnection@70e02081
+2026-07-12 18:13:21.251 INFO  [main] com.zaxxer.hikari.HikariDataSource - craftrdi-postgres - Start completed.
+2026-07-12 18:13:21.580 INFO  [main] org.flywaydb.core.FlywayExecutor - Database: jdbc:postgresql://127.0.0.1:5432/craftrdi (PostgreSQL 18.4)
+2026-07-12 18:13:21.659 INFO  [main] org.flywaydb.core.internal.command.DbValidate - Successfully validated 2 migrations (execution time 00:00.027s)
+2026-07-12 18:13:21.685 INFO  [main] org.flywaydb.core.internal.command.DbMigrate - Current version of schema "public": 1
+2026-07-12 18:13:21.702 INFO  [main] org.flywaydb.core.internal.command.DbMigrate - Migrating schema "public" to version "2 - recreate auth log with hw spec"
+2026-07-12 18:13:21.754 INFO  [main] org.flywaydb.core.internal.command.DbMigrate - Successfully applied 1 migration to schema "public", now at version v2 (execution time 00:00.032s)
+2026-07-12 18:13:22.001 INFO  [main] [Koin] - Started 6 definitions in 2.937 ms
+2026-07-12 18:13:22.207 INFO  [main] Application - Application started in 1.619 seconds.
+2026-07-12 18:13:22.421 INFO  [main] Application - Responding at http://127.0.0.1:65100
+2026-07-12 18:48:26.759 WARN  [craftrdi-postgres:housekeeper] com.zaxxer.hikari.pool.HikariPool - craftrdi-postgres - Thread starvation or clock leap detected (housekeeper delta=14m5s369ms410µs700ns).
+2026-07-12 18:57:41.413 WARN  [craftrdi-postgres:housekeeper] com.zaxxer.hikari.pool.HikariPool - craftrdi-postgres - Thread starvation or clock leap detected (housekeeper delta=8m47s493ms408µs200ns).
+2026-07-12 18:59:44.265 WARN  [craftrdi-postgres:housekeeper] com.zaxxer.hikari.pool.HikariPool - craftrdi-postgres - Thread starvation or clock leap detected (housekeeper delta=2m2s852ms10µs100ns).
+2026-07-12 19:00:56.208 INFO  [KtorShutdownHook] com.zaxxer.hikari.HikariDataSource - craftrdi-postgres - Shutdown initiated...
+2026-07-12 19:00:56.211 INFO  [KtorShutdownHook] com.zaxxer.hikari.HikariDataSource - craftrdi-postgres - Shutdown completed.
+2026-07-12 19:01:00.630 INFO  [main] com.zaxxer.hikari.HikariDataSource - craftrdi-postgres - Starting...
+2026-07-12 19:01:00.801 INFO  [main] com.zaxxer.hikari.pool.HikariPool - craftrdi-postgres - Added connection org.postgresql.jdbc.PgConnection@511505e7
+2026-07-12 19:01:00.802 INFO  [main] com.zaxxer.hikari.HikariDataSource - craftrdi-postgres - Start completed.
+2026-07-12 19:01:01.276 INFO  [main] org.flywaydb.core.FlywayExecutor - Database: jdbc:postgresql://127.0.0.1:5432/craftrdi (PostgreSQL 18.4)
+2026-07-12 19:01:01.363 INFO  [main] com.zaxxer.hikari.HikariDataSource - craftrdi-postgres - Shutdown initiated...
+2026-07-12 19:01:01.366 INFO  [main] com.zaxxer.hikari.HikariDataSource - craftrdi-postgres - Shutdown completed.
+2026-07-12 21:13:13.321 INFO  [main] com.zaxxer.hikari.HikariDataSource - craftrdi-postgres - Starting...
+2026-07-12 21:13:13.502 INFO  [main] com.zaxxer.hikari.pool.HikariPool - craftrdi-postgres - Added connection org.postgresql.jdbc.PgConnection@769a58e5
+2026-07-12 21:13:13.504 INFO  [main] com.zaxxer.hikari.HikariDataSource - craftrdi-postgres - Start completed.
+2026-07-12 21:13:13.888 INFO  [main] org.flywaydb.core.FlywayExecutor - Database: jdbc:postgresql://127.0.0.1:5432/craftrdi (PostgreSQL 18.4)
+2026-07-12 21:13:13.989 INFO  [main] com.zaxxer.hikari.HikariDataSource - craftrdi-postgres - Shutdown initiated...
+2026-07-12 21:13:13.992 INFO  [main] com.zaxxer.hikari.HikariDataSource - craftrdi-postgres - Shutdown completed.
+2026-07-12 21:14:02.633 INFO  [main] com.zaxxer.hikari.HikariDataSource - craftrdi-postgres - Starting...
+2026-07-12 21:14:02.772 INFO  [main] com.zaxxer.hikari.pool.HikariPool - craftrdi-postgres - Added connection org.postgresql.jdbc.PgConnection@769a58e5
+2026-07-12 21:14:02.774 INFO  [main] com.zaxxer.hikari.HikariDataSource - craftrdi-postgres - Start completed.
+2026-07-12 21:14:03.102 INFO  [main] org.flywaydb.core.FlywayExecutor - Database: jdbc:postgresql://127.0.0.1:5432/craftrdi (PostgreSQL 18.4)
+2026-07-12 21:14:03.177 INFO  [main] com.zaxxer.hikari.HikariDataSource - craftrdi-postgres - Shutdown initiated...
+2026-07-12 21:14:03.217 INFO  [main] com.zaxxer.hikari.HikariDataSource - craftrdi-postgres - Shutdown completed.
+2026-07-12 21:16:49.578 INFO  [main] com.zaxxer.hikari.HikariDataSource - craftrdi-postgres - Starting...
+2026-07-12 21:16:49.719 INFO  [main] com.zaxxer.hikari.pool.HikariPool - craftrdi-postgres - Added connection org.postgresql.jdbc.PgConnection@769a58e5
+2026-07-12 21:16:49.720 INFO  [main] com.zaxxer.hikari.HikariDataSource - craftrdi-postgres - Start completed.
+2026-07-12 21:16:50.061 INFO  [main] org.flywaydb.core.FlywayExecutor - Database: jdbc:postgresql://127.0.0.1:5432/craftrdi (PostgreSQL 18.4)
+2026-07-12 21:16:50.140 INFO  [main] com.zaxxer.hikari.HikariDataSource - craftrdi-postgres - Shutdown initiated...
+2026-07-12 21:16:50.164 INFO  [main] com.zaxxer.hikari.HikariDataSource - craftrdi-postgres - Shutdown completed.
+2026-07-12 21:17:21.984 INFO  [main] com.zaxxer.hikari.HikariDataSource - craftrdi-postgres - Starting...
+2026-07-12 21:17:22.157 INFO  [main] com.zaxxer.hikari.pool.HikariPool - craftrdi-postgres - Added connection org.postgresql.jdbc.PgConnection@769a58e5
+2026-07-12 21:17:22.158 INFO  [main] com.zaxxer.hikari.HikariDataSource - craftrdi-postgres - Start completed.
+2026-07-12 21:17:22.513 INFO  [main] org.flywaydb.core.FlywayExecutor - Database: jdbc:postgresql://127.0.0.1:5432/craftrdi (PostgreSQL 18.4)
+2026-07-12 21:17:22.595 INFO  [main] com.zaxxer.hikari.HikariDataSource - craftrdi-postgres - Shutdown initiated...
+2026-07-12 21:17:22.599 INFO  [main] com.zaxxer.hikari.HikariDataSource - craftrdi-postgres - Shutdown completed.
+2026-07-12 21:17:35.078 INFO  [main] com.zaxxer.hikari.HikariDataSource - craftrdi-postgres - Starting...
+2026-07-12 21:17:35.225 INFO  [main] com.zaxxer.hikari.pool.HikariPool - craftrdi-postgres - Added connection org.postgresql.jdbc.PgConnection@769a58e5
+2026-07-12 21:17:35.226 INFO  [main] com.zaxxer.hikari.HikariDataSource - craftrdi-postgres - Start completed.
+2026-07-12 21:17:35.564 INFO  [main] org.flywaydb.core.FlywayExecutor - Database: jdbc:postgresql://127.0.0.1:5432/craftrdi (PostgreSQL 18.4)
+2026-07-12 21:17:35.636 INFO  [main] org.flywaydb.core.internal.command.DbValidate - Successfully validated 2 migrations (execution time 00:00.027s)
+2026-07-12 21:17:35.696 INFO  [main] org.flywaydb.core.internal.command.DbMigrate - Current version of schema "public": 1
+2026-07-12 21:17:35.713 INFO  [main] org.flywaydb.core.internal.command.DbMigrate - Migrating schema "public" to version "2 - recreate auth log with hw spec"
+2026-07-12 21:17:35.742 ERROR [main] org.flywaydb.core.internal.command.DbMigrate - Migration of schema "public" to version "2 - recreate auth log with hw spec" failed! Changes successfully rolled back.
+2026-07-12 21:17:35.749 INFO  [main] com.zaxxer.hikari.HikariDataSource - craftrdi-postgres - Shutdown initiated...
+2026-07-12 21:17:35.752 INFO  [main] com.zaxxer.hikari.HikariDataSource - craftrdi-postgres - Shutdown completed.
+2026-07-12 21:17:44.477 INFO  [main] com.zaxxer.hikari.HikariDataSource - craftrdi-postgres - Starting...
+2026-07-12 21:17:44.661 INFO  [main] com.zaxxer.hikari.pool.HikariPool - craftrdi-postgres - Added connection org.postgresql.jdbc.PgConnection@70e02081
+2026-07-12 21:17:44.663 INFO  [main] com.zaxxer.hikari.HikariDataSource - craftrdi-postgres - Start completed.
+2026-07-12 21:17:45.066 INFO  [main] org.flywaydb.core.FlywayExecutor - Database: jdbc:postgresql://127.0.0.1:5432/craftrdi (PostgreSQL 18.4)
+2026-07-12 21:17:45.135 INFO  [main] org.flywaydb.core.internal.command.DbValidate - Successfully validated 2 migrations (execution time 00:00.022s)
+2026-07-12 21:17:45.157 INFO  [main] org.flywaydb.core.internal.command.DbMigrate - Current version of schema "public": << Empty Schema >>
+2026-07-12 21:17:45.181 INFO  [main] org.flywaydb.core.internal.command.DbMigrate - Migrating schema "public" to version "1 - create account schema"
+2026-07-12 21:17:45.213 ERROR [main] org.flywaydb.core.internal.command.DbMigrate - Migration of schema "public" to version "1 - create account schema" failed! Changes successfully rolled back.
+2026-07-12 21:17:45.220 INFO  [main] com.zaxxer.hikari.HikariDataSource - craftrdi-postgres - Shutdown initiated...
+2026-07-12 21:17:45.223 INFO  [main] com.zaxxer.hikari.HikariDataSource - craftrdi-postgres - Shutdown completed.
+2026-07-12 21:17:59.793 INFO  [main] com.zaxxer.hikari.HikariDataSource - craftrdi-postgres - Starting...
+2026-07-12 21:17:59.951 INFO  [main] com.zaxxer.hikari.pool.HikariPool - craftrdi-postgres - Added connection org.postgresql.jdbc.PgConnection@42435b98
+2026-07-12 21:17:59.952 INFO  [main] com.zaxxer.hikari.HikariDataSource - craftrdi-postgres - Start completed.
+2026-07-12 21:18:00.320 INFO  [main] org.flywaydb.core.FlywayExecutor - Database: jdbc:postgresql://127.0.0.1:5432/craftrdi (PostgreSQL 18.4)
+2026-07-12 21:18:00.382 INFO  [main] org.flywaydb.core.internal.command.DbValidate - Successfully validated 2 migrations (execution time 00:00.020s)
+2026-07-12 21:18:00.399 INFO  [main] org.flywaydb.core.internal.command.DbMigrate - Current version of schema "public": << Empty Schema >>
+2026-07-12 21:18:00.416 INFO  [main] org.flywaydb.core.internal.command.DbMigrate - Migrating schema "public" to version "1 - create account schema"
+2026-07-12 21:18:00.465 INFO  [main] org.flywaydb.core.internal.command.DbMigrate - Migrating schema "public" to version "2 - recreate auth log with hw spec"
+2026-07-12 21:18:00.492 INFO  [main] org.flywaydb.core.internal.command.DbMigrate - Successfully applied 2 migrations to schema "public", now at version v2 (execution time 00:00.036s)
+2026-07-12 21:18:00.731 INFO  [main] [Koin] - Started 6 definitions in 2.508 ms
+2026-07-12 21:18:00.940 INFO  [main] Application - Application started in 1.653 seconds.
+2026-07-12 21:18:01.137 INFO  [main] Application - Responding at http://127.0.0.1:65100
+2026-07-12 21:19:48.707 INFO  [eventLoopGroupProxy-4-1] Application - [32m200 OK[m: [36mPOST[m - /account/register in 2065ms
+2026-07-12 22:09:26.262 WARN  [craftrdi-postgres:housekeeper] com.zaxxer.hikari.pool.HikariPool - craftrdi-postgres - Thread starvation or clock leap detected (housekeeper delta=27m26s161ms931µs100ns).
+2026-07-12 22:09:32.124 INFO  [eventLoopGroupProxy-4-2] Application - [32m200 OK[m: [36mPOST[m - /account/login in 29ms
+2026-07-12 22:09:38.140 INFO  [eventLoopGroupProxy-4-2] Application - [32m200 OK[m: [36mPOST[m - /account/login in 16ms
+2026-07-12 22:09:50.575 INFO  [eventLoopGroupProxy-4-3] Application - [32m200 OK[m: [36mPOST[m - /account/login in 13ms
+2026-07-13 00:02:26.251 WARN  [craftrdi-postgres:housekeeper] com.zaxxer.hikari.pool.PoolBase - craftrdi-postgres - Failed to validate connection org.postgresql.jdbc.PgConnection@26e97b3 (This connection has been closed.). Possibly consider using a shorter maxLifetime value.
+2026-07-13 00:02:26.288 WARN  [craftrdi-postgres:housekeeper] com.zaxxer.hikari.pool.HikariPool - craftrdi-postgres - Thread starvation or clock leap detected (housekeeper delta=2m59s405ms731µs800ns).
+2026-07-13 04:35:47.380 WARN  [craftrdi-postgres:housekeeper] com.zaxxer.hikari.pool.HikariPool - craftrdi-postgres - Thread starvation or clock leap detected (housekeeper delta=4h33m21s92ms502µs100ns).
+2026-07-13 04:35:52.389 WARN  [craftrdi-postgres:housekeeper] com.zaxxer.hikari.pool.PoolBase - craftrdi-postgres - Failed to validate connection org.postgresql.jdbc.PgConnection@97ce846 (This connection has been closed.). Possibly consider using a shorter maxLifetime value.
+2026-07-13 11:41:45.193 WARN  [craftrdi-postgres:housekeeper] com.zaxxer.hikari.pool.PoolBase - craftrdi-postgres - Failed to validate connection org.postgresql.jdbc.PgConnection@240e8207 (This connection has been closed.). Possibly consider using a shorter maxLifetime value.
+2026-07-13 11:41:49.908 WARN  [craftrdi-postgres:housekeeper] com.zaxxer.hikari.pool.HikariPool - craftrdi-postgres - Thread starvation or clock leap detected (housekeeper delta=7h6m18s638ms437µs800ns).
+2026-07-13 12:02:17.972 INFO  [eventLoopGroupProxy-4-4] Application - [32m200 OK[m: [36mPOST[m - /account/login in 66ms
+2026-07-13 12:36:05.560 INFO  [eventLoopGroupProxy-4-5] Application - [32m200 OK[m: [36mPOST[m - /account/login in 22ms
+2026-07-13 12:41:18.805 INFO  [eventLoopGroupProxy-4-6] Application - [32m200 OK[m: [36mPOST[m - /account/login in 26ms
+2026-07-13 14:15:05.580 WARN  [craftrdi-postgres:housekeeper] com.zaxxer.hikari.pool.HikariPool - craftrdi-postgres - Thread starvation or clock leap detected (housekeeper delta=1h14m15s529ms329µs400ns).
+2026-07-13 14:15:43.057 INFO  [eventLoopGroupProxy-4-7] Application - [32m200 OK[m: [36mPOST[m - /account/login in 30ms
+2026-07-13 14:20:56.086 INFO  [eventLoopGroupProxy-4-8] Application - [32m200 OK[m: [36mPOST[m - /account/login in 15ms
+2026-07-13 16:01:47.629 WARN  [craftrdi-postgres:housekeeper] com.zaxxer.hikari.pool.HikariPool - craftrdi-postgres - Thread starvation or clock leap detected (housekeeper delta=42m43s957ms434µs).
+2026-07-13 17:11:30.907 WARN  [craftrdi-postgres:housekeeper] com.zaxxer.hikari.pool.HikariPool - craftrdi-postgres - Thread starvation or clock leap detected (housekeeper delta=1h10m76ms340µs900ns).
+2026-07-13 18:53:49.247 WARN  [craftrdi-postgres:housekeeper] com.zaxxer.hikari.pool.HikariPool - craftrdi-postgres - Thread starvation or clock leap detected (housekeeper delta=48m48s248ms14µs700ns).
+2026-07-13 20:42:34.313 WARN  [craftrdi-postgres:housekeeper] com.zaxxer.hikari.pool.HikariPool - craftrdi-postgres - Thread starvation or clock leap detected (housekeeper delta=1h48m45s66ms31µs200ns).
+2026-07-13 22:44:34.459 WARN  [craftrdi-postgres:housekeeper] com.zaxxer.hikari.pool.HikariPool - craftrdi-postgres - Thread starvation or clock leap detected (housekeeper delta=31m59s200ms900µs400ns).
+2026-07-14 03:51:29.291 WARN  [craftrdi-postgres:housekeeper] com.zaxxer.hikari.pool.HikariPool - craftrdi-postgres - Thread starvation or clock leap detected (housekeeper delta=3h23m53s206ms356µs800ns).
+2026-07-14 10:44:15.692 WARN  [craftrdi-postgres:housekeeper] com.zaxxer.hikari.pool.PoolBase - craftrdi-postgres - Failed to validate connection org.postgresql.jdbc.PgConnection@11ad67d2 (This connection has been closed.). Possibly consider using a shorter maxLifetime value.
+2026-07-14 10:44:18.604 WARN  [craftrdi-postgres:housekeeper] com.zaxxer.hikari.pool.HikariPool - craftrdi-postgres - Thread starvation or clock leap detected (housekeeper delta=6h53m6s749ms900µs).
+2026-07-14 11:31:42.494 INFO  [eventLoopGroupProxy-4-9] Application - [32m200 OK[m: [36mPOST[m - /account/login in 1067ms
+2026-07-14 11:34:23.666 INFO  [eventLoopGroupProxy-4-10] Application - [32m200 OK[m: [36mPOST[m - /account/login in 17ms
+2026-07-14 11:35:45.535 INFO  [eventLoopGroupProxy-4-11] Application - [32m200 OK[m: [36mPOST[m - /account/login in 15ms
+2026-07-14 13:26:03.889 WARN  [craftrdi-postgres:housekeeper] com.zaxxer.hikari.pool.HikariPool - craftrdi-postgres - Thread starvation or clock leap detected (housekeeper delta=44m16s358ms178µs900ns).
+2026-07-14 14:44:45.870 WARN  [craftrdi-postgres:housekeeper] com.zaxxer.hikari.pool.HikariPool - craftrdi-postgres - Thread starvation or clock leap detected (housekeeper delta=1m40s806ms242µs).
+2026-07-14 17:27:35.298 WARN  [craftrdi-postgres:housekeeper] com.zaxxer.hikari.pool.HikariPool - craftrdi-postgres - Thread starvation or clock leap detected (housekeeper delta=2h18m6s281ms555µs800ns).
+2026-07-14 17:45:40.343 INFO  [eventLoopGroupProxy-4-12] Application - [32m200 OK[m: [36mPOST[m - /account/login in 49ms
+2026-07-14 19:02:35.458 WARN  [craftrdi-postgres:housekeeper] com.zaxxer.hikari.pool.HikariPool - craftrdi-postgres - Thread starvation or clock leap detected (housekeeper delta=54m76ms328µs400ns).
+2026-07-14 19:35:38.369 INFO  [eventLoopGroupProxy-4-13] Application - [32m200 OK[m: [36mPOST[m - /account/login in 52ms
+2026-07-14 19:53:17.623 INFO  [eventLoopGroupProxy-4-14] Application - [32m200 OK[m: [36mPUT[m - /account/profile in 324ms
+2026-07-14 21:24:06.696 INFO  [eventLoopGroupProxy-4-15] Application - [32m200 OK[m: [36mPOST[m - /account/login in 94ms
+2026-07-14 21:24:43.974 INFO  [eventLoopGroupProxy-4-16] Application - [32m200 OK[m: [36mPOST[m - /account/login in 19ms
+2026-07-14 22:05:00.290 INFO  [eventLoopGroupProxy-4-1] Application - [32m200 OK[m: [36mPOST[m - /account/login in 42ms
+2026-07-14 22:32:01.065 INFO  [eventLoopGroupProxy-4-2] Application - [32m200 OK[m: [36mPOST[m - /account/login in 18ms
+2026-07-15 00:01:45.374 WARN  [craftrdi-postgres:housekeeper] com.zaxxer.hikari.pool.HikariPool - craftrdi-postgres - Thread starvation or clock leap detected (housekeeper delta=1m8s497ms482µs900ns).
+2026-07-15 03:09:18.305 WARN  [craftrdi-postgres:housekeeper] com.zaxxer.hikari.pool.HikariPool - craftrdi-postgres - Thread starvation or clock leap detected (housekeeper delta=3h7m32s932ms30µs900ns).
+2026-07-15 10:44:11.880 WARN  [craftrdi-postgres:housekeeper] com.zaxxer.hikari.pool.HikariPool - craftrdi-postgres - Thread starvation or clock leap detected (housekeeper delta=7h35m10s100ms217µs600ns).
+2026-07-15 11:27:35.234 WARN  [craftrdi-postgres:housekeeper] com.zaxxer.hikari.pool.HikariPool - craftrdi-postgres - Thread starvation or clock leap detected (housekeeper delta=6m23s297ms59µs600ns).
+2026-07-15 11:32:01.297 WARN  [craftrdi-postgres:housekeeper] com.zaxxer.hikari.pool.HikariPool - craftrdi-postgres - Thread starvation or clock leap detected (housekeeper delta=4m26s62ms264µs200ns).
+2026-07-15 12:13:11.116 WARN  [craftrdi-postgres:housekeeper] com.zaxxer.hikari.pool.HikariPool - craftrdi-postgres - Thread starvation or clock leap detected (housekeeper delta=20m39s787ms335µs700ns).
+2026-07-15 14:46:29.862 WARN  [craftrdi-postgres:housekeeper] com.zaxxer.hikari.pool.HikariPool - craftrdi-postgres - Thread starvation or clock leap detected (housekeeper delta=1h42m48s660ms647µs200ns).
+2026-07-15 17:03:54.153 WARN  [craftrdi-postgres:housekeeper] com.zaxxer.hikari.pool.HikariPool - craftrdi-postgres - Thread starvation or clock leap detected (housekeeper delta=35m23s617ms233µs800ns).
+2026-07-15 17:30:50.421 WARN  [craftrdi-postgres:housekeeper] com.zaxxer.hikari.pool.HikariPool - craftrdi-postgres - Thread starvation or clock leap detected (housekeeper delta=1m25s843ms93µs700ns).
+2026-07-15 17:52:09.838 INFO  [eventLoopGroupProxy-4-3] Application - [32m200 OK[m: [36mPOST[m - /account/login in 77ms
+2026-07-15 19:53:11.190 WARN  [craftrdi-postgres:housekeeper] com.zaxxer.hikari.pool.HikariPool - craftrdi-postgres - Thread starvation or clock leap detected (housekeeper delta=36m49s793ms438µs400ns).
+2026-07-15 22:49:59.858 WARN  [craftrdi-postgres:housekeeper] com.zaxxer.hikari.pool.HikariPool - craftrdi-postgres - Thread starvation or clock leap detected (housekeeper delta=1h41m47s829ms511µs300ns).
+2026-07-15 23:35:06.281 WARN  [craftrdi-postgres:housekeeper] com.zaxxer.hikari.pool.HikariPool - craftrdi-postgres - Thread starvation or clock leap detected (housekeeper delta=45m6s423ms276µs900ns).
+2026-07-16 01:30:04.562 WARN  [craftrdi-postgres:housekeeper] com.zaxxer.hikari.pool.HikariPool - craftrdi-postgres - Thread starvation or clock leap detected (housekeeper delta=53m57s781ms780µs400ns).
+2026-07-16 10:45:18.445 WARN  [craftrdi-postgres:housekeeper] com.zaxxer.hikari.pool.PoolBase - craftrdi-postgres - Failed to validate connection org.postgresql.jdbc.PgConnection@70c15100 (This connection has been closed.). Possibly consider using a shorter maxLifetime value.
+2026-07-16 10:45:20.652 WARN  [craftrdi-postgres:housekeeper] com.zaxxer.hikari.pool.HikariPool - craftrdi-postgres - Thread starvation or clock leap detected (housekeeper delta=9h15m33s782ms825µs500ns).
+2026-07-16 13:50:29.017 WARN  [craftrdi-postgres:housekeeper] com.zaxxer.hikari.pool.HikariPool - craftrdi-postgres - Thread starvation or clock leap detected (housekeeper delta=1h21m37s476ms749µs900ns).
+2026-07-16 16:58:16.280 WARN  [craftrdi-postgres:housekeeper] com.zaxxer.hikari.pool.HikariPool - craftrdi-postgres - Thread starvation or clock leap detected (housekeeper delta=1h9m15s965ms429µs).
+2026-07-16 17:04:37.964 WARN  [craftrdi-postgres:housekeeper] com.zaxxer.hikari.pool.HikariPool - craftrdi-postgres - Thread starvation or clock leap detected (housekeeper delta=2m51s676ms154µs200ns).
+2026-07-16 18:23:18.176 WARN  [craftrdi-postgres:housekeeper] com.zaxxer.hikari.pool.HikariPool - craftrdi-postgres - Thread starvation or clock leap detected (housekeeper delta=45m10s31ms831µs600ns).
+2026-07-16 20:20:15.975 WARN  [craftrdi-postgres:housekeeper] com.zaxxer.hikari.pool.HikariPool - craftrdi-postgres - Thread starvation or clock leap detected (housekeeper delta=1h11m27s591ms217µs700ns).
+2026-07-16 20:58:28.584 WARN  [craftrdi-postgres:housekeeper] com.zaxxer.hikari.pool.HikariPool - craftrdi-postgres - Thread starvation or clock leap detected (housekeeper delta=38m12s608ms878µs100ns).
+2026-07-16 21:02:44.530 WARN  [craftrdi-postgres:housekeeper] com.zaxxer.hikari.pool.HikariPool - craftrdi-postgres - Thread starvation or clock leap detected (housekeeper delta=4m15s946ms226µs500ns).
+2026-07-16 22:36:25.515 INFO  [eventLoopGroupProxy-4-4] Application - [32m200 OK[m: [36mPOST[m - /account/login in 348ms
+2026-07-17 04:38:11.101 WARN  [craftrdi-postgres:housekeeper] com.zaxxer.hikari.pool.HikariPool - craftrdi-postgres - Thread starvation or clock leap detected (housekeeper delta=4h35m23s984ms136µs).
+2026-07-17 11:35:09.404 WARN  [craftrdi-postgres:housekeeper] com.zaxxer.hikari.pool.HikariPool - craftrdi-postgres - Thread starvation or clock leap detected (housekeeper delta=6h57m14s697ms315µs100ns).
+2026-07-17 13:01:48.550 INFO  [eventLoopGroupProxy-4-5] Application - [32m200 OK[m: [36mPOST[m - /account/login in 394ms
+2026-07-17 14:39:21.244 WARN  [craftrdi-postgres:housekeeper] com.zaxxer.hikari.pool.HikariPool - craftrdi-postgres - Thread starvation or clock leap detected (housekeeper delta=1h1m48s187ms544µs600ns).
+2026-07-17 14:59:35.698 WARN  [craftrdi-postgres:housekeeper] com.zaxxer.hikari.pool.HikariPool - craftrdi-postgres - Thread starvation or clock leap detected (housekeeper delta=20m14s455ms461µs700ns).
+2026-07-17 17:05:26.012 WARN  [craftrdi-postgres:housekeeper] com.zaxxer.hikari.pool.HikariPool - craftrdi-postgres - Thread starvation or clock leap detected (housekeeper delta=1h28m19s692ms321µs).
+2026-07-17 17:53:54.804 WARN  [craftrdi-postgres:housekeeper] com.zaxxer.hikari.pool.HikariPool - craftrdi-postgres - Thread starvation or clock leap detected (housekeeper delta=5m58s174ms499µs500ns).
+2026-07-17 17:53:59.761 INFO  [eventLoopGroupProxy-4-6] Application - [32m200 OK[m: [36mPOST[m - /account/login in 83ms
+2026-07-17 19:15:19.111 WARN  [craftrdi-postgres:housekeeper] com.zaxxer.hikari.pool.HikariPool - craftrdi-postgres - Thread starvation or clock leap detected (housekeeper delta=22m23s874ms735µs500ns).
+2026-07-17 20:08:16.816 WARN  [craftrdi-postgres:housekeeper] com.zaxxer.hikari.pool.HikariPool - craftrdi-postgres - Thread starvation or clock leap detected (housekeeper delta=25m57s266ms135µs800ns).
+2026-07-17 21:34:54.227 WARN  [craftrdi-postgres:housekeeper] com.zaxxer.hikari.pool.HikariPool - craftrdi-postgres - Thread starvation or clock leap detected (housekeeper delta=19m9s446ms92µs500ns).
+2026-07-17 21:38:13.866 WARN  [craftrdi-postgres:housekeeper] com.zaxxer.hikari.pool.HikariPool - craftrdi-postgres - Thread starvation or clock leap detected (housekeeper delta=3m19s638ms575µs600ns).
+2026-07-18 05:01:33.381 WARN  [craftrdi-postgres:housekeeper] com.zaxxer.hikari.pool.HikariPool - craftrdi-postgres - Thread starvation or clock leap detected (housekeeper delta=3h59m17s863ms147µs600ns).
+2026-07-18 11:36:36.958 WARN  [craftrdi-postgres:housekeeper] com.zaxxer.hikari.pool.HikariPool - craftrdi-postgres - Thread starvation or clock leap detected (housekeeper delta=6h35m19s770ms668µs400ns).
+2026-07-18 15:28:42.367 WARN  [craftrdi-postgres:housekeeper] com.zaxxer.hikari.pool.HikariPool - craftrdi-postgres - Thread starvation or clock leap detected (housekeeper delta=57m34s766ms392µs200ns).
+2026-07-18 18:27:03.971 WARN  [craftrdi-postgres:housekeeper] com.zaxxer.hikari.pool.HikariPool - craftrdi-postgres - Thread starvation or clock leap detected (housekeeper delta=56m20s982ms472µs500ns).
+2026-07-18 18:31:17.325 WARN  [craftrdi-postgres:housekeeper] com.zaxxer.hikari.pool.HikariPool - craftrdi-postgres - Thread starvation or clock leap detected (housekeeper delta=3m13s329ms888µs200ns).
+2026-07-18 18:35:51.817 WARN  [craftrdi-postgres:housekeeper] com.zaxxer.hikari.pool.HikariPool - craftrdi-postgres - Thread starvation or clock leap detected (housekeeper delta=4m34s491ms578µs600ns).

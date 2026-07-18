@@ -1,0 +1,13 @@
+CREATE TABLE play_record (
+    id TEXT NOT NULL PRIMARY KEY,
+    modpack_id TEXT NOT NULL,
+    started_at INTEGER NOT NULL,
+    ended_at INTEGER,
+    last_heartbeat_at INTEGER NOT NULL,
+    end_reason TEXT,
+    exit_code INTEGER,
+    FOREIGN KEY (modpack_id) REFERENCES modpack(id) ON DELETE CASCADE
+);
+
+CREATE INDEX play_record_modpack_started_idx
+ON play_record(modpack_id, started_at DESC);

@@ -9,5 +9,8 @@ dependencies {
     implementation(project(":shared:model"))
     implementation(libs.kotlinx.coroutines.core)
     implementation(libs.kotlinx.serialization.json)
+    implementation(libs.jna.platform)
+    implementation(libs.kotlin.logging)
     testImplementation(kotlin("test"))
+    testImplementation(libs.kotlinx.coroutines.test)
 }

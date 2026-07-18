@@ -20,6 +20,7 @@ data class SavedAccount(
 interface SavedAccountStore : AutoCloseable {
     suspend fun list(): Result<List<SavedAccount>>
     suspend fun recordSuccessfulLogin(account: SavedAccount): Result<Unit>
+    suspend fun clearLastLogged(): Result<Unit>
     suspend fun delete(qq: String): Result<Unit>
     override fun close() = Unit
 }
@@ -49,6 +50,13 @@ class SqlDelightSavedAccountStore(
                 }
             }
         }
+
+    override suspend fun clearLastLogged(): Result<Unit> = withContext(dispatcher) {
+        storageResult {
+            database.savedAccountQueries.clearLastLogged()
+            Unit
+        }
+    }
 
     override suspend fun delete(qq: String): Result<Unit> = withContext(dispatcher) {
         storageResult {
@@ -84,7 +92,7 @@ fun createSavedAccountStore(
     return try {
         val newDatabase = Files.notExists(databaseFile)
         driver = JdbcSqliteDriver("jdbc:sqlite:${databaseFile.toAbsolutePath()}")
-        if (newDatabase) CraftRdiDatabase.Schema.create(driver).value
+        initializeDatabaseSchema(driver, newDatabase)
         SqlDelightSavedAccountStore(
             database = CraftRdiDatabase(driver),
             driver = driver,
@@ -96,7 +104,7 @@ fun createSavedAccountStore(
     }
 }
 
-private inline fun <T> storageResult(block: () -> T): Result<T> = try {
+internal inline fun <T> storageResult(block: () -> T): Result<T> = try {
     Result.success(block())
 } catch (exception: CancellationException) {
     throw exception
@@ -109,5 +117,6 @@ private class FailedSavedAccountStore(
 ) : SavedAccountStore {
     override suspend fun list(): Result<List<SavedAccount>> = Result.failure(cause)
     override suspend fun recordSuccessfulLogin(account: SavedAccount): Result<Unit> = Result.failure(cause)
+    override suspend fun clearLastLogged(): Result<Unit> = Result.failure(cause)
     override suspend fun delete(qq: String): Result<Unit> = Result.failure(cause)
 }

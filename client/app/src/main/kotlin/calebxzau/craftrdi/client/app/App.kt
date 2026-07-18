@@ -16,13 +16,23 @@ import androidx.savedstate.read
 import androidx.savedstate.write
 import calebxzau.craftrdi.client.screen.home.HomeRoute
 import calebxzau.craftrdi.client.screen.home.HomeScreen
+import calebxzau.craftrdi.client.screen.content.ModpackContentScreen
+import calebxzau.craftrdi.client.screen.content.ResourcePackRoute
+import calebxzau.craftrdi.client.screen.content.ShaderPackRoute
 import calebxzau.craftrdi.client.screen.login.LoginRoute
 import calebxzau.craftrdi.client.screen.login.LoginScreen
+import calebxzau.craftrdi.client.screen.modpackinstall.ModpackInstallRoute
+import calebxzau.craftrdi.client.screen.modpackinstall.ModpackInstallScreen
 import calebxzau.craftrdi.client.screen.personal.PersonalInfoRoute
 import calebxzau.craftrdi.client.screen.personal.PersonalInfoScreen
+import calebxzau.craftrdi.client.screen.play.PlayRoute
+import calebxzau.craftrdi.client.screen.play.PlayScreen
 import calebxzau.craftrdi.client.screen.register.RegisterMethod
 import calebxzau.craftrdi.client.screen.register.RegisterRoute
 import calebxzau.craftrdi.client.screen.register.RegisterScreen
+import calebxzau.craftrdi.client.screen.settings.SettingsRoute
+import calebxzau.craftrdi.client.screen.settings.SettingsScreen
+import calebxzau.craftrdi.client.modpack.ModpackContentType
 import kotlin.reflect.typeOf
 
 private val registerMethodNavType = object : NavType<RegisterMethod>(isNullableAllowed = false) {
@@ -43,7 +53,14 @@ private val registerRouteTypeMap = mapOf(
 )
 
 @Composable
-fun App(navController: NavHostController) {
+fun App(
+    navController: NavHostController,
+    onSettingsDirtyChanged: (Boolean) -> Unit,
+    requestNavigation: (() -> Unit) -> Unit,
+    onAuthenticationSuccess: (String?) -> Unit,
+    onLoginCancelled: () -> Unit,
+    onAccountDeleted: (String?) -> Unit,
+) {
     val background = LocalAppBackgroundPainter.current
 
     Box(modifier = Modifier.fillMaxSize()) {
@@ -55,22 +72,16 @@ fun App(navController: NavHostController) {
         )
         NavHost(
             navController = navController,
-            startDestination = LoginRoute(autoLogin = true),
+            startDestination = HomeRoute(),
             modifier = Modifier.fillMaxSize()
         ) {
-            composable<LoginRoute> { backStackEntry ->
-                val route = backStackEntry.toRoute<LoginRoute>()
+            composable<LoginRoute> {
                 LoginScreen(
-                    autoLogin = route.autoLogin,
+                    onBack = onLoginCancelled,
                     onOpenRegister = { method ->
                         navController.navigate(RegisterRoute(method))
                     },
-                    onLogin = { warning ->
-                        navController.navigate(homeRoute(warning)) {
-                            popUpTo<LoginRoute> { inclusive = true }
-                            launchSingleTop = true
-                        }
-                    }
+                    onLogin = onAuthenticationSuccess,
                 )
             }
             composable<RegisterRoute>(typeMap = registerRouteTypeMap) { backStackEntry ->
@@ -78,28 +89,60 @@ fun App(navController: NavHostController) {
                 RegisterScreen(
                     method = route.method,
                     onBack = { navController.popBackStack() },
-                    onRegisterSuccess = { warning ->
-                        navController.navigate(homeRoute(warning)) {
-                            popUpTo<LoginRoute> { inclusive = true }
-                            launchSingleTop = true
-                        }
-                    }
+                    onRegisterSuccess = onAuthenticationSuccess,
                 )
             }
             composable<HomeRoute> { backStackEntry ->
                 val route = backStackEntry.toRoute<HomeRoute>()
-                HomeScreen(route.warning, route.warningId)
+                HomeScreen(
+                    warning = route.warning,
+                    warningId = route.warningId,
+                    onInstallModpack = { navController.navigate(ModpackInstallRoute) },
+                    onOpenPlay = { sessionId -> navController.navigate(PlayRoute(sessionId)) },
+                    onOpenResourcePacks = { modpackId -> navController.navigate(ResourcePackRoute(modpackId)) },
+                    onOpenShaderPacks = { modpackId -> navController.navigate(ShaderPackRoute(modpackId)) }
+                )
+            }
+            composable<ResourcePackRoute> { backStackEntry ->
+                val route = backStackEntry.toRoute<ResourcePackRoute>()
+                ModpackContentScreen(
+                    modpackId = route.modpackId,
+                    contentType = ModpackContentType.RESOURCE_PACK,
+                    onBack = { navController.popBackStack() }
+                )
+            }
+            composable<ShaderPackRoute> { backStackEntry ->
+                val route = backStackEntry.toRoute<ShaderPackRoute>()
+                ModpackContentScreen(
+                    modpackId = route.modpackId,
+                    contentType = ModpackContentType.SHADER_PACK,
+                    onBack = { navController.popBackStack() }
+                )
+            }
+            composable<PlayRoute> { backStackEntry ->
+                val route = backStackEntry.toRoute<PlayRoute>()
+                PlayScreen(
+                    initialSessionId = route.sessionId,
+                    onBack = { navController.popBackStack() }
+                )
+            }
+            composable<ModpackInstallRoute> {
+                ModpackInstallScreen(onBack = { navController.popBackStack() })
             }
             composable<PersonalInfoRoute> {
                 PersonalInfoScreen(
-                    onBack = { navController.popBackStack() }
+                    onBack = { navController.popBackStack() },
+                    onAccountDeleted = onAccountDeleted,
+                )
+            }
+            composable<SettingsRoute> {
+                SettingsScreen(
+                    onBack = {
+                        requestNavigation { navController.popBackStack() }
+                    },
+                    onDirtyChanged = onSettingsDirtyChanged,
                 )
             }
         }
     }
 }
-
-private fun homeRoute(warning: String?): HomeRoute = HomeRoute(
-    warning = warning,
-    warningId = if (warning == null) 0 else System.nanoTime()
-)

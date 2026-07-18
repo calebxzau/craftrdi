@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -13,15 +12,12 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.selection.SelectionContainer
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SnackbarHost
@@ -47,8 +43,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import calebxzau.craftrdi.client.app.IconFontFamily
 import calebxzau.craftrdi.client.ui.CircleIconButton
+import calebxzau.craftrdi.client.ui.ContentBody
 import calebxzau.craftrdi.client.ui.ScreenContentSize
 import calebxzau.craftrdi.client.ui.ScreenContentSurface
+import calebxzau.craftrdi.client.ui.TitleRow
 import calebxzau.craftrdi.client.util.baseRoundCornerShape
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
@@ -76,35 +74,30 @@ fun RegisterScreen(
         ScreenContentSurface(
             size = ScreenContentSize.SMALL
         ) {
-            Column(
-                modifier = Modifier.fillMaxSize()
+            TitleRow(
+                title = if (state.method == RegisterMethod.MICROSOFT) {
+                    "微软正版账号注册"
+                } else {
+                    "普通账号注册"
+                },
+                onBack = onBack
+            )
+            ContentBody(
+                scrollable = true,
+                verticalArrangement = Arrangement.spacedBy(18.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                RegisterHeader(
-                    method = state.method,
-                    enabled = !state.isSubmitting,
-                    onBack = onBack
-                )
-                HorizontalDivider()
-                Column(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .verticalScroll(rememberScrollState())
-                        .padding(24.dp),
-                    verticalArrangement = Arrangement.spacedBy(18.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally
-                ) {
-                    if (state.method == RegisterMethod.MICROSOFT) {
-                        MicrosoftRegistrationStatus(
-                            state = state,
-                            viewModel = viewModel
-                        )
-                    }
-                    if (state.showForm) {
-                        RegistrationForm(
-                            state = state,
-                            viewModel = viewModel
-                        )
-                    }
+                if (state.method == RegisterMethod.MICROSOFT) {
+                    MicrosoftRegistrationStatus(
+                        state = state,
+                        viewModel = viewModel
+                    )
+                }
+                if (state.showForm) {
+                    RegistrationForm(
+                        state = state,
+                        viewModel = viewModel
+                    )
                 }
             }
         }
@@ -114,41 +107,6 @@ fun RegisterScreen(
             modifier = Modifier
                 .align(Alignment.BottomCenter)
                 .padding(bottom = 24.dp)
-        )
-    }
-}
-
-@Composable
-private fun RegisterHeader(
-    method: RegisterMethod,
-    enabled: Boolean,
-    onBack: () -> Unit
-) {
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(64.dp)
-            .padding(horizontal = 16.dp),
-        contentAlignment = Alignment.Center
-    ) {
-        Box(modifier = Modifier.align(Alignment.CenterStart)) {
-            CircleIconButton(
-                icon = "\uF060",
-                tooltip = "返回",
-                showText = false,
-                size = 36.dp,
-                enabled = enabled,
-                onClick = onBack
-            )
-        }
-        Text(
-            text = if (method == RegisterMethod.MICROSOFT) {
-                "微软正版账号注册"
-            } else {
-                "普通账号注册"
-            },
-            style = MaterialTheme.typography.titleLarge,
-            fontWeight = FontWeight.Bold
         )
     }
 }
@@ -173,7 +131,7 @@ private fun MicrosoftRegistrationStatus(
             MicrosoftAuthStage.WAITING_FOR_USER -> {
                 val deviceCode = state.deviceCode ?: return@Column
                 Text(
-                    text = "请在浏览器完成微软账号登录",
+                    text = "在浏览器完成微软账号登录",
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.SemiBold
                 )
@@ -192,7 +150,7 @@ private fun MicrosoftRegistrationStatus(
                 }
                 SelectionContainer {
                     Text(
-                        text = deviceCode.verificationUrl,
+                        text = "登录完成后等10秒会自动进入下一步",
                         color = MaterialTheme.colorScheme.primary,
                         textAlign = TextAlign.Center
                     )
@@ -273,7 +231,7 @@ private fun RegistrationForm(
         OutlinedTextField(
             value = state.name,
             onValueChange = viewModel::onNameChanged,
-            label = { Text("昵称") },
+            label = { Text("昵称 支持中文") },
             singleLine = true,
             enabled = enabled,
             isError = state.nameError != null,

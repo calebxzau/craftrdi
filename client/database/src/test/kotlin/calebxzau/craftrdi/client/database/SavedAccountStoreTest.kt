@@ -41,6 +41,19 @@ class SavedAccountStoreTest {
         }
     }
 
+    @Test
+    fun clearingLastLoggedKeepsSavedAccounts() = runTest {
+        withStore { store ->
+            store.recordSuccessfulLogin(account("10001", "First", "first", 100)).getOrThrow()
+            store.recordSuccessfulLogin(account("10002", "Second", "second", 200)).getOrThrow()
+
+            store.clearLastLogged().getOrThrow()
+
+            assertNull(store.list().getOrThrow().firstOrNull { it.isLastLogged })
+            assertEquals(listOf("10002", "10001"), store.list().getOrThrow().map(SavedAccount::qq))
+        }
+    }
+
     private suspend fun withStore(block: suspend (SavedAccountStore) -> Unit) {
         val driver = JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY)
         try {

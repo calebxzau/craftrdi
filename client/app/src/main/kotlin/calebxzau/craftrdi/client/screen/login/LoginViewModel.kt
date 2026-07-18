@@ -2,13 +2,10 @@ package calebxzau.craftrdi.client.screen.login
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import calebxzau.craftrdi.client.account.AccountSessionStore
+import calebxzau.craftrdi.client.account.AccountAuthCoordinator
+import calebxzau.craftrdi.client.account.AccountAuthEvent
 import calebxzau.craftrdi.client.database.SavedAccount
 import calebxzau.craftrdi.client.database.SavedAccountStore
-import calebxzau.craftrdi.client.serverapi.AccountApi
-import calebxzau.craftrdi.client.serverapi.ApiResult
-import calebxzau.craftrdi.shared.model.account.AccountLoginRequest
-import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -34,31 +31,27 @@ sealed interface LoginEvent {
 }
 
 class LoginViewModel(
-    autoLogin: Boolean,
-    private val accountApi: AccountApi,
-    private val accountSessionStore: AccountSessionStore,
+    private val authCoordinator: AccountAuthCoordinator,
     private val savedAccountStore: SavedAccountStore,
-    private val currentTimeMillis: () -> Long = System::currentTimeMillis
 ) : ViewModel() {
     private val mutableState = MutableStateFlow(LoginState())
     private val eventChannel = Channel<LoginEvent>(Channel.BUFFERED)
-    private var loginJob: Job? = null
-    private var allowPendingAutoLogin = autoLogin
 
     val state: StateFlow<LoginState> = mutableState.asStateFlow()
     val events = eventChannel.receiveAsFlow()
 
     init {
+        observeAuthentication()
         loadSavedAccounts()
     }
 
     fun onAccountChanged(value: String) {
-        allowPendingAutoLogin = false
+        authCoordinator.cancelAutoLogin()
         mutableState.update { it.copy(account = value, accountError = null) }
     }
 
     fun onPasswordChanged(value: String) {
-        allowPendingAutoLogin = false
+        authCoordinator.cancelAutoLogin()
         mutableState.update { it.copy(password = value, passwordError = null) }
     }
 
@@ -67,8 +60,9 @@ class LoginViewModel(
     }
 
     fun selectSavedAccount(account: SavedAccount) {
-        if (mutableState.value.isLoading) return
-        allowPendingAutoLogin = false
+        val current = mutableState.value
+        if (current.isLoading && !current.isAutoLogin) return
+        authCoordinator.cancelAutoLogin()
         mutableState.update {
             it.copy(
                 account = account.qq,
@@ -80,8 +74,9 @@ class LoginViewModel(
     }
 
     fun deleteSavedAccount(qq: String) {
-        if (mutableState.value.isLoading) return
-        allowPendingAutoLogin = false
+        val current = mutableState.value
+        if (current.isLoading && !current.isAutoLogin) return
+        authCoordinator.cancelAutoLogin()
         viewModelScope.launch {
             savedAccountStore.delete(qq).fold(
                 onSuccess = {
@@ -102,35 +97,6 @@ class LoginViewModel(
     }
 
     fun login() {
-        allowPendingAutoLogin = false
-        startLogin(automatic = false)
-    }
-
-    fun cancelAutoLogin() {
-        if (!mutableState.value.isAutoLogin) return
-        allowPendingAutoLogin = false
-        loginJob?.cancel()
-    }
-
-    private fun loadSavedAccounts() {
-        viewModelScope.launch {
-            val accounts = savedAccountStore.list().getOrElse {
-                eventChannel.send(LoginEvent.Message("无法读取本地账号记录"))
-                return@launch
-            }
-            mutableState.update { it.copy(savedAccounts = accounts) }
-            if (!allowPendingAutoLogin) return@launch
-
-            val lastAccount = accounts.firstOrNull(SavedAccount::isLastLogged) ?: return@launch
-
-            mutableState.update {
-                it.copy(account = lastAccount.qq, password = lastAccount.password)
-            }
-            startLogin(automatic = true)
-        }
-    }
-
-    private fun startLogin(automatic: Boolean) {
         val current = mutableState.value
         if (current.isLoading) return
 
@@ -140,40 +106,52 @@ class LoginViewModel(
         mutableState.value = current.copy(
             account = account,
             accountError = accountError,
-            passwordError = passwordError
+            passwordError = passwordError,
         )
-        if (accountError != null || passwordError != null) return
+        if (accountError == null && passwordError == null) {
+            authCoordinator.login(account, current.password)
+        }
+    }
 
-        val password = current.password
-        mutableState.update { it.copy(isLoading = true, isAutoLogin = automatic) }
-        loginJob = viewModelScope.launch {
-            try {
-                when (val result = accountApi.login(AccountLoginRequest(account, password))) {
-                    is ApiResult.Success -> {
-                        val saved = savedAccountStore.recordSuccessfulLogin(
-                            SavedAccount(
-                                qq = result.data.account.qq,
-                                name = result.data.account.name,
-                                password = password,
-                                lastSuccessAt = currentTimeMillis(),
-                                isLastLogged = true
-                            )
-                        )
-                        mutableState.update { it.copy(isAutoLogin = false) }
-                        accountSessionStore.setLoggedIn(result.data)
-                        eventChannel.trySend(
-                            LoginEvent.Success(
-                                warning = saved.exceptionOrNull()?.let {
-                                    "登录成功，但本地账号保存失败"
-                                }
-                            )
-                        )
+    fun cancelAutoLogin() {
+        authCoordinator.cancelAutoLogin()
+    }
+
+    private fun loadSavedAccounts() {
+        viewModelScope.launch {
+            val accounts = savedAccountStore.list().getOrElse {
+                eventChannel.send(LoginEvent.Message("无法读取本地账号记录"))
+                return@launch
+            }
+            mutableState.update { it.copy(savedAccounts = accounts) }
+        }
+    }
+
+    private fun observeAuthentication() {
+        viewModelScope.launch {
+            authCoordinator.state.collect { authState ->
+                val attempt = authState.activeLogin
+                mutableState.update { current ->
+                    current.copy(
+                        account = if (attempt?.automatic == true) attempt.account else current.account,
+                        password = if (attempt?.automatic == true) attempt.password else current.password,
+                        isLoading = attempt != null,
+                        isAutoLogin = attempt?.automatic == true,
+                    )
+                }
+            }
+        }
+        viewModelScope.launch {
+            authCoordinator.events.collect { event ->
+                when (event) {
+                    is AccountAuthEvent.LoginSucceeded -> {
+                        eventChannel.send(LoginEvent.Success(event.warning))
                     }
 
-                    is ApiResult.Failure -> eventChannel.send(LoginEvent.Message(result.message))
+                    is AccountAuthEvent.LoginFailed -> {
+                        eventChannel.send(LoginEvent.Message(event.message))
+                    }
                 }
-            } finally {
-                mutableState.update { it.copy(isLoading = false, isAutoLogin = false) }
             }
         }
     }

@@ -41,10 +41,12 @@ private val retryableStatusCodes = setOf(
     504
 )
 
-fun createHttpClient(): HttpClient {
+fun createHttpClient(proxyRuntime: ProxyRuntime): HttpClient {
     val okHttpClient = OkHttpClient.Builder()
         .cache(Cache(AppDirectories.httpCacheDir.toFile(), HTTP_CACHE_SIZE_BYTES))
         .protocols(listOf(Protocol.HTTP_2, Protocol.HTTP_1_1))
+        .proxySelector(proxyRuntime.proxySelector)
+        .proxyAuthenticator(proxyRuntime.okHttpAuthenticator)
         .connectTimeout(Duration.ofSeconds(CONNECT_TIMEOUT_SECONDS))
         .readTimeout(SOCKET_TIMEOUT_MILLIS, TimeUnit.MILLISECONDS)
         .writeTimeout(SOCKET_TIMEOUT_MILLIS, TimeUnit.MILLISECONDS)

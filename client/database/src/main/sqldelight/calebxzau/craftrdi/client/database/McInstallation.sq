@@ -1,0 +1,37 @@
+CREATE TABLE mc_installation (
+    path TEXT NOT NULL PRIMARY KEY,
+    first_discovered_at INTEGER NOT NULL,
+    last_seen_at INTEGER NOT NULL
+);
+
+CREATE TABLE mc_scan_state (
+    id INTEGER NOT NULL PRIMARY KEY CHECK (id = 1),
+    last_full_scan_at INTEGER NOT NULL
+);
+
+selectAll:
+SELECT path, first_discovered_at, last_seen_at
+FROM mc_installation
+ORDER BY path COLLATE NOCASE;
+
+insert:
+INSERT OR IGNORE INTO mc_installation(path, first_discovered_at, last_seen_at)
+VALUES (?, ?, ?);
+
+updateLastSeen:
+UPDATE mc_installation
+SET last_seen_at = ?
+WHERE path = ?;
+
+deleteByPath:
+DELETE FROM mc_installation
+WHERE path = ?;
+
+selectLastFullScanAt:
+SELECT last_full_scan_at
+FROM mc_scan_state
+WHERE id = 1;
+
+upsertLastFullScanAt:
+INSERT OR REPLACE INTO mc_scan_state(id, last_full_scan_at)
+VALUES (1, ?);

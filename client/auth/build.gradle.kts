@@ -8,4 +8,5 @@ dependencies {
     implementation(libs.kotlin.logging)
     testImplementation(kotlin("test"))
     testImplementation(libs.kotlinx.coroutines.test)
+    testRuntimeOnly(libs.logback.classic)
 }

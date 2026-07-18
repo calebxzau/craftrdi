@@ -1,39 +1,149 @@
 package calebxzau.craftrdi.client.app
 
 import calebxzau.craftrdi.client.account.AccountSessionStore
+import calebxzau.craftrdi.client.account.AccountAuthCoordinator
 import calebxzau.craftrdi.client.auth.MicrosoftAuthService
 import calebxzau.craftrdi.client.auth.RaphimcMicrosoftAuthService
 import calebxzau.craftrdi.client.config.AppConfig
+import calebxzau.craftrdi.client.config.AppConfigRepository
+import calebxzau.craftrdi.client.database.ModpackStore
 import calebxzau.craftrdi.client.database.SavedAccountStore
+import calebxzau.craftrdi.client.database.PlayRecordStore
+import calebxzau.craftrdi.client.database.createPlayRecordStore
+import calebxzau.craftrdi.client.database.createMcInstallationStore
+import calebxzau.craftrdi.client.database.createModpackStore
 import calebxzau.craftrdi.client.database.createSavedAccountStore
 import calebxzau.craftrdi.client.filesystem.AppDirectories
+import calebxzau.craftrdi.client.hwspec.HwSpecProvider
+import calebxzau.craftrdi.client.hwspec.HwSpecSource
+import calebxzau.craftrdi.client.game.FileSystemMcInstallationValidator
+import calebxzau.craftrdi.client.game.GameLauncher
+import calebxzau.craftrdi.client.game.GameMetadataRepository
+import calebxzau.craftrdi.client.game.McDirectorySource
+import calebxzau.craftrdi.client.game.McDriveProvider
+import calebxzau.craftrdi.client.game.McInstallationScanner
+import calebxzau.craftrdi.client.game.McInstallationStore
+import calebxzau.craftrdi.client.game.McInstallationValidator
+import calebxzau.craftrdi.client.game.ParallelMcDirectorySource
+import calebxzau.craftrdi.client.game.WindowsMcDriveProvider
+import calebxzau.craftrdi.client.modpack.LocalModpackScanner
+import calebxzau.craftrdi.client.modpack.ModpackDeleter
+import calebxzau.craftrdi.client.modpack.ModpackInstaller
+import calebxzau.craftrdi.client.modpack.ModpackContentManager
+import calebxzau.craftrdi.client.modcatalog.ModCatalog
+import calebxzau.craftrdi.client.modcatalog.ModrinthContentCatalog
+import calebxzau.craftrdi.client.modcatalog.createModCatalog
+import calebxzau.craftrdi.client.modcatalog.createModrinthContentCatalog
 import calebxzau.craftrdi.client.network.createHttpClient
+import calebxzau.craftrdi.client.network.ProxyRuntime
+import calebxzau.craftrdi.client.network.ProxySettingsRuntime
+import calebxzau.craftrdi.client.download.VerifiedFileTransfer
 import calebxzau.craftrdi.client.platform.ClipboardService
+import calebxzau.craftrdi.client.platform.ConsoleLogExporter
 import calebxzau.craftrdi.client.platform.DesktopClipboardService
+import calebxzau.craftrdi.client.platform.DesktopConsoleLogExporter
 import calebxzau.craftrdi.client.platform.DesktopExternalBrowser
 import calebxzau.craftrdi.client.platform.ExternalBrowser
 import calebxzau.craftrdi.client.screen.home.HomeViewModel
+import calebxzau.craftrdi.client.screen.content.ModpackContentViewModel
 import calebxzau.craftrdi.client.screen.login.LoginViewModel
+import calebxzau.craftrdi.client.screen.modpackinstall.ModpackInstallViewModel
 import calebxzau.craftrdi.client.screen.personal.PersonalInfoViewModel
 import calebxzau.craftrdi.client.screen.register.RegisterMethod
 import calebxzau.craftrdi.client.screen.register.RegisterViewModel
+import calebxzau.craftrdi.client.screen.settings.SettingsViewModel
 import calebxzau.craftrdi.client.serverapi.AccountApi
 import calebxzau.craftrdi.client.serverapi.KtorAccountApi
 import calebxzau.craftrdi.client.serverapi.MasterServerUrl
+import calebxzau.craftrdi.client.play.GameRuntimeRepairer
+import calebxzau.craftrdi.client.play.PlayCoordinator
+import calebxzau.craftrdi.client.play.PlayIdentity
+import calebxzau.craftrdi.client.play.PlayIdentityProvider
+import calebxzau.craftrdi.client.play.RuntimePreparer
+import calebxzau.craftrdi.client.play.currentJavaExecutable
+import calebxzau.craftrdi.client.task.ClientTaskManager
 import org.koin.core.module.dsl.viewModel
 import org.koin.core.module.dsl.viewModelOf
 import org.koin.dsl.module
 
 fun appModule(config: AppConfig) = module {
-    single { config }
+    single { AppConfigRepository(config) }
+    single { ProxyRuntime(config.network.proxy) }
+    single<ProxySettingsRuntime> { get<ProxyRuntime>() }
     single { AccountSessionStore() }
-    single { createHttpClient() }
+    single { createHttpClient(get()) }
+    single<ModCatalog> { createModCatalog(get()) }
+    single<ModrinthContentCatalog> { createModrinthContentCatalog(get()) }
     single { MasterServerUrl.resolve() }
+    single<HwSpecSource> { HwSpecProvider() }
     single<SavedAccountStore> { createSavedAccountStore(AppDirectories.databaseFile) }
+    single<ModpackStore>(createdAtStart = true) { createModpackStore(AppDirectories.databaseFile) }
+    single<PlayRecordStore>(createdAtStart = true) { createPlayRecordStore(AppDirectories.databaseFile) }
+    single<McInstallationStore>(createdAtStart = true) {
+        createMcInstallationStore(AppDirectories.databaseFile)
+    }
+    single<McDriveProvider> { WindowsMcDriveProvider() }
+    single<McDirectorySource> { ParallelMcDirectorySource() }
+    single<McInstallationValidator> { FileSystemMcInstallationValidator() }
+    single { McInstallationScanner(get(), get(), get(), get()) }
+    single { LocalModpackScanner(get()) }
+    single { ModpackInstaller(get(), get(), AppDirectories.versionsDir) }
+    single {
+        ModpackDeleter(
+            store = get(),
+            versionsDirectory = AppDirectories.versionsDir,
+            taskQueue = ClientTaskManager,
+            isActive = { id -> get<PlayCoordinator>().activeSession(id) != null }
+        )
+    }
+    single { VerifiedFileTransfer(get()) }
+    single { ModpackContentManager(AppDirectories.versionsDir, get()) }
+    single { GameMetadataRepository() }
+    single { GameLauncher() }
+    single<PlayIdentityProvider> {
+        val accountSessionStore = get<AccountSessionStore>()
+        PlayIdentityProvider {
+            accountSessionStore.session.value?.let { session ->
+                PlayIdentity(
+                    username = session.account.name,
+                    uuid = session.account.id,
+                    accessToken = session.token,
+                    userType = "msa"
+                )
+            } ?: PlayIdentity(
+                username = "craftrdi_player",
+                uuid = "00000000-0000-0000-0000-000000000001",
+                accessToken = null,
+                userType = "legacy"
+            )
+        }
+    }
+    single<RuntimePreparer> {
+        GameRuntimeRepairer(
+            minecraftDir = AppDirectories.minecraftDir,
+            javaExecutable = currentJavaExecutable(),
+            installationStore = get(),
+            metadataRepository = get(),
+            transfer = get(),
+            preferMirror = { get<AppConfigRepository>().current().network.preferMcMirror }
+        )
+    }
+    single {
+        PlayCoordinator(
+            minecraftDir = AppDirectories.minecraftDir,
+            identityProvider = get(),
+            repairer = get(),
+            launcher = get(),
+            playRecordStore = get(),
+            taskQueue = ClientTaskManager
+        )
+    }
     single<MicrosoftAuthService> { RaphimcMicrosoftAuthService.create() }
     single<ExternalBrowser> { DesktopExternalBrowser() }
     single<ClipboardService> { DesktopClipboardService() }
+    single<ConsoleLogExporter> { DesktopConsoleLogExporter() }
     single<AccountApi> { KtorAccountApi(get(), get()) }
+    single { AccountAuthCoordinator(get(), get(), get(), get()) }
     viewModel { parameters ->
         RegisterViewModel(
             method = parameters.get<RegisterMethod>(),
@@ -41,18 +151,23 @@ fun appModule(config: AppConfig) = module {
             accountApi = get(),
             accountSessionStore = get(),
             savedAccountStore = get(),
+            hwSpecSource = get(),
             externalBrowser = get(),
             clipboardService = get()
         )
     }
+    viewModel { LoginViewModel(get(), get()) }
+    viewModelOf(::HomeViewModel)
     viewModel { parameters ->
-        LoginViewModel(
-            autoLogin = parameters.get<Boolean>(),
-            accountApi = get(),
-            accountSessionStore = get(),
-            savedAccountStore = get()
+        ModpackContentViewModel(
+            modpackId = parameters.get(),
+            contentType = parameters.get(),
+            modpackStore = get(),
+            catalog = get(),
+            contentManager = get()
         )
     }
-    viewModelOf(::HomeViewModel)
+    viewModelOf(::ModpackInstallViewModel)
     viewModelOf(::PersonalInfoViewModel)
+    viewModel { SettingsViewModel(get(), get()) }
 }

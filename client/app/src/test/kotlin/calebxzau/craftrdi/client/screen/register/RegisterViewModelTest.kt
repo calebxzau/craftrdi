@@ -8,6 +8,7 @@ import calebxzau.craftrdi.client.auth.MicrosoftDeviceCode
 import calebxzau.craftrdi.client.auth.MicrosoftMinecraftAccount
 import calebxzau.craftrdi.client.database.SavedAccount
 import calebxzau.craftrdi.client.database.SavedAccountStore
+import calebxzau.craftrdi.client.hwspec.HwSpecSource
 import calebxzau.craftrdi.client.platform.ClipboardService
 import calebxzau.craftrdi.client.platform.ExternalBrowser
 import calebxzau.craftrdi.client.serverapi.AccountApi
@@ -20,6 +21,7 @@ import calebxzau.craftrdi.shared.model.account.AccountLoginResponse
 import calebxzau.craftrdi.shared.model.account.AccountProfileUpdateRequest
 import calebxzau.craftrdi.shared.model.account.AccountRegisterRequest
 import calebxzau.craftrdi.shared.model.account.AccountDeleteRequest
+import calebxzau.craftrdi.shared.model.system.HwSpec
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -42,6 +44,23 @@ import kotlin.test.assertTrue
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class RegisterViewModelTest {
+    @Test
+    fun sendsHardwareSpecWithRegistrationRequest() = runViewModelTest {
+        val hardwareSpec = hwSpec()
+        val accountApi = FakeAccountApi { ApiResult.Success(loginResponse()) }
+        val viewModel = createViewModel(
+            method = RegisterMethod.STANDARD,
+            accountApi = accountApi,
+            hwSpecSource = HwSpecSource { Result.success(hardwareSpec) }
+        )
+
+        fillValidForm(viewModel)
+        viewModel.register()
+        advanceUntilIdle()
+
+        assertEquals(hardwareSpec, accountApi.requests.single().hwSpec)
+    }
+
     @Test
     fun standardRegistrationSkipsMicrosoftAndStoresSession() = runViewModelTest {
         val microsoftAuth = FakeMicrosoftAuthService()
@@ -302,6 +321,7 @@ class RegisterViewModelTest {
         accountApi: AccountApi = FakeAccountApi { ApiResult.Success(loginResponse()) },
         sessionStore: AccountSessionStore = AccountSessionStore(),
         savedAccountStore: SavedAccountStore = FakeSavedAccountStore(),
+        hwSpecSource: HwSpecSource = HwSpecSource { Result.failure(IllegalStateException("unavailable")) },
         browser: ExternalBrowser = FakeExternalBrowser(),
         clipboard: ClipboardService = FakeClipboardService()
     ) = RegisterViewModel(
@@ -310,6 +330,7 @@ class RegisterViewModelTest {
         accountApi = accountApi,
         accountSessionStore = sessionStore,
         savedAccountStore = savedAccountStore,
+        hwSpecSource = hwSpecSource,
         externalBrowser = browser,
         clipboardService = clipboard,
         currentTimeMillis = { 500 }
@@ -400,6 +421,8 @@ class RegisterViewModelTest {
             return recordResult
         }
 
+        override suspend fun clearLastLogged(): Result<Unit> = Result.success(Unit)
+
         override suspend fun delete(qq: String): Result<Unit> = Result.success(Unit)
     }
 
@@ -436,6 +459,17 @@ class RegisterViewModelTest {
             uuid = "00000000-0000-0000-0000-000000000001",
             name = "MinecraftName",
             accessToken = "minecraft-token"
+        )
+
+        private fun hwSpec() = HwSpec(
+            model = "Manufacturer Model",
+            os = "Windows 11",
+            cpu = HwSpec.Cpu("CPU", 8, 16, 4_000_000_000),
+            gpus = emptyList(),
+            mems = emptyList(),
+            disk = emptyList(),
+            display = emptyList(),
+            videoMode = listOf("1920x1080@60")
         )
 
         private fun loginResponse(name: String = "player") = AccountLoginResponse(
