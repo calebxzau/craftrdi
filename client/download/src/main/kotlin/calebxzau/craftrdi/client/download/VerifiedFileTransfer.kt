@@ -16,7 +16,8 @@ import java.util.zip.ZipFile
 data class FileExpectation(
     val size: Long = -1,
     val sha1: String = "",
-    val zip: Boolean = false
+    val zip: Boolean = false,
+    val digest: ExpectedDigest? = null
 )
 
 data class TransferProgress(
@@ -48,8 +49,10 @@ class VerifiedFileTransfer(
         checkCancelled()
         if (!Files.isRegularFile(path)) return false
         if (expectation.size >= 0 && Files.size(path) != expectation.size) return false
-        if (expectation.sha1.isNotBlank() && deep) {
-            if (!path.matches(ExpectedDigest(DigestAlgorithm.SHA1, expectation.sha1), checkCancelled)) return false
+        val digest = expectation.digest
+            ?: expectation.sha1.takeIf(String::isNotBlank)?.let { ExpectedDigest(DigestAlgorithm.SHA1, it) }
+        if (digest != null && deep) {
+            if (!path.matches(digest, checkCancelled)) return false
         }
         if (expectation.zip && !runCatching {
                 ZipFile(path.toFile()).use { it.entries().hasMoreElements() }

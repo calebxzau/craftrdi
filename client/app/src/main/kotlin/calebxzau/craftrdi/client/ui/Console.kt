@@ -126,7 +126,7 @@ fun Console(
             }
         }
 
-        RScrollbar(
+        RVerticalScrollbar(
             listState = listState,
             modifier = Modifier.align(Alignment.CenterEnd),
         )

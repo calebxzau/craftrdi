@@ -14,6 +14,19 @@ interface ModCatalog {
         refs: Set<ModFileRef>
     ): BatchLookup<ModFileRef, ModFile>
 
+    suspend fun getUpdates(
+        files: Set<ModFile>,
+        filter: ModFileFilter
+    ): BatchLookup<ModFileRef, ModFile> {
+        val found = linkedMapOf<ModFileRef, ModFile>()
+        files.groupBy(ModFile::project).forEach { (project, installedFiles) ->
+            listFiles(project, filter).firstOrNull()?.let { latest ->
+                installedFiles.forEach { file -> found[file.ref] = latest }
+            }
+        }
+        return BatchLookup(found, files.mapTo(linkedSetOf(), ModFile::ref) - found.keys)
+    }
+
     suspend fun resolveDownload(file: ModFile): ResolvedDownload
 
     suspend fun listFiles(

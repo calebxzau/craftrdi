@@ -8,15 +8,14 @@ import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -47,6 +46,7 @@ import calebxzau.craftrdi.client.app.AppIcons
 import calebxzau.craftrdi.client.app.IconFontFamily
 import calebxzau.craftrdi.client.config.ProxyMode
 import calebxzau.craftrdi.client.ui.CircleIconButton
+import calebxzau.craftrdi.client.ui.RScrollableColumn
 import calebxzau.craftrdi.client.ui.ScreenContentSize
 import calebxzau.craftrdi.client.ui.ScreenContentSurface
 import calebxzau.craftrdi.client.ui.TitleRow
@@ -104,12 +104,11 @@ fun SettingsScreen(
                 )
             }
 
-            Column(
+            RScrollableColumn(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .weight(1f)
-                    .verticalScroll(rememberScrollState())
-                    .padding(20.dp),
+                    .weight(1f),
+                contentPadding = PaddingValues(20.dp),
                 verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {
                 MirrorSettingsCard(state, viewModel)

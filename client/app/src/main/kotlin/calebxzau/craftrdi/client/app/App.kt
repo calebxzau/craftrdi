@@ -23,6 +23,8 @@ import calebxzau.craftrdi.client.screen.login.LoginRoute
 import calebxzau.craftrdi.client.screen.login.LoginScreen
 import calebxzau.craftrdi.client.screen.modpackinstall.ModpackInstallRoute
 import calebxzau.craftrdi.client.screen.modpackinstall.ModpackInstallScreen
+import calebxzau.craftrdi.client.screen.mods.ModpackModRoute
+import calebxzau.craftrdi.client.screen.mods.ModpackModScreen
 import calebxzau.craftrdi.client.screen.personal.PersonalInfoRoute
 import calebxzau.craftrdi.client.screen.personal.PersonalInfoScreen
 import calebxzau.craftrdi.client.screen.play.PlayRoute
@@ -100,7 +102,15 @@ fun App(
                     onInstallModpack = { navController.navigate(ModpackInstallRoute) },
                     onOpenPlay = { sessionId -> navController.navigate(PlayRoute(sessionId)) },
                     onOpenResourcePacks = { modpackId -> navController.navigate(ResourcePackRoute(modpackId)) },
-                    onOpenShaderPacks = { modpackId -> navController.navigate(ShaderPackRoute(modpackId)) }
+                    onOpenShaderPacks = { modpackId -> navController.navigate(ShaderPackRoute(modpackId)) },
+                    onOpenMods = { modpackId -> navController.navigate(ModpackModRoute(modpackId)) }
+                )
+            }
+            composable<ModpackModRoute> { backStackEntry ->
+                val route = backStackEntry.toRoute<ModpackModRoute>()
+                ModpackModScreen(
+                    modpackId = route.modpackId,
+                    onBack = { navController.popBackStack() }
                 )
             }
             composable<ResourcePackRoute> { backStackEntry ->

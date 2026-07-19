@@ -6,9 +6,11 @@ import calebxzau.craftrdi.client.database.ModpackStore
 import calebxzau.craftrdi.client.database.PlayRecordStore
 import calebxzau.craftrdi.client.game.Modpack
 import calebxzau.craftrdi.client.modpack.ModpackDeleter
+import calebxzau.craftrdi.client.modpack.ModpackModManager
 import calebxzau.craftrdi.client.play.PlayCheckMode
 import calebxzau.craftrdi.client.play.PlayCoordinator
 import calebxzau.craftrdi.client.play.PlayLaunchResult
+import calebxzau.craftrdi.client.task.ClientTaskManager
 import io.github.oshai.kotlinlogging.KotlinLogging
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -28,6 +30,7 @@ class HomeViewModel(
     modpackStore: ModpackStore,
     private val playRecordStore: PlayRecordStore,
     private val modpackDeleter: ModpackDeleter,
+    private val modpackModManager: ModpackModManager,
     private val playCoordinator: PlayCoordinator
 ) : ViewModel() {
     private val mutableState = MutableStateFlow(HomeState())
@@ -37,14 +40,23 @@ class HomeViewModel(
     val events = eventChannel.receiveAsFlow()
 
     init {
-        combine(modpackStore.observeAll(), playRecordStore.observeStats()) { modpacks, stats ->
+        combine(
+            modpackStore.observeAll(),
+            playRecordStore.observeStats(),
+            ClientTaskManager.entries
+        ) { modpacks, stats, tasks ->
             val statsById = stats.associateBy { it.modpackId }
             modpacks.map { modpack ->
                 val playStats = statsById[modpack.id]
+                val modTask = tasks.firstOrNull {
+                    it.dedupeKey == ModpackModManager.dedupeKey(modpack.id) && it.status.isActive
+                }
                 HomeModpackItem(
                     modpack = modpack,
                     playCount = playStats?.playCount ?: 0,
-                    playDurationSeconds = playStats?.playDurationSeconds ?: 0
+                    playDurationSeconds = playStats?.playDurationSeconds ?: 0,
+                    modTaskActive = modTask != null,
+                    modTaskProgress = modTask?.snapshot?.progress?.message ?: modTask?.task?.title
                 )
             }
         }
@@ -86,6 +98,10 @@ class HomeViewModel(
         }
 
     fun canDelete(modpack: Modpack): Boolean {
+        if (modpackModManager.active(modpack.id)) {
+            eventChannel.trySend(HomeEvent.Message("请先等待Mod任务结束"))
+            return false
+        }
         if (playCoordinator.activeSession(modpack.id) == null) return true
         eventChannel.trySend(HomeEvent.Message("请先退出正在运行的整合包"))
         return false

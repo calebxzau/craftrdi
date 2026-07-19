@@ -22,6 +22,8 @@ internal interface PlatformAdapter {
 
     suspend fun getFiles(ids: Set<String>): PlatformLookup<ModFile>
 
+    suspend fun getUpdates(files: List<ModFile>, filter: ModFileFilter): PlatformLookup<ModFile>
+
     suspend fun resolveDownload(file: ModFile): ResolvedDownload
 
     suspend fun listFiles(projectId: String, filter: ModFileFilter): List<ModFile>

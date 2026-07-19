@@ -1,0 +1,3 @@
+ALTER TABLE mod_file_cache ADD COLUMN alternate_platform TEXT;
+ALTER TABLE mod_file_cache ADD COLUMN alternate_project_id TEXT;
+ALTER TABLE mod_file_cache ADD COLUMN alternate_file_id TEXT;

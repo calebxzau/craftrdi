@@ -41,7 +41,8 @@ data class ModFile(
     val minecraftVersions: Set<String>,
     val loaders: Set<ModLoader>,
     val expectedDigest: ExpectedDigest,
-    val dependencies: List<ModDependency>
+    val dependencies: List<ModDependency>,
+    val versionNumber: String? = null
 ) {
     internal var knownDownloadUrl: String? = null
 }

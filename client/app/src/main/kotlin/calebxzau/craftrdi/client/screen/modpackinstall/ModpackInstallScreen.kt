@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
@@ -34,6 +35,7 @@ import androidx.compose.ui.unit.dp
 import calebxzau.craftrdi.client.modpack.LocalModpackCandidate
 import calebxzau.craftrdi.client.ui.CircleIconButton
 import calebxzau.craftrdi.client.ui.ContentBody
+import calebxzau.craftrdi.client.ui.RVerticalScrollbar
 import calebxzau.craftrdi.client.ui.ScreenContentSize
 import calebxzau.craftrdi.client.ui.ScreenContentSurface
 import calebxzau.craftrdi.client.ui.SimpleTooltip
@@ -55,6 +57,7 @@ fun ModpackInstallScreen(
     val state by viewModel.state.collectAsState()
     val expandedGameDirectories = remember { mutableStateMapOf<String, Boolean>() }
     val snackbarHostState = remember { SnackbarHostState() }
+    val candidateListState = rememberLazyListState()
 
     LaunchedEffect(viewModel) {
         viewModel.events.collect { event ->
@@ -83,42 +86,49 @@ fun ModpackInstallScreen(
                             .groupBy { it.mcInstallationPath.toString() }
                             .entries
                             .sortedBy { it.key.lowercase() }
-                        LazyColumn(
-                            modifier = Modifier.fillMaxSize().padding(24.dp),
-                            verticalArrangement = Arrangement.spacedBy(12.dp)
-                        ) {
-                            item(key = "import-hint") {
-                                Text("可以导入电脑里之前装过的包")
-                            }
-                            groups.forEach { (gameDirectory, candidates) ->
-                                val expanded = expandedGameDirectories[gameDirectory] ?: true
-                                item(key = "game-directory:$gameDirectory") {
-                                    GameDirectoryHeader(
-                                        path = gameDirectory,
-                                        candidateCount = candidates.size,
-                                        expanded = expanded,
-                                        onToggle = {
-                                            expandedGameDirectories[gameDirectory] = !expanded
-                                        }
-                                    )
+                        Box(Modifier.fillMaxSize().padding(24.dp)) {
+                            LazyColumn(
+                                state = candidateListState,
+                                modifier = Modifier.fillMaxSize().padding(end = 12.dp),
+                                verticalArrangement = Arrangement.spacedBy(12.dp)
+                            ) {
+                                item(key = "import-hint") {
+                                    Text("可以导入电脑里之前装过的包")
                                 }
-                                if (expanded) {
-                                    item(key = "versions:$gameDirectory") {
-                                        FlowRowV(
-                                            modifier = Modifier.fillMaxWidth(),
-                                            horizontalArrangement = Arrangement.spacedBy(10.dp),
-                                            verticalArrangement = Arrangement.spacedBy(10.dp)
-                                        ) {
-                                            candidates.forEach { candidate ->
-                                                CandidateCard(
-                                                    candidate,
-                                                    onInstall = { viewModel.openInstall(candidate) }
-                                                )
+                                groups.forEach { (gameDirectory, candidates) ->
+                                    val expanded = expandedGameDirectories[gameDirectory] ?: true
+                                    item(key = "game-directory:$gameDirectory") {
+                                        GameDirectoryHeader(
+                                            path = gameDirectory,
+                                            candidateCount = candidates.size,
+                                            expanded = expanded,
+                                            onToggle = {
+                                                expandedGameDirectories[gameDirectory] = !expanded
+                                            }
+                                        )
+                                    }
+                                    if (expanded) {
+                                        item(key = "versions:$gameDirectory") {
+                                            FlowRowV(
+                                                modifier = Modifier.fillMaxWidth(),
+                                                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                                                verticalArrangement = Arrangement.spacedBy(10.dp)
+                                            ) {
+                                                candidates.forEach { candidate ->
+                                                    CandidateCard(
+                                                        candidate,
+                                                        onInstall = { viewModel.openInstall(candidate) }
+                                                    )
+                                                }
                                             }
                                         }
                                     }
                                 }
                             }
+                            RVerticalScrollbar(
+                                listState = candidateListState,
+                                modifier = Modifier.align(Alignment.CenterEnd)
+                            )
                         }
                     }
                 }

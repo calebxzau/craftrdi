@@ -22,7 +22,6 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.toComposeImageBitmap
-import androidx.compose.ui.input.key.*
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -176,43 +175,50 @@ private fun ManageContent(
     contentType: ModpackContentType,
     onDelete: (LocalModpackContent) -> Unit
 ) {
+    val gridState = rememberLazyGridState()
     Column(Modifier.fillMaxSize().padding(20.dp)) {
         when {
             loading -> Centered { CircularProgressIndicator() }
             entries.isEmpty() -> Centered { Text("本地没有内容，请前往下载标签") }
-            else -> LazyVerticalGrid(
-                columns = GridCells.Adaptive(minSize = 280.dp),
-                modifier = Modifier.fillMaxWidth().weight(1f),
-                contentPadding = PaddingValues(4.dp),
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                gridItems(entries, key = LocalModpackContent::name) { entry ->
-                    Card(Modifier.width(280.dp), shape = baseRoundCornerShape) {
-                        Row(
-                            Modifier.fillMaxWidth().padding(8.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            if (contentType == ModpackContentType.RESOURCE_PACK) {
-                                ResourcePackIcon(entry.iconBytes)
-                            }
-                            Column(Modifier.weight(1f)) {
-                                Text(entry.name.replace(".zip","") , maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                entry.description?.let { description ->
-                                    Text(
-                                        description,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        maxLines = 2,
-                                        style = MaterialTheme.typography.bodyMedium,
-                                        overflow = TextOverflow.Ellipsis
-                                    )
+            else -> Box(Modifier.fillMaxWidth().weight(1f)) {
+                LazyVerticalGrid(
+                    columns = GridCells.Adaptive(minSize = 280.dp),
+                    state = gridState,
+                    modifier = Modifier.fillMaxSize().padding(end = 12.dp),
+                    contentPadding = PaddingValues(4.dp),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    gridItems(entries, key = LocalModpackContent::name) { entry ->
+                        Card(Modifier.width(280.dp), shape = baseRoundCornerShape) {
+                            Row(
+                                Modifier.fillMaxWidth().padding(8.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                if (contentType == ModpackContentType.RESOURCE_PACK) {
+                                    ResourcePackIcon(entry.iconBytes)
                                 }
+                                Column(Modifier.weight(1f)) {
+                                    Text(entry.name.replace(".zip","") , maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                    entry.description?.let { description ->
+                                        Text(
+                                            description,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            maxLines = 2,
+                                            style = MaterialTheme.typography.bodyMedium,
+                                            overflow = TextOverflow.Ellipsis
+                                        )
+                                    }
+                                }
+                                CircleIconButton("\uF1F8","删除",bgColor = MaterialTheme.colorScheme.error, showText = false){ onDelete(entry) }
                             }
-                            CircleIconButton("\uF1F8","删除",bgColor = MaterialTheme.colorScheme.error, showText = false){ onDelete(entry) }
-
                         }
                     }
                 }
+                RVerticalScrollbar(
+                    gridState = gridState,
+                    modifier = Modifier.align(Alignment.CenterEnd)
+                )
             }
         }
     }
@@ -313,7 +319,7 @@ private fun DownloadContent(
                         }
                     }
                 }
-                RScrollbar(
+                RVerticalScrollbar(
                     gridState = gridState,
                     modifier = Modifier.align(Alignment.CenterEnd)
                 )
@@ -351,35 +357,15 @@ private fun DownloadContent(
                 }
             }
             if (showSearchBox) {
-                OutlinedTextField(
+                SearchField(
                     value = state.query,
                     onValueChange = onQueryChanged,
+                    placeholder = "搜索内容",
+                    onSearch = onSearch,
                     modifier = Modifier
                         .width(220.dp)
-                        .focusRequester(searchFocusRequester)
-                        .onPreviewKeyEvent { event ->
-                            if (event.key == Key.Enter && event.type == KeyEventType.KeyUp) {
-                                onSearch()
-                                true
-                            } else {
-                                false
-                            }
-                        },
-                    label = {  },
-                    trailingIcon = {
-                        if (state.projectLoading) {
-                            CircularProgressIndicator(
-                                modifier = Modifier.size(20.dp),
-                                strokeWidth = 2.dp
-                            )
-                        }
-                    },
-                    colors = OutlinedTextFieldDefaults.colors(
-                        focusedContainerColor = MaterialTheme.colorScheme.surface,
-                        unfocusedContainerColor = MaterialTheme.colorScheme.surface,
-                        disabledContainerColor = MaterialTheme.colorScheme.surface
-                    ),
-                    singleLine = true
+                        .focusRequester(searchFocusRequester),
+                    loading = state.projectLoading
                 )
             }
         }
@@ -504,8 +490,10 @@ private fun ProjectDetails(
             if (loading) {
                 Centered { CircularProgressIndicator() }
             } else {
-                Column(
-                    Modifier.fillMaxSize().verticalScroll(detailsScrollState).padding(20.dp),
+                RScrollableColumn(
+                    modifier = Modifier.fillMaxSize(),
+                    state = detailsScrollState,
+                    contentPadding = PaddingValues(20.dp),
                     verticalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
 
@@ -513,7 +501,7 @@ private fun ProjectDetails(
                     if (versions.isEmpty()) Text("没有兼容版本")
                     else Box(Modifier.fillMaxWidth().heightIn(max = 400.dp)) {
                         FlowRowV(
-                            modifier = Modifier.fillMaxWidth().verticalScroll(versionsScrollState),
+                            modifier = Modifier.fillMaxWidth().verticalScroll(versionsScrollState).padding(end = 12.dp),
                             horizontalArrangement = Arrangement.spacedBy(12.dp),
                             verticalArrangement = Arrangement.spacedBy(6.dp)
                         ) {
@@ -532,6 +520,12 @@ private fun ProjectDetails(
                                     )
                                 }
                             }
+                        }
+                        Box(Modifier.matchParentSize()) {
+                            RVerticalScrollbar(
+                                scrollState = versionsScrollState,
+                                modifier = Modifier.align(Alignment.CenterEnd)
+                            )
                         }
                     }
                     if (project.gallery.isNotEmpty()) {
@@ -589,13 +583,6 @@ private fun ModpackContentType.modrinthProjectType(): String = when (this) {
 @Composable
 private fun ColumnScope.Centered(content: @Composable () -> Unit) {
     Box(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) { content() }
-}
-
-private fun formatSize(bytes: Long): String {
-    if (bytes < 1024) return "${bytes}B"
-    val kb = bytes / 1024.0
-    if (kb < 1024) return "${"%.1f".format(kb)}KB"
-    return "${"%.1f".format(kb / 1024)}MB"
 }
 
 private val CONTENT_TABS = listOf(

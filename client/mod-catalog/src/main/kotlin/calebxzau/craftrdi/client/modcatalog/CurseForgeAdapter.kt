@@ -69,6 +69,27 @@ internal class CurseForgeAdapter(
         return PlatformLookup(files, ids - files.keys)
     }
 
+    override suspend fun getUpdates(files: List<ModFile>, filter: ModFileFilter): PlatformLookup<ModFile> {
+        val filesByProject = files.groupBy { it.project.projectId }
+        val numericIds = filesByProject.keys.mapNotNull(String::toIntOrNull)
+        val projects = numericIds.chunked(CURSEFORGE_BATCH_SIZE).flatMap { chunk ->
+            postJson<CfDataResponse<List<CfProjectDto>>>(
+                path = "mods",
+                body = Json.encodeToString(CfProjectRequest(chunk))
+            ).data
+        }.associateBy { it.id.toString() }
+        val found = linkedMapOf<String, ModFile>()
+        filesByProject.forEach { (projectId, installedFiles) ->
+            val latest = projects[projectId]?.latestFiles.orEmpty()
+                .mapNotNull { runCatching { it.toDomain() }.getOrNull() }
+                .filter { it.matches(filter) }
+                .maxByOrNull(ModFile::publishedAt)
+                ?: listFiles(projectId, filter).firstOrNull()
+            latest?.let { file -> installedFiles.forEach { found[it.ref.fileId] = file } }
+        }
+        return PlatformLookup(found, files.mapTo(linkedSetOf()) { it.ref.fileId } - found.keys)
+    }
+
     override suspend fun resolveDownload(file: ModFile): ResolvedDownload {
         require(file.ref.platform == platform) { "File does not belong to CurseForge" }
         val knownUrl = file.knownDownloadUrl
@@ -237,6 +258,11 @@ internal class CurseForgeAdapter(
         ModLoader.neoforge -> 6
     }
 
+    private fun ModFile.matches(filter: ModFileFilter): Boolean =
+        releaseChannel in filter.channels &&
+            (minecraftVersions.isEmpty() || filter.target.minecraftVersion in minecraftVersions) &&
+            (loaders.isEmpty() || filter.target.loader in loaders)
+
     companion object {
         private const val MINECRAFT_GAME_ID = 432
         private const val MOD_CLASS_ID = 6L
@@ -273,7 +299,8 @@ private data class CfProjectDto(
     val downloadCount: Long? = null,
     val classId: Long? = null,
     val logo: CfLogoDto? = null,
-    val dateModified: String? = null
+    val dateModified: String? = null,
+    val latestFiles: List<CfFileDto> = emptyList()
 )
 
 @Serializable

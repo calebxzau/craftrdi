@@ -16,7 +16,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 
 @Composable
-fun RScrollbar(listState: LazyListState, modifier: Modifier = Modifier) {
+fun RVerticalScrollbar(listState: LazyListState, modifier: Modifier = Modifier) {
     VerticalScrollbar(
         adapter = rememberScrollbarAdapter(listState),
         modifier = modifier.fillMaxHeight().padding(vertical = 2.dp),
@@ -25,7 +25,7 @@ fun RScrollbar(listState: LazyListState, modifier: Modifier = Modifier) {
 }
 
 @Composable
-fun RScrollbar(gridState: LazyGridState, modifier: Modifier = Modifier) {
+fun RVerticalScrollbar(gridState: LazyGridState, modifier: Modifier = Modifier) {
     VerticalScrollbar(
         adapter = rememberScrollbarAdapter(gridState),
         modifier = modifier.fillMaxHeight().padding(vertical = 2.dp),
@@ -34,9 +34,18 @@ fun RScrollbar(gridState: LazyGridState, modifier: Modifier = Modifier) {
 }
 
 @Composable
-fun RScrollbar(horizontalScrollState: ScrollState, modifier: Modifier = Modifier) {
+fun RVerticalScrollbar(scrollState: ScrollState, modifier: Modifier = Modifier) {
+    VerticalScrollbar(
+        adapter = rememberScrollbarAdapter(scrollState),
+        modifier = modifier.fillMaxHeight().padding(vertical = 2.dp),
+        style = rScrollbarStyle()
+    )
+}
+
+@Composable
+fun RHorizontalScrollbar(scrollState: ScrollState, modifier: Modifier = Modifier) {
     HorizontalScrollbar(
-        adapter = rememberScrollbarAdapter(horizontalScrollState),
+        adapter = rememberScrollbarAdapter(scrollState),
         modifier = modifier.fillMaxWidth().padding(horizontal = 2.dp),
         style = rScrollbarStyle()
     )

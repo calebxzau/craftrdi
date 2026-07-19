@@ -43,6 +43,7 @@ import calebxzau.craftrdi.client.game.McInstallationScanner
 import calebxzau.craftrdi.client.game.McInstallationStore
 import calebxzau.craftrdi.client.modpack.ModpackDeleter
 import calebxzau.craftrdi.client.modpack.ModpackInstaller
+import calebxzau.craftrdi.client.modcatalog.UnifiedModCatalog
 import calebxzau.craftrdi.client.screen.home.HomeRoute
 import calebxzau.craftrdi.client.screen.login.LoginRoute
 import calebxzau.craftrdi.client.screen.personal.PersonalInfoRoute
@@ -117,6 +118,7 @@ fun main() {
             playCoordinator.close()
             authCoordinator.close()
             koinApplication.koin.get<SavedAccountStore>().close()
+            koinApplication.koin.get<UnifiedModCatalog>().close()
             httpClient.close()
             koinApplication.close()
             exitApplication()

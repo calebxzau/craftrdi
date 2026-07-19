@@ -26,6 +26,15 @@ fun rememberIconImage(url: String?, fallbackPath: String): ImageBitmap? {
 fun rememberRemoteImage(url: String?): ImageBitmap? = rememberRemoteImage(url, null)
 
 @Composable
+fun rememberLocalFirstImage(bytes: ByteArray?, remoteUrl: String?): ImageBitmap? {
+    val local = remember(bytes) {
+        bytes?.let { runCatching { Image.makeFromEncoded(it).toComposeImageBitmap() }.getOrNull() }
+    }
+    val remote = rememberRemoteImage(remoteUrl.takeIf { local == null })
+    return local ?: remote
+}
+
+@Composable
 private fun rememberRemoteImage(url: String?, fallback: ImageBitmap?): ImageBitmap? {
     val httpClient = koinInject<HttpClient>()
     val image by produceState(fallback, url, fallback) {

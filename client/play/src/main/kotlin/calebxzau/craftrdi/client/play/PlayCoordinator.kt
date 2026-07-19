@@ -9,6 +9,7 @@ import calebxzau.craftrdi.client.game.GameProcessEvent
 import calebxzau.craftrdi.client.game.LaunchAccount
 import calebxzau.craftrdi.client.game.Modpack
 import calebxzau.craftrdi.client.modpack.ModpackDeleter
+import calebxzau.craftrdi.client.modpack.ModpackModManager
 import calebxzau.craftrdi.client.task.ClientTaskManager
 import calebxzau.craftrdi.client.task.Task
 import calebxzau.craftrdi.client.task.TaskCancelledException
@@ -56,6 +57,9 @@ class PlayCoordinator(
         synchronized(lock) {
             if (taskQueue.activeEntry(ModpackDeleter.deletionDedupeKey(modpack.id)) != null) {
                 return PlayLaunchResult.Rejected("整合包正在删除")
+            }
+            if (taskQueue.activeEntry(ModpackModManager.dedupeKey(modpack.id)) != null) {
+                return PlayLaunchResult.Rejected("整合包正在执行Mod操作")
             }
             sessions.value.firstOrNull {
                 it.modpack.id == modpack.id && it.status.value.isActive

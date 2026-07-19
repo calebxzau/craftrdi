@@ -20,6 +20,7 @@ class ModpackDeleter(
 ) {
     fun delete(modpack: Modpack): Result<String> = runCatching {
         check(!isActive(modpack.id)) { "请先退出正在运行的整合包" }
+        check(taskQueue.activeEntry(ModpackModManager.dedupeKey(modpack.id)) == null) { "请先等待Mod任务结束" }
         val dedupeKey = deletionDedupeKey(modpack.id)
         check(taskQueue.activeEntry(dedupeKey) == null) { "整合包正在删除" }
         val submission = taskQueue.submit(createTask(modpack), dedupeKey)

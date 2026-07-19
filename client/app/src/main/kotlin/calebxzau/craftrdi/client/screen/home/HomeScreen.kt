@@ -1,8 +1,6 @@
 package calebxzau.craftrdi.client.screen.home
 
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -30,6 +28,7 @@ import calebxzau.craftrdi.client.game.Modpack
 import calebxzau.craftrdi.client.play.PlayCheckMode
 import calebxzau.craftrdi.client.ui.CircleIconButton
 import calebxzau.craftrdi.client.ui.ModpackCard
+import calebxzau.craftrdi.client.ui.RScrollableColumn
 import calebxzau.craftrdi.client.ui.ScreenContentSurface
 import calebxzau.craftrdi.client.ui.TitleRow
 import calebxzau.craftrdi.client.util.FlowRowV
@@ -51,6 +50,7 @@ fun HomeScreen(
     onOpenPlay: (String) -> Unit,
     onOpenResourcePacks: (String) -> Unit,
     onOpenShaderPacks: (String) -> Unit,
+    onOpenMods: (String) -> Unit,
     viewModel: HomeViewModel = koinViewModel()
 ) {
     val state by viewModel.state.collectAsState()
@@ -93,27 +93,31 @@ fun HomeScreen(
                     Text("没有整合包，请先安装")
                 }
 
-                else -> FlowRowV(
+                else -> RScrollableColumn(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .weight(1f)
-                        .verticalScroll(rememberScrollState())
-                        .padding(20.dp),
-                    horizontalArrangement = Arrangement.spacedBy(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(16.dp)
+                        .weight(1f),
+                    contentPadding = PaddingValues(20.dp)
                 ) {
-                    state.modpacks.forEach { item ->
-                        HomeModpackCard(
-                            item = item,
-                            onPlay = { mode ->
-                                viewModel.launchModpack(item.modpack, mode)?.let(onOpenPlay)
-                            },
-                            onDelete = {
-                                if (viewModel.canDelete(item.modpack)) pendingDelete = item.modpack
-                            },
-                            onOpenResourcePacks = { onOpenResourcePacks(item.modpack.id.toString()) },
-                            onOpenShaderPacks = { onOpenShaderPacks(item.modpack.id.toString()) }
-                        )
+                    FlowRowV(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(16.dp),
+                        verticalArrangement = Arrangement.spacedBy(16.dp)
+                    ) {
+                        state.modpacks.forEach { item ->
+                            HomeModpackCard(
+                                item = item,
+                                onPlay = { mode ->
+                                    viewModel.launchModpack(item.modpack, mode)?.let(onOpenPlay)
+                                },
+                                onDelete = {
+                                    if (viewModel.canDelete(item.modpack)) pendingDelete = item.modpack
+                                },
+                                onOpenResourcePacks = { onOpenResourcePacks(item.modpack.id.toString()) },
+                                onOpenShaderPacks = { onOpenShaderPacks(item.modpack.id.toString()) },
+                                onOpenMods = { onOpenMods(item.modpack.id.toString()) }
+                            )
+                        }
                     }
                 }
             }
@@ -164,7 +168,8 @@ private fun HomeModpackCard(
     onPlay: (PlayCheckMode) -> Unit,
     onDelete: () -> Unit,
     onOpenResourcePacks: () -> Unit,
-    onOpenShaderPacks: () -> Unit
+    onOpenShaderPacks: () -> Unit,
+    onOpenMods: () -> Unit
 ) {
     val modpack = item.modpack
     var menuExpanded by remember(modpack.id) { mutableStateOf(false) }
@@ -204,11 +209,21 @@ private fun HomeModpackCard(
                 val uniHeight = Modifier.height(30.dp)
                 DropdownMenuItem(
                     modifier = uniHeight,
-                    text = { Text("启动") },
+                    text = { Text(if (item.modTaskActive) item.modTaskProgress ?: "Mod任务进行中" else "启动") },
                     leadingIcon = { Text("\uF04B", fontFamily = IconFontFamily) },
+                    enabled = !item.modTaskActive,
                     onClick = {
                         menuExpanded = false
                         onPlay(PlayCheckMode.NORMAL)
+                    }
+                )
+                DropdownMenuItem(
+                    modifier = uniHeight,
+                    text = { Text("模组") },
+                    leadingIcon = { Text("\uF1B2", fontFamily = IconFontFamily) },
+                    onClick = {
+                        menuExpanded = false
+                        onOpenMods()
                     }
                 )
                 DropdownMenuItem(
@@ -238,6 +253,7 @@ private fun HomeModpackCard(
                             fontFamily = IconFontFamily
                         )
                     },
+                    enabled = !item.modTaskActive,
                     onClick = {
                         menuExpanded = false
                         onPlay(PlayCheckMode.DEEP)
@@ -258,6 +274,7 @@ private fun HomeModpackCard(
                             color = MaterialTheme.colorScheme.error
                         )
                     },
+                    enabled = !item.modTaskActive,
                     onClick = {
                         menuExpanded = false
                         onDelete()

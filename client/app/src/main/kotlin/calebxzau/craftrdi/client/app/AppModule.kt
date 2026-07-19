@@ -7,11 +7,13 @@ import calebxzau.craftrdi.client.auth.RaphimcMicrosoftAuthService
 import calebxzau.craftrdi.client.config.AppConfig
 import calebxzau.craftrdi.client.config.AppConfigRepository
 import calebxzau.craftrdi.client.database.ModpackStore
+import calebxzau.craftrdi.client.database.ModFileCacheStore
 import calebxzau.craftrdi.client.database.SavedAccountStore
 import calebxzau.craftrdi.client.database.PlayRecordStore
 import calebxzau.craftrdi.client.database.createPlayRecordStore
 import calebxzau.craftrdi.client.database.createMcInstallationStore
 import calebxzau.craftrdi.client.database.createModpackStore
+import calebxzau.craftrdi.client.database.createModFileCacheStore
 import calebxzau.craftrdi.client.database.createSavedAccountStore
 import calebxzau.craftrdi.client.filesystem.AppDirectories
 import calebxzau.craftrdi.client.hwspec.HwSpecProvider
@@ -30,10 +32,14 @@ import calebxzau.craftrdi.client.modpack.LocalModpackScanner
 import calebxzau.craftrdi.client.modpack.ModpackDeleter
 import calebxzau.craftrdi.client.modpack.ModpackInstaller
 import calebxzau.craftrdi.client.modpack.ModpackContentManager
+import calebxzau.craftrdi.client.modpack.ModpackModFileService
+import calebxzau.craftrdi.client.modpack.ModpackModManager
 import calebxzau.craftrdi.client.modcatalog.ModCatalog
 import calebxzau.craftrdi.client.modcatalog.ModrinthContentCatalog
 import calebxzau.craftrdi.client.modcatalog.createModCatalog
 import calebxzau.craftrdi.client.modcatalog.createModrinthContentCatalog
+import calebxzau.craftrdi.client.modcatalog.UnifiedModCatalog
+import calebxzau.craftrdi.client.modcatalog.brief.openBundledModBriefCatalog
 import calebxzau.craftrdi.client.network.createHttpClient
 import calebxzau.craftrdi.client.network.ProxyRuntime
 import calebxzau.craftrdi.client.network.ProxySettingsRuntime
@@ -48,6 +54,7 @@ import calebxzau.craftrdi.client.screen.home.HomeViewModel
 import calebxzau.craftrdi.client.screen.content.ModpackContentViewModel
 import calebxzau.craftrdi.client.screen.login.LoginViewModel
 import calebxzau.craftrdi.client.screen.modpackinstall.ModpackInstallViewModel
+import calebxzau.craftrdi.client.screen.mods.ModpackModViewModel
 import calebxzau.craftrdi.client.screen.personal.PersonalInfoViewModel
 import calebxzau.craftrdi.client.screen.register.RegisterMethod
 import calebxzau.craftrdi.client.screen.register.RegisterViewModel
@@ -65,6 +72,9 @@ import calebxzau.craftrdi.client.task.ClientTaskManager
 import org.koin.core.module.dsl.viewModel
 import org.koin.core.module.dsl.viewModelOf
 import org.koin.dsl.module
+import io.github.oshai.kotlinlogging.KotlinLogging
+
+private val appModuleLogger = KotlinLogging.logger {}
 
 fun appModule(config: AppConfig) = module {
     single { AppConfigRepository(config) }
@@ -78,6 +88,7 @@ fun appModule(config: AppConfig) = module {
     single<HwSpecSource> { HwSpecProvider() }
     single<SavedAccountStore> { createSavedAccountStore(AppDirectories.databaseFile) }
     single<ModpackStore>(createdAtStart = true) { createModpackStore(AppDirectories.databaseFile) }
+    single<ModFileCacheStore>(createdAtStart = true) { createModFileCacheStore(AppDirectories.databaseFile) }
     single<PlayRecordStore>(createdAtStart = true) { createPlayRecordStore(AppDirectories.databaseFile) }
     single<McInstallationStore>(createdAtStart = true) {
         createMcInstallationStore(AppDirectories.databaseFile)
@@ -98,6 +109,25 @@ fun appModule(config: AppConfig) = module {
     }
     single { VerifiedFileTransfer(get()) }
     single { ModpackContentManager(AppDirectories.versionsDir, get()) }
+    single { ModpackModFileService(AppDirectories.versionsDir) }
+    single(createdAtStart = true) {
+        UnifiedModCatalog(
+            catalog = get(),
+            briefCatalog = runCatching { openBundledModBriefCatalog() }
+                .onFailure { error -> appModuleLogger.error(error) { "加载内置MC百科Mod目录失败" } }
+                .getOrNull()
+        )
+    }
+    single {
+        ModpackModManager(
+            fileService = get(),
+            cacheStore = get(),
+            catalog = get(),
+            transfer = get(),
+            taskQueue = ClientTaskManager,
+            isActive = { id -> get<PlayCoordinator>().activeSession(id) != null }
+        )
+    }
     single { GameMetadataRepository() }
     single { GameLauncher() }
     single<PlayIdentityProvider> {
@@ -165,6 +195,16 @@ fun appModule(config: AppConfig) = module {
             modpackStore = get(),
             catalog = get(),
             contentManager = get()
+        )
+    }
+    viewModel { parameters ->
+        ModpackModViewModel(
+            modpackId = parameters.get(),
+            modpackStore = get(),
+            cacheStore = get(),
+            manager = get(),
+            catalog = get(),
+            playCoordinator = get()
         )
     }
     viewModelOf(::ModpackInstallViewModel)

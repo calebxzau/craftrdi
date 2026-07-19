@@ -67,6 +67,43 @@ internal class ModrinthAdapter(
         return PlatformLookup(files, ids - files.keys)
     }
 
+    override suspend fun getUpdates(files: List<ModFile>, filter: ModFileFilter): PlatformLookup<ModFile> {
+        val filesByHash = files
+            .filter { it.expectedDigest.algorithm == DigestAlgorithm.SHA1 }
+            .groupBy { it.expectedDigest.value.lowercase() }
+        val found = linkedMapOf<String, ModFile>()
+        val fallbackProjects = linkedSetOf<String>()
+        filesByHash.keys.chunked(MODRINTH_BATCH_SIZE).forEach { hashes ->
+            val updates = postJson<Map<String, MrVersionDto>>(
+                path = "version_files/update",
+                body = Json.encodeToString(
+                    MrHashUpdateRequest(
+                        hashes = hashes,
+                        loaders = listOf(filter.target.loader.modrinthName()),
+                        gameVersions = listOf(filter.target.minecraftVersion)
+                    )
+                )
+            )
+            updates.forEach { (hash, version) ->
+                val update = version.toDomain()
+                val installedFiles = filesByHash[hash.lowercase()].orEmpty()
+                if (update.releaseChannel in filter.channels) {
+                    installedFiles.forEach { found[it.ref.fileId] = update }
+                } else {
+                    installedFiles.mapTo(fallbackProjects) { it.project.projectId }
+                }
+            }
+        }
+        files.filter { it.project.projectId in fallbackProjects }
+            .groupBy(ModFile::project)
+            .forEach { (project, installedFiles) ->
+                listFiles(project.projectId, filter).firstOrNull()?.let { latest ->
+                    installedFiles.forEach { found[it.ref.fileId] = latest }
+                }
+            }
+        return PlatformLookup(found, files.mapTo(linkedSetOf()) { it.ref.fileId } - found.keys)
+    }
+
     override suspend fun resolveDownload(file: ModFile): ResolvedDownload {
         require(file.ref.platform == platform) { "File does not belong to Modrinth" }
         var url = file.knownDownloadUrl
@@ -167,7 +204,8 @@ internal class ModrinthAdapter(
             minecraftVersions = gameVersions.toSet(),
             loaders = loaders.mapNotNull(String::toSupportedModLoader).toSet(),
             expectedDigest = ExpectedDigest(DigestAlgorithm.SHA1, sha1.lowercase()),
-            dependencies = dependencies.mapNotNull { it.toDomain() }
+            dependencies = dependencies.mapNotNull { it.toDomain() },
+            versionNumber = versionNumber
         ).also { file ->
             file.knownDownloadUrl = directUrl
         }
@@ -236,6 +274,14 @@ internal class ModrinthAdapter(
 private data class MrHashRequest(
     val hashes: List<String>,
     val algorithm: String = "sha1"
+)
+
+@Serializable
+private data class MrHashUpdateRequest(
+    val hashes: List<String>,
+    val algorithm: String = "sha1",
+    val loaders: List<String>,
+    @SerialName("game_versions") val gameVersions: List<String>
 )
 
 @Serializable

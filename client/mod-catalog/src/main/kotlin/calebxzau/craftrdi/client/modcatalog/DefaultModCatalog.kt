@@ -51,8 +51,12 @@ class DefaultModCatalog(
                         PlatformResult.Success(adapter.platform, adapter.matchLocalFiles(hashedFiles))
                     } catch (cause: CancellationException) {
                         throw cause
-                    } catch (cause: ModCatalogException) {
-                        PlatformResult.Failure(adapter.platform, cause)
+                    } catch (cause: Exception) {
+                        PlatformResult.Failure(
+                            adapter.platform,
+                            cause as? ModCatalogException
+                                ?: ModCatalogException.NetworkFailure(adapter.platform, cause)
+                        )
                     }
                 }
             }.awaitAll()
@@ -100,6 +104,51 @@ class DefaultModCatalog(
         request = PlatformAdapter::getFiles
     )
 
+    override suspend fun getUpdates(
+        files: Set<ModFile>,
+        filter: ModFileFilter
+    ): BatchLookup<ModFileRef, ModFile> {
+        if (files.isEmpty()) return BatchLookup(emptyMap(), emptySet())
+        val grouped = files.groupBy { it.ref.platform }
+        val results = supervisorScope {
+            grouped.map { (platform, platformFiles) ->
+                async {
+                    val adapter = adapters[platform]
+                        ?: return@async PlatformResult.Failure(
+                            platform,
+                            ModCatalogException.PlatformUnavailable(platform)
+                        )
+                    try {
+                        PlatformResult.Success(platform, adapter.getUpdates(platformFiles, filter))
+                    } catch (cause: CancellationException) {
+                        throw cause
+                    } catch (cause: Exception) {
+                        PlatformResult.Failure(
+                            platform,
+                            cause as? ModCatalogException ?: ModCatalogException.NetworkFailure(platform, cause)
+                        )
+                    }
+                }
+            }.awaitAll()
+        }
+        val failures = results.filterIsInstance<PlatformResult.Failure>()
+            .associate { it.platform to it.cause }
+        val successful = results.filterIsInstance<PlatformResult.Success<*>>()
+        if (successful.isEmpty()) throw ModCatalogException.AllPlatformsFailed(failures)
+
+        val found = linkedMapOf<ModFileRef, ModFile>()
+        val missing = linkedSetOf<ModFileRef>()
+        successful.forEach { result ->
+            @Suppress("UNCHECKED_CAST")
+            val lookup = result.value as PlatformLookup<ModFile>
+            grouped.getValue(result.platform).forEach { installed ->
+                lookup.found[installed.ref.fileId]?.let { found[installed.ref] = it }
+                if (installed.ref.fileId in lookup.missing) missing += installed.ref
+            }
+        }
+        return BatchLookup(found, missing, failures)
+    }
+
     override suspend fun resolveDownload(file: ModFile): ResolvedDownload =
         adapter(file.ref.platform).resolveDownload(file)
 
@@ -137,8 +186,11 @@ class DefaultModCatalog(
                         )
                     } catch (cause: CancellationException) {
                         throw cause
-                    } catch (cause: ModCatalogException) {
-                        PlatformResult.Failure(platform, cause)
+                    } catch (cause: Exception) {
+                        PlatformResult.Failure(
+                            platform,
+                            cause as? ModCatalogException ?: ModCatalogException.NetworkFailure(platform, cause)
+                        )
                     }
                 }
             }.awaitAll()

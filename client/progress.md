@@ -103,3 +103,94 @@ Window Chrome 的下载按钮现在提供：
 - 修改 `TaskManager` 时要注意后台作用域的取消、任务完成回调和立即取消竞态。
 - 修改 SQLDelight schema 后要同时检查 migration、query、Store 映射和测试数据库。
 - 安装复制的核心一致性顺序是：复制临时目录 → 移动最终目录 → 保存数据库；失败时回滚目录。
+
+2026-07-18
+
+## Mod管理功能
+
+- 首页整合包菜单新增独立“Mod管理”入口；Mod任务进行时普通启动、深度启动和删除入口禁用并显示任务进度。
+- Mod管理页提供“管理/下载”两个Tab；管理页支持仅图标、列表、卡片网格3种布局并持久化布局选择。
+- 本地扫描只读取整合包`mods`目录直接子级的`.jar`和`.jar.disabled`，支持Forge/NeoForge TOML及旧版`mcmod.info`。
+- 支持按名称、文件名、slug、Mod ID搜索，按状态筛选和按名称、修改时间、大小、更新状态排序。
+- 支持批量启用、停用、更新和永久删除；启用及在线安装前阻止重复Mod ID。
+- 支持本地JAR选择和拖放导入；JAR元数据明确Loader或Minecraft版本不兼容时阻止，无法确认时要求风险确认。
+- 下载页并行混合CurseForge和Modrinth结果；仅使用`mod_brief.db`精确映射去重，同一Mod优先Modrinth，不按名称猜测合并。
+- 下载卡支持安装、重新启用、更新和选择降级；详情页支持稳定版、Beta、Alpha版本筛选和打开项目网页。
+- 安装计划支持必需依赖、可选依赖、仅提示的工具依赖、冲突停用、已停用依赖重新启用和跨平台同Mod替换。
+- 在线安装先下载到临时文件，完成哈希/ZIP/元数据/Mod ID校验后再替换目标文件。
+- 批量更新和本地导入按文件继续执行，最终汇总部分成功与失败，不提供事务回滚。
+- 新增Mod文件缓存和页面布局SQLDelight表及迁移；本地文件大小或修改时间变化时重新哈希和在线匹配。
+- 整合包运行中只允许查看、搜索和刷新；同一整合包一次只允许一个Mod任务，Mod任务与整合包删除互斥。
+
+## 本次验证
+
+- 已完成源码级静态检查和两轮只读规格/规范复审。
+- 用户授权后从Windows侧执行了本次新增的定向测试：`ModFileCacheStoreTest`、`UnifiedModCatalogTest`、`ModpackModFileServiceTest`、`ModpackModManagerTest`、`ModpackModStateTest`。
+- 定向测试最终结果为`BUILD SUCCESSFUL`；同时完成`database`、`mod-catalog`、`modpack`和`app`相关源码及测试源码编译。
+- 测试过程中修复了SQLDelight写入返回类型、导入计划多余花括号、Java Stream比较器调用和Compose `weight`错误显式导入。
+- 未运行Git命令。
+
+2026-07-19
+
+## Mod在线刷新批量化
+
+- `refreshOnline`不再逐Mod调用文件、项目和最新版本接口；现在集中收集引用后批量获取文件详情、项目详情和兼容更新。
+- Modrinth通过`POST /version_files/update`按SHA-1批量查询当前Minecraft版本和Loader的更新。
+- CurseForge通过`POST /mods`批量读取项目`latestFiles`；没有可用结果时才回退逐项目文件查询。
+- 每个本地JAR会保留CurseForge和Modrinth候选，最终仍按Modrinth优先；首选平台失败或没有兼容稳定版时使用另一平台成功结果。
+- 平台普通异常会转换为对应平台失败；取消异常继续传播；单个平台失败时保留另一平台结果并标记在线数据不完整。
+- Mod缓存新增备用平台、项目和文件引用，并通过`6.sqm`迁移持久化，确保重新打开页面后仍能跨平台回退。
+- 项目批量查询部分失败时保留缓存项目，避免Modrinth暂时失败导致项目链接切换到CurseForge。
+
+## 本次验证
+
+- 新增平台批量更新、普通异常部分成功、取消传播、缓存刷新批量调用、跨平台更新回退、缓存项目保留和旧缓存迁移测试。
+- Windows侧执行`:database:test :mod-catalog:test :modpack:test`，结果为`BUILD SUCCESSFUL`。
+- 完成规格与规范只读复审，未发现阻塞问题；未运行Git命令。
+
+## 无传统Mod元数据JAR识别
+
+- 本地JAR元数据新增Manifest `FMLModType`识别；`LIBRARY`、`GAMELIBRARY`、`LANGPROVIDER`等FML组件不再因缺少`mods.toml`或`mcmod.info`被判为无效。
+- JAR可读性、本地元数据识别和在线精确匹配验证已拆分；可读但无本地元数据的JAR会参与CurseForge/Modrinth哈希匹配，匹配成功后可正常管理。
+- 本地导入会接受FML组件，或接受目录精确匹配成功的无元数据JAR；无法本地识别且无法在线匹配的文件仍会拒绝。
+- 在线目录下载的文件继续执行哈希和ZIP校验，不再额外要求必须声明Mod ID；存在声明Mod ID时仍执行冲突检查。
+- Mod详情显示FML类型，列表状态区分库、游戏库、语言提供器和普通FML组件。
+
+## 本次验证
+
+- 新增Manifest-only FML库扫描、未知`FMLModType`拒绝、无元数据JAR在线刷新匹配、无元数据JAR目录匹配导入测试。
+- Windows侧执行`:mod-catalog:test :modpack:test :app:test`，结果为`BUILD SUCCESSFUL`。
+- 未运行Git命令。
+
+## MC百科中文名称与简介
+
+- 应用改为直接加载`mod-catalog`模块资源中的`mod_brief.db`，不再要求工作目录额外放置数据库。
+- 内置SQLite资源会提取到进程临时文件并复用现有格式及完整性校验；Catalog关闭时同步删除临时文件。
+- `UnifiedModCatalog`继续作为本地化缝：项目级`nameCnOverride`优先于通用`nameCn`，MC百科`intro`优先于平台简介，缺失字段回退Modrinth/CurseForge数据。
+- 项目关联仍只使用CurseForge/Modrinth slug精确匹配，不按名称、文件名或Mod ID猜测。
+- Mod管理3种布局和下载页通过现有统一项目模型自动显示中文名；详情页在中文名下保留平台英文原名。
+- 管理页搜索同时匹配中文显示名、各平台英文名、各平台slug、文件名和声明Mod ID。
+- Mod文件缓存通过`7.sqm`新增平台项目英文名，重启或在线刷新前仍保留中文显示名、英文搜索和详情副标题。
+- 内置目录加载或运行期查询失败会写入日志并回退平台数据；关闭清理失败也不会中断应用退出。
+
+## 本次验证
+
+- 新增内置数据库资源打开和`kotlin-for-forge`查询、项目级中文名覆盖、通用中文名称/简介、本地目录运行期失败降级、中文显示后的英文名称搜索、缓存中英文名称重载和旧缓存迁移测试。
+- Windows侧执行`:database:test :mod-catalog:test :modpack:test :app:test`，结果为`BUILD SUCCESSFUL`。
+- 未运行Git命令。
+
+## Mod简介优先于更新状态
+
+- Mod管理首屏读取有效缓存后会立即通过本地`mod_brief.db`重新本地化项目，不等待在线文件或更新接口。
+- 在线刷新改为`PROJECTS`和`UPDATES`两个阶段：文件匹配、项目信息和MC百科简介完成后先更新页面，再查询最新版本。
+- 更新查询失败时保留已经显示的中文名和简介，只标记在线数据不完整。
+- 卡片网格首行显示名称和状态，第二行显示最多2行简介，底部显示版本和文件大小；卡片中不再显示文件名。
+- 简介区域固定为2行高度，空简介回退缓存或“暂无简介”，长版本文本会截断，避免网格卡片高度参差。
+- 列表布局继续显示文件名，仅图标布局继续在Tooltip中提供文件名。
+- 管理刷新和下载搜索分别维护在线数据不完整状态，顶部提示只反映当前Tab。
+
+## 本次验证
+
+- 新增缓存项目在首屏通过本地目录重新本地化、项目简介发射时尚未请求更新、当前Tab独立在线数据提示测试。
+- Windows侧执行`:mod-catalog:test :modpack:test :app:test`，结果为`BUILD SUCCESSFUL`。
+- 未运行Git命令。

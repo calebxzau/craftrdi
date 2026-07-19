@@ -2,6 +2,7 @@ package calebxzau.craftrdi.client.modcatalog.brief
 
 import calebxzau.craftrdi.client.modcatalog.ModPlatform
 import calebxzau.craftrdi.client.modcatalog.brief.database.createSqliteModBriefCatalog
+import calebxzau.craftrdi.client.modcatalog.brief.database.openBundledSqliteModBriefCatalog
 import java.nio.file.Path
 
 interface ModBriefCatalog : AutoCloseable {
@@ -23,6 +24,9 @@ interface ModBriefCatalog : AutoCloseable {
 
 fun openModBriefCatalog(databaseFile: Path): ModBriefCatalog =
     createSqliteModBriefCatalog(databaseFile)
+
+fun openBundledModBriefCatalog(): ModBriefCatalog =
+    openBundledSqliteModBriefCatalog()
 
 sealed class ModBriefCatalogException(
     message: String,

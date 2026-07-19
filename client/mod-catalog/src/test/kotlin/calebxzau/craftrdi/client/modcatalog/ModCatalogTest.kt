@@ -14,6 +14,7 @@ import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.headersOf
 import io.ktor.serialization.kotlinx.json.json
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.Json
 import java.time.Instant
@@ -205,6 +206,155 @@ class ModCatalogTest {
         }
     }
 
+    @Test
+    fun modrinthFindsUpdatesForMultipleInstalledFilesInOneRequest() = runTest {
+        var requestCount = 0
+        val client = mockClient { request ->
+            requestCount++
+            assertEquals("/v2/version_files/update", request.url.encodedPath)
+            respondJson(MODRINTH_UPDATE_RESPONSE)
+        }
+        val catalog = DefaultModCatalog(
+            httpClient = client,
+            curseForgeConfig = null,
+            modrinthConfig = ModrinthConfig(baseUrl = "https://example.test/v2")
+        )
+        val first = installedModrinthFile("old-a", "project-a", "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa")
+        val second = installedModrinthFile("old-b", "project-b", "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb")
+
+        val updates = catalog.getUpdates(
+            setOf(first, second),
+            ModFileFilter(ModTarget("1.20.1", ModLoader.forge))
+        )
+
+        assertEquals(1, requestCount)
+        assertEquals("new-a", updates.found.getValue(first.ref).ref.fileId)
+        assertEquals("2.0.0", updates.found.getValue(first.ref).versionNumber)
+        assertTrue(second.ref in updates.missing)
+        client.close()
+    }
+
+    @Test
+    fun curseForgeFindsUpdatesForMultipleProjectsInOneRequest() = runTest {
+        var requestCount = 0
+        val client = mockClient { request ->
+            requestCount++
+            assertEquals("/v1/mods", request.url.encodedPath)
+            respondJson(CURSEFORGE_PROJECT_UPDATE_RESPONSE)
+        }
+        val catalog = DefaultModCatalog(
+            httpClient = client,
+            curseForgeConfig = CurseForgeConfig("test-key", "https://example.test/v1"),
+            modrinthConfig = null
+        )
+        val installed = ModFile(
+            ref = ModFileRef(ModPlatform.CURSEFORGE, "1"),
+            project = ModProjectRef(ModPlatform.CURSEFORGE, "238222"),
+            displayName = "Old",
+            fileName = "old.jar",
+            releaseChannel = ReleaseChannel.RELEASE,
+            publishedAt = Instant.EPOCH,
+            fileSize = 1,
+            minecraftVersions = setOf("1.20.1"),
+            loaders = setOf(ModLoader.forge),
+            expectedDigest = ExpectedDigest(DigestAlgorithm.SHA1, "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"),
+            dependencies = emptyList()
+        )
+
+        val updates = catalog.getUpdates(
+            setOf(installed),
+            ModFileFilter(ModTarget("1.20.1", ModLoader.forge))
+        )
+
+        assertEquals(1, requestCount)
+        assertEquals("2", updates.found.getValue(installed.ref).ref.fileId)
+        client.close()
+    }
+
+    @Test
+    fun batchUpdatesKeepSuccessfulPlatformWhenAnotherThrowsOrdinaryException() = runTest {
+        val client = mockClient { request ->
+            when (request.url.encodedPath) {
+                "/v2/version_files/update" -> respondJson(MODRINTH_UPDATE_RESPONSE)
+                "/v1/mods" -> error("CurseForge unavailable")
+                else -> error("Unexpected request: ${request.url}")
+            }
+        }
+        val catalog = DefaultModCatalog(
+            httpClient = client,
+            curseForgeConfig = CurseForgeConfig("test-key", "https://example.test/v1"),
+            modrinthConfig = ModrinthConfig(baseUrl = "https://example.test/v2")
+        )
+        val modrinth = installedModrinthFile(
+            "old-a",
+            "project-a",
+            "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        )
+        val curseForge = ModFile(
+            ref = ModFileRef(ModPlatform.CURSEFORGE, "1"),
+            project = ModProjectRef(ModPlatform.CURSEFORGE, "238222"),
+            displayName = "Old",
+            fileName = "old.jar",
+            releaseChannel = ReleaseChannel.RELEASE,
+            publishedAt = Instant.EPOCH,
+            fileSize = 1,
+            minecraftVersions = setOf("1.20.1"),
+            loaders = setOf(ModLoader.forge),
+            expectedDigest = ExpectedDigest(DigestAlgorithm.SHA1, "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"),
+            dependencies = emptyList()
+        )
+
+        val result = catalog.getUpdates(
+            setOf(modrinth, curseForge),
+            ModFileFilter(ModTarget("1.20.1", ModLoader.forge))
+        )
+
+        assertEquals("new-a", result.found.getValue(modrinth.ref).ref.fileId)
+        assertIs<ModCatalogException.NetworkFailure>(
+            result.platformFailures.getValue(ModPlatform.CURSEFORGE)
+        )
+        client.close()
+    }
+
+    @Test
+    fun batchUpdatesPropagateCancellation() = runTest {
+        val client = mockClient { throw CancellationException("cancelled") }
+        val catalog = DefaultModCatalog(
+            httpClient = client,
+            curseForgeConfig = null,
+            modrinthConfig = ModrinthConfig(baseUrl = "https://example.test/v2")
+        )
+        val installed = installedModrinthFile(
+            "old-a",
+            "project-a",
+            "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        )
+
+        val error = runCatching {
+            catalog.getUpdates(
+                setOf(installed),
+                ModFileFilter(ModTarget("1.20.1", ModLoader.forge))
+            )
+        }.exceptionOrNull()
+
+        assertIs<CancellationException>(error)
+        client.close()
+    }
+
+    private fun installedModrinthFile(id: String, projectId: String, sha1: String) = ModFile(
+        ref = ModFileRef(ModPlatform.MODRINTH, id),
+        project = ModProjectRef(ModPlatform.MODRINTH, projectId),
+        displayName = id,
+        fileName = "$id.jar",
+        releaseChannel = ReleaseChannel.RELEASE,
+        publishedAt = Instant.EPOCH,
+        fileSize = 1,
+        minecraftVersions = setOf("1.20.1"),
+        loaders = setOf(ModLoader.forge),
+        expectedDigest = ExpectedDigest(DigestAlgorithm.SHA1, sha1),
+        dependencies = emptyList()
+    )
+
     private fun mockClient(handler: MockRequestHandler): HttpClient =
         HttpClient(MockEngine(handler)) {
             install(ContentNegotiation) {
@@ -351,6 +501,53 @@ class ModCatalogTest {
                   }
                 ]
               }
+            }
+        """
+
+        private const val MODRINTH_UPDATE_RESPONSE = """
+            {
+              "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa": {
+                "id": "new-a",
+                "name": "New A",
+                "version_number": "2.0.0",
+                "project_id": "project-a",
+                "version_type": "release",
+                "game_versions": ["1.20.1"],
+                "loaders": ["forge"],
+                "date_published": "2026-02-01T00:00:00Z",
+                "dependencies": [],
+                "files": [{
+                  "filename": "new-a.jar",
+                  "url": "https://cdn.example/new-a.jar",
+                  "primary": true,
+                  "size": 10,
+                  "hashes": {"sha1": "cccccccccccccccccccccccccccccccccccccccc"}
+                }]
+              }
+            }
+        """
+
+        private const val CURSEFORGE_PROJECT_UPDATE_RESPONSE = """
+            {
+              "data": [{
+                "id": 238222,
+                "name": "Example",
+                "slug": "example",
+                "classId": 6,
+                "dateModified": "2026-02-01T00:00:00Z",
+                "latestFiles": [{
+                  "id": 2,
+                  "modId": 238222,
+                  "displayName": "New",
+                  "fileName": "new.jar",
+                  "releaseType": 1,
+                  "fileDate": "2026-02-01T00:00:00Z",
+                  "fileLength": 10,
+                  "gameVersions": ["1.20.1", "Forge"],
+                  "hashes": [{"value": "dddddddddddddddddddddddddddddddddddddddd", "algo": 1}],
+                  "dependencies": []
+                }]
+              }]
             }
         """
     }
