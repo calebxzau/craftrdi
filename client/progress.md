@@ -194,3 +194,18 @@ Window Chrome 的下载按钮现在提供：
 - 新增缓存项目在首屏通过本地目录重新本地化、项目简介发射时尚未请求更新、当前Tab独立在线数据提示测试。
 - Windows侧执行`:mod-catalog:test :modpack:test :app:test`，结果为`BUILD SUCCESSFUL`。
 - 未运行Git命令。
+
+2026-07-21
+
+## CurseForge/Modrinth整合包文件导入
+
+- “导入/安装整合包”页的安装包入口已接入单文件选择器，支持`.zip`和`.mrpack`，不支持拖放。
+- 新增严格的根目录清单解析：CurseForge使用`manifest.json`，Modrinth使用`modrinth.index.json`；双清单、无清单、外层包装目录和自定义CurseForge覆盖目录会被拒绝。
+- 解析后先显示确认框；名称和备注可编辑，MC版本与加载器只读，可选文件默认不选并支持全选/全不选。
+- Modrinth按客户端环境跳过`unsupported`文件；安装顺序为清单下载文件、`overrides`、`client-overrides`，忽略`server-overrides`。
+- 始终使用CraftRDI定义的加载器版本；不保存来源归档、平台项目或整合包版本。
+- 本地文件按CraftRDI实例、已登记Minecraft实例、Downloads目录的顺序复用；Downloads最多扫描3层，每次安装只扫描一次。
+- Modrinth校验大小和SHA-1；CurseForge优先SHA-1，缺失时使用大小和Murmur2。
+- 下载最多8并发，任一已选文件失败会回滚整个`.installing`目录；覆盖完成后继续复用现有原子移动和数据库提交链。
+- 新增归档解析与本地复用测试，覆盖Modrinth环境文件、CurseForge解析、根目录限制、无覆盖目录、下载主机白名单、大小写路径冲突和重命名Mod复用。
+- 按仓库约束只完成源码级静态检查，未运行Gradle或Git命令。

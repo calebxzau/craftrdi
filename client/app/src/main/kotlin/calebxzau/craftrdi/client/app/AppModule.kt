@@ -8,12 +8,14 @@ import calebxzau.craftrdi.client.config.AppConfig
 import calebxzau.craftrdi.client.config.AppConfigRepository
 import calebxzau.craftrdi.client.database.ModpackStore
 import calebxzau.craftrdi.client.database.ModFileCacheStore
+import calebxzau.craftrdi.client.database.ModUpdateCacheStore
 import calebxzau.craftrdi.client.database.SavedAccountStore
 import calebxzau.craftrdi.client.database.PlayRecordStore
 import calebxzau.craftrdi.client.database.createPlayRecordStore
 import calebxzau.craftrdi.client.database.createMcInstallationStore
 import calebxzau.craftrdi.client.database.createModpackStore
 import calebxzau.craftrdi.client.database.createModFileCacheStore
+import calebxzau.craftrdi.client.database.createModUpdateCacheStore
 import calebxzau.craftrdi.client.database.createSavedAccountStore
 import calebxzau.craftrdi.client.filesystem.AppDirectories
 import calebxzau.craftrdi.client.hwspec.HwSpecProvider
@@ -21,6 +23,7 @@ import calebxzau.craftrdi.client.hwspec.HwSpecSource
 import calebxzau.craftrdi.client.game.FileSystemMcInstallationValidator
 import calebxzau.craftrdi.client.game.GameLauncher
 import calebxzau.craftrdi.client.game.GameMetadataRepository
+import calebxzau.craftrdi.client.game.GameWindowSize
 import calebxzau.craftrdi.client.game.McDirectorySource
 import calebxzau.craftrdi.client.game.McDriveProvider
 import calebxzau.craftrdi.client.game.McInstallationScanner
@@ -29,6 +32,8 @@ import calebxzau.craftrdi.client.game.McInstallationValidator
 import calebxzau.craftrdi.client.game.ParallelMcDirectorySource
 import calebxzau.craftrdi.client.game.WindowsMcDriveProvider
 import calebxzau.craftrdi.client.modpack.LocalModpackScanner
+import calebxzau.craftrdi.client.modpack.LocalModpackArtifactLocator
+import calebxzau.craftrdi.client.modpack.ModpackArchiveReader
 import calebxzau.craftrdi.client.modpack.ModpackDeleter
 import calebxzau.craftrdi.client.modpack.ModpackInstaller
 import calebxzau.craftrdi.client.modpack.ModpackContentManager
@@ -48,7 +53,9 @@ import calebxzau.craftrdi.client.platform.ClipboardService
 import calebxzau.craftrdi.client.platform.ConsoleLogExporter
 import calebxzau.craftrdi.client.platform.DesktopClipboardService
 import calebxzau.craftrdi.client.platform.DesktopConsoleLogExporter
+import calebxzau.craftrdi.client.platform.DesktopDirectoryOpener
 import calebxzau.craftrdi.client.platform.DesktopExternalBrowser
+import calebxzau.craftrdi.client.platform.DirectoryOpener
 import calebxzau.craftrdi.client.platform.ExternalBrowser
 import calebxzau.craftrdi.client.screen.home.HomeViewModel
 import calebxzau.craftrdi.client.screen.content.ModpackContentViewModel
@@ -66,6 +73,8 @@ import calebxzau.craftrdi.client.play.GameRuntimeRepairer
 import calebxzau.craftrdi.client.play.PlayCoordinator
 import calebxzau.craftrdi.client.play.PlayIdentity
 import calebxzau.craftrdi.client.play.PlayIdentityProvider
+import calebxzau.craftrdi.client.play.PhysicalMemoryProvider
+import calebxzau.craftrdi.client.play.SystemPhysicalMemoryProvider
 import calebxzau.craftrdi.client.play.RuntimePreparer
 import calebxzau.craftrdi.client.play.currentJavaExecutable
 import calebxzau.craftrdi.client.task.ClientTaskManager
@@ -76,7 +85,10 @@ import io.github.oshai.kotlinlogging.KotlinLogging
 
 private val appModuleLogger = KotlinLogging.logger {}
 
-fun appModule(config: AppConfig) = module {
+fun appModule(
+    config: AppConfig,
+    gameWindowSizeProvider: () -> GameWindowSize? = { null }
+) = module {
     single { AppConfigRepository(config) }
     single { ProxyRuntime(config.network.proxy) }
     single<ProxySettingsRuntime> { get<ProxyRuntime>() }
@@ -89,6 +101,7 @@ fun appModule(config: AppConfig) = module {
     single<SavedAccountStore> { createSavedAccountStore(AppDirectories.databaseFile) }
     single<ModpackStore>(createdAtStart = true) { createModpackStore(AppDirectories.databaseFile) }
     single<ModFileCacheStore>(createdAtStart = true) { createModFileCacheStore(AppDirectories.databaseFile) }
+    single<ModUpdateCacheStore>(createdAtStart = true) { createModUpdateCacheStore(AppDirectories.databaseFile) }
     single<PlayRecordStore>(createdAtStart = true) { createPlayRecordStore(AppDirectories.databaseFile) }
     single<McInstallationStore>(createdAtStart = true) {
         createMcInstallationStore(AppDirectories.databaseFile)
@@ -98,7 +111,25 @@ fun appModule(config: AppConfig) = module {
     single<McInstallationValidator> { FileSystemMcInstallationValidator() }
     single { McInstallationScanner(get(), get(), get(), get()) }
     single { LocalModpackScanner(get()) }
-    single { ModpackInstaller(get(), get(), AppDirectories.versionsDir) }
+    single { VerifiedFileTransfer(get()) }
+    single { ModpackArchiveReader(get<UnifiedModCatalog>()) }
+    single {
+        LocalModpackArtifactLocator(
+            versionsDirectory = AppDirectories.versionsDir,
+            installationStore = get(),
+            downloadsDirectory = AppDirectories.downloadsDir,
+            transfer = get()
+        )
+    }
+    single {
+        ModpackInstaller(
+            store = get(),
+            httpClient = get(),
+            versionsDirectory = AppDirectories.versionsDir,
+            artifactLocator = get(),
+            transfer = get()
+        )
+    }
     single {
         ModpackDeleter(
             store = get(),
@@ -107,7 +138,6 @@ fun appModule(config: AppConfig) = module {
             isActive = { id -> get<PlayCoordinator>().activeSession(id) != null }
         )
     }
-    single { VerifiedFileTransfer(get()) }
     single { ModpackContentManager(AppDirectories.versionsDir, get()) }
     single { ModpackModFileService(AppDirectories.versionsDir) }
     single(createdAtStart = true) {
@@ -122,6 +152,7 @@ fun appModule(config: AppConfig) = module {
         ModpackModManager(
             fileService = get(),
             cacheStore = get(),
+            updateCacheStore = get(),
             catalog = get(),
             transfer = get(),
             taskQueue = ClientTaskManager,
@@ -130,6 +161,7 @@ fun appModule(config: AppConfig) = module {
     }
     single { GameMetadataRepository() }
     single { GameLauncher() }
+    single<PhysicalMemoryProvider> { SystemPhysicalMemoryProvider() }
     single<PlayIdentityProvider> {
         val accountSessionStore = get<AccountSessionStore>()
         PlayIdentityProvider {
@@ -165,11 +197,15 @@ fun appModule(config: AppConfig) = module {
             repairer = get(),
             launcher = get(),
             playRecordStore = get(),
+            physicalMemoryProvider = get(),
+            configuredMemoryMbProvider = { get<AppConfigRepository>().current().game.maxMemoryMb },
+            windowSizeProvider = gameWindowSizeProvider,
             taskQueue = ClientTaskManager
         )
     }
     single<MicrosoftAuthService> { RaphimcMicrosoftAuthService.create() }
     single<ExternalBrowser> { DesktopExternalBrowser() }
+    single<DirectoryOpener> { DesktopDirectoryOpener() }
     single<ClipboardService> { DesktopClipboardService() }
     single<ConsoleLogExporter> { DesktopConsoleLogExporter() }
     single<AccountApi> { KtorAccountApi(get(), get()) }
@@ -209,5 +245,5 @@ fun appModule(config: AppConfig) = module {
     }
     viewModelOf(::ModpackInstallViewModel)
     viewModelOf(::PersonalInfoViewModel)
-    viewModel { SettingsViewModel(get(), get()) }
+    viewModel { SettingsViewModel(get(), get(), get()) }
 }

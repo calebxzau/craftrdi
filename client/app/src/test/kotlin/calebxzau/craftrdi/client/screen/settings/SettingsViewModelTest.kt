@@ -6,6 +6,8 @@ import calebxzau.craftrdi.client.config.AppConfigWriter
 import calebxzau.craftrdi.client.config.ProxyConfig
 import calebxzau.craftrdi.client.config.ProxyMode
 import calebxzau.craftrdi.client.network.ProxySettingsRuntime
+import calebxzau.craftrdi.client.play.PhysicalMemory
+import calebxzau.craftrdi.client.play.PhysicalMemoryProvider
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
@@ -32,9 +34,11 @@ class SettingsViewModelTest {
                 AppConfigWriter { saved += it },
             ),
             proxyRuntime = runtime,
+            physicalMemoryProvider = PhysicalMemoryProvider { PhysicalMemory(32768, 16384) },
             ioDispatcher = UnconfinedTestDispatcher(testScheduler),
         )
 
+        viewModel.onMaxMemoryChanged("24576")
         viewModel.onPreferMcMirrorChanged(false)
         viewModel.onProxyModeChanged(ProxyMode.CUSTOM)
         viewModel.onProxyHostChanged(" proxy.example.com ")
@@ -48,10 +52,28 @@ class SettingsViewModelTest {
 
         val network = saved.single().network
         assertFalse(viewModel.state.value.isDirty)
+        assertEquals(24576, saved.single().game.maxMemoryMb)
         assertEquals("proxy.example.com", network.proxy.host)
         assertEquals("player", network.proxy.username)
         assertEquals(network.proxy, runtime.updated.single())
         assertEquals(SettingsEvent.Saved, viewModel.events.first())
+    }
+
+    @Test
+    fun rejectsCustomMemoryEqualToTotalPhysicalMemory() = runViewModelTest {
+        val saved = mutableListOf<AppConfig>()
+        val viewModel = SettingsViewModel(
+            configRepository = AppConfigRepository(AppConfig(), AppConfigWriter { saved += it }),
+            proxyRuntime = FakeProxyRuntime(),
+            physicalMemoryProvider = PhysicalMemoryProvider { PhysicalMemory(32768, 16384) },
+            ioDispatcher = UnconfinedTestDispatcher(testScheduler),
+        )
+        viewModel.onMaxMemoryChanged("32768")
+
+        viewModel.save()
+
+        assertEquals("最大内存必须小于总物理内存32768MB", viewModel.state.value.maxMemoryError)
+        assertTrue(saved.isEmpty())
     }
 
     @Test

@@ -20,6 +20,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import java.awt.FileDialog
 import java.awt.Frame
+import java.io.FilenameFilter
 import java.awt.datatransfer.DataFlavor
 import java.awt.dnd.DnDConstants
 import java.awt.dnd.DropTarget
@@ -34,6 +35,15 @@ fun selectModJarFiles(): List<Path> {
     dialog.file = "*.jar"
     dialog.isVisible = true
     return dialog.files.map { it.toPath() }
+}
+
+fun selectModpackArchive(): Path? {
+    val dialog = FileDialog(null as Frame?, "选择整合包安装包", FileDialog.LOAD)
+    dialog.filenameFilter = FilenameFilter { _, name ->
+        name.endsWith(".zip", ignoreCase = true) || name.endsWith(".mrpack", ignoreCase = true)
+    }
+    dialog.isVisible = true
+    return dialog.files.singleOrNull()?.toPath()
 }
 
 @Composable

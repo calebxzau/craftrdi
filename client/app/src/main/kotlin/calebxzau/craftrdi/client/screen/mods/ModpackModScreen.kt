@@ -1,8 +1,6 @@
 package calebxzau.craftrdi.client.screen.mods
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -49,13 +47,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
-import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.input.pointer.PointerEventType
-import androidx.compose.ui.input.pointer.isSecondaryPressed
-import androidx.compose.ui.input.pointer.onPointerEvent
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -82,8 +75,16 @@ import calebxzau.craftrdi.client.ui.TitleRow
 import calebxzau.craftrdi.client.ui.TitleTabBar
 import calebxzau.craftrdi.client.ui.TitleTabItem
 import calebxzau.craftrdi.client.ui.formatFileSize
-import calebxzau.craftrdi.client.ui.rememberLocalFirstImage
 import calebxzau.craftrdi.client.ui.rememberRemoteImage
+import calebxzau.craftrdi.client.ui.modcontent.ModContent
+import calebxzau.craftrdi.client.ui.modcontent.ModContentItem
+import calebxzau.craftrdi.client.ui.modcontent.ModContentSelection
+import calebxzau.craftrdi.client.ui.modcontent.ModContentStatus
+import calebxzau.craftrdi.client.ui.modcontent.ModContentStatusTone
+import calebxzau.craftrdi.client.ui.modcontent.ModIcon
+import calebxzau.craftrdi.client.ui.modcontent.ModStatusText
+import calebxzau.craftrdi.client.ui.modcontent.ModViewLayout
+import calebxzau.craftrdi.client.ui.modcontent.withoutParenthesizedEnglishName
 import calebxzau.craftrdi.client.util.FlowRowV
 import calebxzau.craftrdi.client.util.baseRoundCornerShape
 import kotlinx.serialization.Serializable
@@ -248,7 +249,7 @@ fun ModpackModScreen(
                     Text("将停用${state.selectedFileNames.size}个Mod。")
                     if (dependents.isNotEmpty()) {
                         Text(
-                            "以下已启用Mod依赖所选文件：${dependents.joinToString { it.displayName }}。仍然停用可能导致游戏无法启动。",
+                            "以下已启用Mod依赖所选文件：${dependents.joinToString { it.displayName }}。仍然停用可能导致MC无法启动。",
                             color = MaterialTheme.colorScheme.error
                         )
                     }
@@ -318,8 +319,6 @@ private fun ManageMods(
     onDisable: () -> Unit,
     onImport: () -> Unit
 ) {
-    val listState = rememberLazyListState()
-    val iconGridState = rememberLazyGridState()
     Column(Modifier.fillMaxSize().padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Row(
             Modifier.fillMaxWidth(),
@@ -406,257 +405,86 @@ private fun ManageMods(
 
         }
 
-        when {
-            state.localLoading -> Centered { CircularProgressIndicator() }
-            state.visibleFiles.isEmpty() -> Centered { Text("没有符合条件的Mod") }
-            state.layout == ModViewLayout.LIST -> Box(Modifier.fillMaxSize()) {
-                LazyColumn(
-                    state = listState,
-                    modifier = Modifier.fillMaxSize().padding(end = 12.dp),
-                    verticalArrangement = Arrangement.spacedBy(6.dp)
-                ) {
-                    items(state.visibleFiles, key = { it.local.fileName }) { file ->
-                        ModListRow(file, file.local.fileName in state.selectedFileNames, viewModel)
-                    }
-                }
-                Box(Modifier.matchParentSize()) {
-                    RVerticalScrollbar(listState, Modifier.align(Alignment.CenterEnd))
-                }
-            }
-
-            else -> Box(Modifier.fillMaxSize()) {
-                LazyVerticalGrid(
-                    GridCells.Adaptive(64.dp),
-                    state = iconGridState,
-                    modifier = Modifier.fillMaxSize().padding(end = 12.dp),
-                    contentPadding = PaddingValues(4.dp),
-                    horizontalArrangement = Arrangement.spacedBy(4.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    gridItems(state.visibleFiles, key = { it.local.fileName }) { file ->
-                        ModIconItem(file, file.local.fileName in state.selectedFileNames, viewModel)
-                    }
-                }
-                RVerticalScrollbar(iconGridState, Modifier.align(Alignment.CenterEnd))
-            }
-        }
-    }
-}
-
-@Composable
-private fun ModListRow(file: ManagedModFile, selected: Boolean, viewModel: ModpackModViewModel) {
-    SelectableModCard(
-        selected = selected,
-        onClick = { viewModel.openLocalDetails(file.local.fileName) },
-        onSelect = { viewModel.toggleSelected(file.local.fileName, !selected) },
-        modifier = Modifier.fillMaxWidth()
-    ) {
-        Row(
-            Modifier.fillMaxWidth().padding(8.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(10.dp)
-        ) {
-            ModIcon(file, 42)
-            Column(Modifier.weight(1f)) {
-                FlowRowV (
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    Text(
-                        file.displayName.withoutParenthesizedEnglishName(),
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                    Text(file.version.orEmpty(), fontFamily = CodeFontFamily, style = MaterialTheme.typography.bodySmall)
-                    StatusText(file)
-                }
-                Text(
-                    "${file.cachedSummary}",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-            }
-            Text(formatFileSize(file.local.size), style = MaterialTheme.typography.bodySmall)
-        }
-    }
-}
-
-@Composable
-private fun ModIconItem(file: ManagedModFile, selected: Boolean, viewModel: ModpackModViewModel) {
-    SimpleTooltip("${file.displayName}\n${file.local.fileName}") {
-        Box(
-            modifier = Modifier.fillMaxWidth(),
-            contentAlignment = Alignment.Center
-        ) {
-            SelectableModCard(
-                selected = selected,
-                onClick = { viewModel.openLocalDetails(file.local.fileName) },
-                onSelect = { viewModel.toggleSelected(file.local.fileName, !selected) },
-                modifier = Modifier.size(64.dp)
-            ) {
-                Surface(
-                    Modifier.fillMaxSize(),
-
-                    ) {
-                    ModIcon(file, 64)
-                }
-            }
-        }
-    }
-}
-
-@OptIn(ExperimentalComposeUiApi::class)
-@Composable
-private fun SelectableModCard(
-    selected: Boolean,
-    onClick: () -> Unit,
-    onSelect: () -> Unit,
-    modifier: Modifier = Modifier,
-    content: @Composable ColumnScope.() -> Unit
-) {
-    val glowColor = MaterialTheme.colorScheme.primary
-    Card(
-        onClick = onClick,
-        modifier = modifier
-            .then(
-                if (selected) {
-                    Modifier.shadow(
-                        elevation = 10.dp,
-                        shape = baseRoundCornerShape,
-                        clip = false,
-                        ambientColor = glowColor,
-                        spotColor = glowColor
-                    ).border(
-                        BorderStroke(1.dp, glowColor),
-                        shape = baseRoundCornerShape
-                    )
-                } else {
-                    Modifier
-                }
-            )
-            .onPointerEvent(PointerEventType.Press) { event ->
-                if (event.buttons.isSecondaryPressed) {
-                    onSelect()
-                    event.changes.forEach { it.consume() }
-                }
+        ModContent(
+            items = state.visibleFiles.map(ManagedModFile::toContentItem),
+            layout = state.layout,
+            modifier = Modifier.fillMaxSize(),
+            loading = state.localLoading,
+            emptyText = "没有符合条件的Mod",
+            selection = ModContentSelection.Highlight(state.selectedFileNames) { item ->
+                viewModel.toggleSelected(item.key, item.key !in state.selectedFileNames)
             },
-        shape = baseRoundCornerShape,
-        content = content
-    )
-}
-
-@Composable
-private fun ModIcon(file: ManagedModFile, size: Int) {
-    val image = rememberLocalFirstImage(
-        file.local.metadata.iconBytes,
-        file.project?.iconUrl ?: file.cachedIconUrl
-    )
-    Surface(
-        modifier = Modifier.size(size.dp),
-        shape = baseRoundCornerShape,
-        color = MaterialTheme.colorScheme.surfaceVariant
-    ) {
-        if (image == null) {
-            Box(contentAlignment = Alignment.Center) {
-                Text(file.displayName.firstOrNull()?.uppercase() ?: "?", fontWeight = FontWeight.Bold)
-            }
-        } else {
-            Image(image, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
-        }
-    }
-}
-
-@Composable
-private fun StatusText(file: ManagedModFile) {
-    val status = file.statusPresentation()
-    Row(
-        horizontalArrangement = Arrangement.spacedBy(4.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Text(
-            status.icon,
-            color = status.color,
-            fontFamily = IconFontFamily,
-            style = MaterialTheme.typography.labelMedium
+            onItemClick = { viewModel.openLocalDetails(it.key) }
         )
-        Text(status.label, color = status.color, style = MaterialTheme.typography.labelMedium)
-        status.targetVersion?.let { version ->
-            Text(
-                "→ $version",
-                color = status.color,
-                fontFamily = CodeFontFamily,
-                style = MaterialTheme.typography.labelMedium
-            )
-        }
     }
 }
 
-@Composable
-private fun ManagedModFile.statusPresentation(): ModStatusPresentation {
-    val primary = MaterialTheme.colorScheme.primary
-    val unknown = MaterialTheme.colorScheme.tertiary
+private fun ManagedModFile.toContentItem() = ModContentItem(
+    key = local.fileName,
+    name = displayName.withoutParenthesizedEnglishName(),
+    version = version,
+    summary = cachedSummary,
+    size = local.size,
+    localIcon = local.metadata.iconBytes,
+    remoteIconUrls = project?.iconUrls ?: listOfNotNull(cachedIconUrl),
+    tooltip = "$displayName\n${local.fileName}",
+    status = statusPresentation()
+)
+
+private fun ManagedModFile.statusPresentation(): ModContentStatus {
     val fmlModType = local.metadata.fmlModType
     return when {
-        !valid -> ModStatusPresentation(
-            filter = ModStatusFilter.UNKNOWN,
+        !valid -> ModContentStatus(
+            icon = ModStatusFilter.UNKNOWN.icon(),
             label = "无法识别JAR",
-            color = MaterialTheme.colorScheme.error
+            tone = ModContentStatusTone.ERROR
         )
-        local.duplicateModIds.isNotEmpty() -> ModStatusPresentation(
-            filter = ModStatusFilter.UNKNOWN,
+        local.duplicateModIds.isNotEmpty() -> ModContentStatus(
             label = "Mod ID冲突",
             icon = "\uDB81\uDF87",
-            color = MaterialTheme.colorScheme.error
+            tone = ModContentStatusTone.ERROR
         )
-        updateAvailable -> ModStatusPresentation(
-            filter = ModStatusFilter.UPDATE,
+        updateAvailable -> ModContentStatus(
+            icon = ModStatusFilter.UPDATE.icon(),
+            label = ModStatusFilter.UPDATE.label(),
             targetVersion = latestVersionLabel,
-            color = primary
+            tone = ModContentStatusTone.PRIMARY
         )
-        downgradeAvailable -> ModStatusPresentation(
-            filter = ModStatusFilter.UPDATE,
+        downgradeAvailable -> ModContentStatus(
+            icon = ModStatusFilter.UPDATE.icon(),
             label = "高于最新稳定版",
-            color = unknown
+            tone = ModContentStatusTone.TERTIARY
         )
-        !local.enabled -> ModStatusPresentation(
-            filter = ModStatusFilter.DISABLED,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
+        !local.enabled -> ModContentStatus(
+            icon = ModStatusFilter.DISABLED.icon(),
+            label = ModStatusFilter.DISABLED.label(),
+            tone = ModContentStatusTone.MUTED
         )
-        fmlModType != null -> ModStatusPresentation(
-            filter = ModStatusFilter.ENABLED,
+        fmlModType != null -> ModContentStatus(
+            icon = ModStatusFilter.ENABLED.icon(),
             label = fmlModType.statusLabel(),
-            color = primary
+            tone = ModContentStatusTone.PRIMARY
         )
-        installedFile == null -> ModStatusPresentation(
-            filter = ModStatusFilter.UNKNOWN,
-            color = unknown
+        installedFile == null -> ModContentStatus(
+            icon = ModStatusFilter.UNKNOWN.icon(),
+            label = ModStatusFilter.UNKNOWN.label(),
+            tone = ModContentStatusTone.TERTIARY
         )
-        else -> ModStatusPresentation(
-            filter = ModStatusFilter.ENABLED,
-            color = primary
+        else -> ModContentStatus(
+            icon = ModStatusFilter.ENABLED.icon(),
+            label = ModStatusFilter.ENABLED.label(),
+            tone = ModContentStatusTone.PRIMARY
         )
     }
 }
-
-private data class ModStatusPresentation(
-    val filter: ModStatusFilter,
-    val color: Color,
-    val label: String = filter.label(),
-    val icon: String = filter.icon(),
-    val targetVersion: String? = null
-)
 
 private fun String.statusLabel(): String = when (this) {
     "LIBRARY" -> "库"
-    "GAMELIBRARY" -> "游戏库"
+    "GAMELIBRARY" -> "MC库"
     "LANGPROVIDER" -> "代码库提供"
     "MOD" -> "Mod组件"
     else -> "FML组件"
 }
-
-private fun String.withoutParenthesizedEnglishName(): String =
-    replace(PARENTHESIZED_ENGLISH_NAME, "").trimEnd()
 
 @Composable
 private fun DownloadMods(state: ModpackModState, viewModel: ModpackModViewModel) {
@@ -732,7 +560,7 @@ private fun DownloadProjectCard(
     onOpen: () -> Unit,
     onAction: () -> Unit
 ) {
-    val image = rememberRemoteImage(project.iconUrl)
+    val image = rememberRemoteImage(project.iconUrls)
     Card(onClick = onOpen) {
         Row(Modifier.fillMaxWidth().padding(14.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Surface(
@@ -785,14 +613,14 @@ private fun LocalModDetails(
         TitleRow(file.displayName, onClose)
         Column(Modifier.fillMaxSize().padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                ModIcon(file, 72)
+                ModIcon(file.toContentItem(), 72)
                 Column(Modifier.weight(1f)) {
                     file.project?.preferred?.name
                         ?.takeIf { it != file.displayName }
                         ?.let { Text(it, color = MaterialTheme.colorScheme.onSurfaceVariant) }
                     Text(file.local.fileName)
                     Text(file.version ?: "未知版本", color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    StatusText(file)
+                    ModStatusText(file.statusPresentation())
                 }
             }
             Text(file.project?.summary ?: file.cachedSummary ?: "暂无简介")
@@ -1215,5 +1043,3 @@ private val MOD_TABS = listOf(
     TitleTabItem(ModPageTab.MANAGE, "\uF07C", "管理"),
     TitleTabItem(ModPageTab.DOWNLOAD, "\uF019", "下载")
 )
-
-private val PARENTHESIZED_ENGLISH_NAME = Regex("""\s*[（(][^()（）]*[A-Za-z][^()（）]*[)）]\s*$""")

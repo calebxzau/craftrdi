@@ -16,6 +16,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.TestScope
 import kotlin.test.Test
+import kotlin.test.assertEquals
 import kotlin.test.assertIs
 import java.nio.file.Path
 import java.util.UUID
@@ -24,17 +25,7 @@ class PlayCoordinatorTest {
     @Test
     fun refusesConcurrentPreparationAndReturnsExistingSamePackSession() {
         val taskQueue = HoldingTaskQueue()
-        val coordinator = PlayCoordinator(
-            minecraftDir = Path.of("mc"),
-            identityProvider = PlayIdentityProvider {
-                PlayIdentity("craftrdi_player", OFFLINE_UUID, null, "legacy")
-            },
-            repairer = RuntimePreparer { _, _, _, _ -> error("not executed") },
-            launcher = GameLauncher(),
-            playRecordStore = FakePlayRecordStore(),
-            taskQueue = taskQueue,
-            scope = TestScope()
-        )
+        val coordinator = coordinator(taskQueue)
         val first = modpack("First")
         val second = modpack("Second")
 
@@ -42,6 +33,40 @@ class PlayCoordinatorTest {
         assertIs<PlayLaunchResult.Existing>(coordinator.launch(first))
         assertIs<PlayLaunchResult.Rejected>(coordinator.launch(second))
     }
+
+    @Test
+    fun limitsActiveSessionsToFiveAndReleasesSlotAfterExit() {
+        val taskQueue = HoldingTaskQueue()
+        val coordinator = coordinator(taskQueue)
+        val modpacks = (1..6).map { index -> modpack("Pack $index") }
+
+        modpacks.take(5).forEach { modpack ->
+            assertIs<PlayLaunchResult.Started>(coordinator.launch(modpack))
+            coordinator.sessions.value.last().setStatus(PlaySessionStatus.RUNNING)
+            taskQueue.release()
+        }
+
+        assertIs<PlayLaunchResult.Existing>(coordinator.launch(modpacks.first()))
+        val rejected = assertIs<PlayLaunchResult.Rejected>(coordinator.launch(modpacks.last()))
+        assertEquals("最多只能同时运行5个整合包", rejected.message)
+
+        coordinator.sessions.value.first().setStatus(PlaySessionStatus.EXITED)
+        assertIs<PlayLaunchResult.Started>(coordinator.launch(modpacks.last()))
+    }
+
+    private fun coordinator(taskQueue: TaskQueue) = PlayCoordinator(
+        minecraftDir = Path.of("mc"),
+        identityProvider = PlayIdentityProvider {
+            PlayIdentity("craftrdi_player", OFFLINE_UUID, null, "legacy")
+        },
+        repairer = RuntimePreparer { _, _, _ -> error("not executed") },
+        launcher = GameLauncher(),
+        playRecordStore = FakePlayRecordStore(),
+        physicalMemoryProvider = PhysicalMemoryProvider { PhysicalMemory(32768, 16384) },
+        configuredMemoryMbProvider = { 0 },
+        taskQueue = taskQueue,
+        scope = TestScope()
+    )
 
     private fun modpack(name: String) = Modpack(
         id = UUID.randomUUID(),
@@ -63,6 +88,10 @@ class PlayCoordinatorTest {
         override fun activeEntry(dedupeKey: String): TaskEntry? = null
 
         override fun entry(runId: String): TaskEntry? = null
+
+        fun release() {
+            active = null
+        }
     }
 
     private class FakePlayRecordStore : PlayRecordStore {

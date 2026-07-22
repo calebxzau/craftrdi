@@ -33,8 +33,14 @@ data class UnifiedModProject(
     val summary: String
         get() = summaryOverride ?: preferred.summary
 
+    val platformIconUrls: List<String>
+        get() = (listOfNotNull(preferred.iconUrl) + projects.mapNotNull(ModProject::iconUrl)).distinct()
+
+    val iconUrls: List<String>
+        get() = (platformIconUrls + listOfNotNull(iconUrlOverride)).distinct()
+
     val iconUrl: String?
-        get() = iconUrlOverride ?: preferred.iconUrl
+        get() = iconUrls.firstOrNull()
 
     val downloadCount: Long
         get() = projects.maxOfOrNull(ModProject::downloadCount) ?: preferred.downloadCount

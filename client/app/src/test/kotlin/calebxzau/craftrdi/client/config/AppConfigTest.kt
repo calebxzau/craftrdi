@@ -9,7 +9,8 @@ class AppConfigTest {
     fun defaultsToSystemProxyAndEnabledMirrors() {
         val config = AppConfig()
 
-        assertEquals(2, config.schemaVersion)
+        assertEquals(3, config.schemaVersion)
+        assertEquals(0, config.game.maxMemoryMb)
         assertEquals(true, config.network.preferMcMirror)
         assertEquals(true, config.network.preferModMirror)
         assertEquals(ProxyMode.SYSTEM, config.network.proxy.mode)
@@ -23,6 +24,7 @@ class AppConfigTest {
         try {
             val file = AppConfigFile(directory.resolve("config.toml"))
             val expected = AppConfig(
+                game = GameConfig(maxMemoryMb = 24576),
                 network = NetworkConfig(
                     preferMcMirror = false,
                     preferModMirror = true,
@@ -55,6 +57,7 @@ class AppConfigTest {
 
             assertEquals(1, config.schemaVersion)
             assertEquals(NetworkConfig(), config.network)
+            assertEquals(GameConfig(), config.game)
         } finally {
             directory.toFile().deleteRecursively()
         }

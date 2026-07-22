@@ -45,6 +45,8 @@ import androidx.compose.ui.unit.dp
 import calebxzau.craftrdi.client.app.AppIcons
 import calebxzau.craftrdi.client.app.IconFontFamily
 import calebxzau.craftrdi.client.config.ProxyMode
+import calebxzau.craftrdi.client.play.AUTO_GAME_MEMORY_MAX_MB
+import calebxzau.craftrdi.client.play.AUTO_GAME_MEMORY_MIN_MB
 import calebxzau.craftrdi.client.ui.CircleIconButton
 import calebxzau.craftrdi.client.ui.RScrollableColumn
 import calebxzau.craftrdi.client.ui.ScreenContentSize
@@ -111,6 +113,7 @@ fun SettingsScreen(
                 contentPadding = PaddingValues(20.dp),
                 verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {
+                GameSettingsCard(state, viewModel)
                 MirrorSettingsCard(state, viewModel)
                 ProxySettingsCard(state, viewModel)
             }
@@ -120,6 +123,38 @@ fun SettingsScreen(
             hostState = snackbarHostState,
             modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 24.dp),
         )
+    }
+}
+
+@Composable
+private fun GameSettingsCard(
+    state: SettingsState,
+    viewModel: SettingsViewModel,
+) {
+    OutlinedCard(modifier = Modifier.fillMaxWidth()) {
+        Column(
+            modifier = Modifier.padding(20.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text("MC", style = MaterialTheme.typography.titleMedium)
+            }
+            OutlinedTextField(
+                value = state.maxMemoryMb,
+                onValueChange = viewModel::onMaxMemoryChanged,
+                modifier = Modifier.width(240.dp),
+                label = { Text("限制内存（MB）") },
+                placeholder = { Text("自动") },
+                supportingText = state.maxMemoryError?.let { error ->
+                    { Text(error) }
+                },
+                isError = state.maxMemoryError != null,
+                enabled = !state.isSaving,
+                singleLine = true,
+                shape = baseRoundCornerShape,
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+            )
+        }
     }
 }
 

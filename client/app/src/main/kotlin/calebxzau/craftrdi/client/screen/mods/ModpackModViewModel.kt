@@ -21,6 +21,7 @@ import calebxzau.craftrdi.client.modpack.ModRefreshStage
 import calebxzau.craftrdi.client.modpack.ModpackModManager
 import calebxzau.craftrdi.client.play.PlayCoordinator
 import calebxzau.craftrdi.client.task.ClientTaskManager
+import calebxzau.craftrdi.client.ui.modcontent.ModViewLayout
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -35,7 +36,6 @@ import java.nio.file.Path
 import java.util.UUID
 
 enum class ModPageTab { MANAGE, DOWNLOAD }
-enum class ModViewLayout { ICONS, LIST }
 enum class ModStatusFilter { ALL, ENABLED, DISABLED, UPDATE, UNKNOWN }
 enum class LocalModSort { NAME, MODIFIED, SIZE, UPDATE }
 

@@ -28,7 +28,7 @@ class GameMetadataRepository(
     }
 
     private fun readResource(path: String): String =
-        requireNotNull(javaClass.classLoader.getResourceAsStream(path)) { "缺少内置游戏元数据：$path" }
+        requireNotNull(javaClass.classLoader.getResourceAsStream(path)) { "缺少内置MC元数据：$path" }
             .bufferedReader()
             .use { it.readText() }
 }

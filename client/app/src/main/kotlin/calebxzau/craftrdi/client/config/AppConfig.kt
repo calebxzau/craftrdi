@@ -4,8 +4,14 @@ import kotlinx.serialization.Serializable
 
 @Serializable
 data class AppConfig(
-    val schemaVersion: Int = 2,
+    val schemaVersion: Int = 3,
     val network: NetworkConfig = NetworkConfig(),
+    val game: GameConfig = GameConfig(),
+)
+
+@Serializable
+data class GameConfig(
+    val maxMemoryMb: Int = 0,
 )
 
 @Serializable

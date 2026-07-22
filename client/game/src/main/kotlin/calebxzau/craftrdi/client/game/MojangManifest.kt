@@ -1,5 +1,6 @@
 package calebxzau.craftrdi.client.game
 
+import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonElement
 
@@ -20,7 +21,9 @@ data class MojangVersionManifest(
 
 @Serializable
 data class MojangVersionDownloads(
-    val client: MojangDownloadArtifact? = null
+    val client: MojangDownloadArtifact? = null,
+    @SerialName("client_mappings")
+    val clientMappings: MojangDownloadArtifact? = null
 )
 
 @Serializable

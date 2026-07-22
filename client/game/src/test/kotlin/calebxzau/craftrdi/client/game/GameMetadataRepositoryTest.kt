@@ -14,6 +14,7 @@ class GameMetadataRepositoryTest {
             val metadata = repository.load(version)
             assertEquals(version.mcVer, metadata.manifest.id)
             assertTrue(metadata.manifest.downloads.client?.sha1?.isNotBlank() == true)
+            assertTrue(metadata.manifest.downloads.clientMappings?.sha1?.isNotBlank() == true)
             assertTrue(metadata.assetIndex.objects.isNotEmpty())
         }
     }

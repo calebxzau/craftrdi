@@ -1,0 +1,1 @@
+game source location build/moddev/artifacts/neoforge-21.1.233-sources

@@ -8,11 +8,6 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.Job
 import java.util.UUID
 
-enum class PlayCheckMode {
-    NORMAL,
-    DEEP
-}
-
 enum class PlaySessionStatus {
     PREPARING,
     CANCELLING,
@@ -35,8 +30,7 @@ data class PlayIdentity(
 
 class PlaySession internal constructor(
     val id: UUID,
-    val modpack: Modpack,
-    val checkMode: PlayCheckMode
+    val modpack: Modpack
 ) {
     private val mutableStatus = MutableStateFlow(PlaySessionStatus.PREPARING)
     val console = ConsoleState()

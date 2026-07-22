@@ -6,6 +6,7 @@ import calebxzau.craftrdi.client.game.GameInstallation
 import calebxzau.craftrdi.client.game.GameLaunchRequest
 import calebxzau.craftrdi.client.game.GameLauncher
 import calebxzau.craftrdi.client.game.GameProcessEvent
+import calebxzau.craftrdi.client.game.GameWindowSize
 import calebxzau.craftrdi.client.game.LaunchAccount
 import calebxzau.craftrdi.client.game.Modpack
 import calebxzau.craftrdi.client.modpack.ModpackDeleter
@@ -40,6 +41,9 @@ class PlayCoordinator(
     private val repairer: RuntimePreparer,
     private val launcher: GameLauncher,
     private val playRecordStore: PlayRecordStore,
+    private val physicalMemoryProvider: PhysicalMemoryProvider,
+    private val configuredMemoryMbProvider: () -> Int,
+    private val windowSizeProvider: () -> GameWindowSize? = { null },
     private val taskQueue: TaskQueue = ClientTaskManager,
     private val scope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.IO),
     private val now: () -> Long = System::currentTimeMillis
@@ -53,7 +57,7 @@ class PlayCoordinator(
         playRecordStore.recoverInterrupted().getOrThrow()
     }
 
-    fun launch(modpack: Modpack, mode: PlayCheckMode = PlayCheckMode.NORMAL): PlayLaunchResult =
+    fun launch(modpack: Modpack): PlayLaunchResult =
         synchronized(lock) {
             if (taskQueue.activeEntry(ModpackDeleter.deletionDedupeKey(modpack.id)) != null) {
                 return PlayLaunchResult.Rejected("整合包正在删除")
@@ -64,6 +68,9 @@ class PlayCoordinator(
             sessions.value.firstOrNull {
                 it.modpack.id == modpack.id && it.status.value.isActive
             }?.let { return PlayLaunchResult.Existing(it.id) }
+            if (sessions.value.count { it.status.value.isActive } >= MAX_ACTIVE_SESSIONS) {
+                return PlayLaunchResult.Rejected("最多只能同时运行${MAX_ACTIVE_SESSIONS}个整合包")
+            }
             if (sessions.value.any {
                     it.status.value == PlaySessionStatus.PREPARING ||
                         it.status.value == PlaySessionStatus.CANCELLING
@@ -72,7 +79,7 @@ class PlayCoordinator(
                 return PlayLaunchResult.Rejected("另一个整合包正在准备启动")
             }
 
-            val session = PlaySession(UUID.randomUUID(), modpack, mode)
+            val session = PlaySession(UUID.randomUUID(), modpack)
             mutableSessions.value = sessions.value + session
             val task = Task.Leaf("启动整合包：${modpack.name}") { context ->
                 prepareAndLaunch(session, context)
@@ -148,7 +155,6 @@ class PlayCoordinator(
             require(Files.isDirectory(instanceDir)) { "整合包目录不存在：$instanceDir" }
             val prepared = repairer.prepare(
                 modpack = session.modpack,
-                mode = session.checkMode,
                 context = context,
                 log = session::append
             )
@@ -170,7 +176,11 @@ class PlayCoordinator(
                 ),
                 loaderVersion = loaderVersion,
                 versionId = session.modpack.id.toString(),
-                maxMemoryMb = 8192,
+                windowSize = windowSizeProvider(),
+                maxMemoryMb = resolveGameMemoryMb(
+                    configuredMb = configuredMemoryMbProvider(),
+                    physicalMemory = physicalMemoryProvider.read(),
+                ),
                 extraJvmArgs = session.modpack.mcVer.plusJvmArgs
             )
             val running = launcher.launch(request, scope).getOrThrow()
@@ -256,6 +266,7 @@ class PlayCoordinator(
     }
 
     private companion object {
+        const val MAX_ACTIVE_SESSIONS = 5
         const val PREPARATION_DEDUPE_KEY = "minecraft-play"
         const val HEARTBEAT_INTERVAL_MS = 10_000L
         const val STOP_GRACE_MILLIS = 10_000L

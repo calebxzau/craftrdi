@@ -2,6 +2,9 @@ package calebxzau.craftrdi.client.modpack
 
 import calebxzau.craftrdi.client.database.ModFileCacheEntry
 import calebxzau.craftrdi.client.database.ModFileCacheStore
+import calebxzau.craftrdi.client.database.ModUpdateCacheEntry
+import calebxzau.craftrdi.client.database.ModUpdateCacheFilter
+import calebxzau.craftrdi.client.database.ModUpdateCacheStore
 import calebxzau.craftrdi.client.download.DigestAlgorithm
 import calebxzau.craftrdi.client.download.ExpectedDigest
 import calebxzau.craftrdi.client.download.VerifiedFileTransfer
@@ -83,6 +86,7 @@ class ModpackModManagerTest {
         val manager = ModpackModManager(
             fileService = ModpackModFileService(root),
             cacheStore = FixedCacheStore(cache),
+            updateCacheStore = EmptyUpdateCacheStore,
             catalog = UnifiedModCatalog(
                 PlanCatalog(emptyMap(), emptyMap()),
                 SingleBriefCatalog(
@@ -139,6 +143,7 @@ class ModpackModManagerTest {
         val manager = ModpackModManager(
             fileService = ModpackModFileService(root),
             cacheStore = EmptyCacheStore,
+            updateCacheStore = EmptyUpdateCacheStore,
             catalog = UnifiedModCatalog(catalog, null),
             transfer = VerifiedFileTransfer(HttpClient(MockEngine { error("unused") }))
         )
@@ -184,6 +189,7 @@ class ModpackModManagerTest {
         val manager = ModpackModManager(
             fileService = ModpackModFileService(root),
             cacheStore = EmptyCacheStore,
+            updateCacheStore = EmptyUpdateCacheStore,
             catalog = UnifiedModCatalog(PlanCatalog(emptyMap(), emptyMap()), null),
             transfer = VerifiedFileTransfer(HttpClient(MockEngine { error("unused") }))
         )
@@ -214,6 +220,7 @@ class ModpackModManagerTest {
         val manager = ModpackModManager(
             fileService = ModpackModFileService(root),
             cacheStore = EmptyCacheStore,
+            updateCacheStore = EmptyUpdateCacheStore,
             catalog = UnifiedModCatalog(catalog, null),
             transfer = VerifiedFileTransfer(HttpClient(MockEngine { error("unused") }))
         )
@@ -250,6 +257,68 @@ class ModpackModManagerTest {
     }
 
     @Test
+    fun reusesUpdateResultsForTwentyFourHours() = runTest {
+        val root = Files.createTempDirectory("mod-update-cache")
+        val project = project("example")
+        val installed = file("example-old", project.ref)
+        val unchangedProject = project("unchanged")
+        val unchanged = file("unchanged-current", unchangedProject.ref)
+        val update = file("example-new", project.ref).copy(
+            publishedAt = Instant.parse("2026-07-20T00:00:00Z")
+        )
+        val catalog = RecordingRefreshCatalog(
+            projects = listOf(project, unchangedProject).associateBy { it.ref },
+            files = listOf(installed, unchanged).associateBy { it.ref },
+            updates = mapOf(installed.ref to update)
+        )
+        val updateCache = RecordingUpdateCacheStore()
+        var clock = 1_000_000L
+        val manager = ModpackModManager(
+            fileService = ModpackModFileService(root),
+            cacheStore = EmptyCacheStore,
+            updateCacheStore = updateCache,
+            catalog = UnifiedModCatalog(catalog, null),
+            transfer = VerifiedFileTransfer(HttpClient(MockEngine { error("unused") })),
+            now = { clock }
+        )
+        val current = listOf(installed to project, unchanged to unchangedProject).map { (file, modProject) ->
+            ManagedModFile(
+                local = LocalModFile(
+                    path = root.resolve(file.fileName),
+                    fileName = file.fileName,
+                    enabled = true,
+                    size = 1,
+                    modifiedAt = 1,
+                    metadata = ModJarMetadata(
+                        listOf(DeclaredMod(file.ref.fileId, file.displayName, "1")),
+                        "mods.toml"
+                    )
+                ),
+                installedFile = file,
+                project = UnifiedModCatalog(catalog, null).unify(listOf(modProject)),
+                cachedSha1 = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                cachedMurmur2 = 1
+            )
+        }
+        val pack = modpack()
+
+        try {
+            val first = manager.refreshOnlineStages(pack, current).last()
+            clock += 24L * 60 * 60 * 1_000 - 1
+            val cached = manager.refreshOnlineStages(pack, current).last()
+            clock += 2
+            val expired = manager.refreshOnlineStages(pack, current).last()
+
+            assertEquals(listOf(update, null), first.files.map { it.latestFile })
+            assertEquals(listOf(update, null), cached.files.map { it.latestFile })
+            assertEquals(listOf(update, null), expired.files.map { it.latestFile })
+            assertEquals(2, catalog.updateRequests.size)
+        } finally {
+            root.toFile().deleteRecursively()
+        }
+    }
+
+    @Test
     fun emitsProjectBriefBeforeRequestingUpdates() = runTest {
         val root = Files.createTempDirectory("mod-refresh-brief-first")
         val project = project("example")
@@ -262,6 +331,7 @@ class ModpackModManagerTest {
         val manager = ModpackModManager(
             fileService = ModpackModFileService(root),
             cacheStore = EmptyCacheStore,
+            updateCacheStore = EmptyUpdateCacheStore,
             catalog = UnifiedModCatalog(
                 catalog,
                 SingleBriefCatalog(
@@ -322,6 +392,7 @@ class ModpackModManagerTest {
         val manager = ModpackModManager(
             fileService = ModpackModFileService(root),
             cacheStore = EmptyCacheStore,
+            updateCacheStore = EmptyUpdateCacheStore,
             catalog = UnifiedModCatalog(catalog, null),
             transfer = VerifiedFileTransfer(HttpClient(MockEngine { error("unused") }))
         )
@@ -366,6 +437,7 @@ class ModpackModManagerTest {
         val manager = ModpackModManager(
             fileService = ModpackModFileService(root),
             cacheStore = EmptyCacheStore,
+            updateCacheStore = EmptyUpdateCacheStore,
             catalog = UnifiedModCatalog(catalog, null),
             transfer = VerifiedFileTransfer(HttpClient(MockEngine { error("unused") }))
         )
@@ -419,6 +491,7 @@ class ModpackModManagerTest {
         val manager = ModpackModManager(
             fileService = ModpackModFileService(root),
             cacheStore = EmptyCacheStore,
+            updateCacheStore = EmptyUpdateCacheStore,
             catalog = UnifiedModCatalog(catalog, null),
             transfer = VerifiedFileTransfer(HttpClient(MockEngine { error("unused") }))
         )
@@ -468,6 +541,27 @@ class ModpackModManagerTest {
         )
     }
 
+    @Test
+    fun preservesCompleteModFileInUpdateCache() {
+        val project = ModProjectRef(ModPlatform.CURSEFORGE, "123")
+        val source = file(
+            id = "456",
+            project = project,
+            dependencies = listOf(
+                ModDependency(
+                    ModDependencyTarget.Project(ModProjectRef(ModPlatform.CURSEFORGE, "789")),
+                    DependencyRequirement.REQUIRED
+                ),
+                ModDependency(
+                    ModDependencyTarget.File(ModFileRef(ModPlatform.CURSEFORGE, "999")),
+                    DependencyRequirement.INCOMPATIBLE
+                )
+            )
+        ).copy(versionNumber = "2.0.0")
+
+        assertEquals(source, decodeCachedModFile(encodeCachedModFile(source)))
+    }
+
     private fun modpack(loader: ModLoader = ModLoader.forge) = Modpack(
         id = UUID.randomUUID(),
         name = "Test",
@@ -512,6 +606,26 @@ private object EmptyCacheStore : ModFileCacheStore {
     override suspend fun replace(modpackId: UUID, entries: List<ModFileCacheEntry>) = Result.success(Unit)
     override suspend fun layout(modpackId: UUID) = Result.success<String?>(null)
     override suspend fun saveLayout(modpackId: UUID, layout: String) = Result.success(Unit)
+}
+
+private object EmptyUpdateCacheStore : ModUpdateCacheStore {
+    override suspend fun list(filter: ModUpdateCacheFilter) = Result.success(emptyList<ModUpdateCacheEntry>())
+    override suspend fun upsert(entries: List<ModUpdateCacheEntry>) = Result.success(Unit)
+}
+
+private class RecordingUpdateCacheStore : ModUpdateCacheStore {
+    private val entries = linkedMapOf<Pair<ModUpdateCacheFilter, Pair<String, String>>, ModUpdateCacheEntry>()
+
+    override suspend fun list(filter: ModUpdateCacheFilter) = Result.success(
+        entries.values.filter { it.filter == filter }
+    )
+
+    override suspend fun upsert(entries: List<ModUpdateCacheEntry>): Result<Unit> {
+        entries.forEach { entry ->
+            this.entries[entry.filter to (entry.platform to entry.installedFileId)] = entry
+        }
+        return Result.success(Unit)
+    }
 }
 
 private class FixedCacheStore(

@@ -37,7 +37,6 @@ data class PreparedRuntime(
 fun interface RuntimePreparer {
     suspend fun prepare(
         modpack: Modpack,
-        mode: PlayCheckMode,
         context: TaskContext,
         log: (String) -> Unit
     ): PreparedRuntime
@@ -62,7 +61,6 @@ class GameRuntimeRepairer(
 
     override suspend fun prepare(
         modpack: Modpack,
-        mode: PlayCheckMode,
         context: TaskContext,
         log: (String) -> Unit
     ): PreparedRuntime {
@@ -78,11 +76,11 @@ class GameRuntimeRepairer(
             .map { it.path.toAbsolutePath().normalize() }
             .filterNot { it == minecraftDir.toAbsolutePath().normalize() }
         ensureBaseClient(modpack, metadata, roots, context, log)
-        val loaderManifest = ensureLoaderManifest(modpack, roots, context, log)
+        val loaderManifest = ensureLoaderManifest(modpack, metadata, roots, context, log)
         val items = buildRepairItems(modpack, metadata, loaderManifest)
-        repairItems(items, roots, mode, context, log)
+        repairItems(items, roots, context, log)
         extractNatives(modpack, items.filter { it.native }, context)
-        verifyItems(items, mode, context)
+        verifyItems(items, context)
         return PreparedRuntime(javaExecutable, metadata, loaderManifest)
     }
 
@@ -121,6 +119,7 @@ class GameRuntimeRepairer(
 
     private suspend fun ensureLoaderManifest(
         modpack: Modpack,
+        metadata: GameRuntimeMetadata,
         roots: List<Path>,
         context: TaskContext,
         log: (String) -> Unit
@@ -128,6 +127,7 @@ class GameRuntimeRepairer(
         loaderVersion = modpack.mcVer.loaderVersions.getValue(modpack.loader),
         localRoots = roots,
         context = context,
+        clientMappings = metadata.manifest.downloads.clientMappings,
         log = log
     )
 
@@ -177,22 +177,26 @@ class GameRuntimeRepairer(
                 }
             }
 
-        metadata.assetIndex.objects.values.distinctBy { it.hash }.forEach { asset ->
-            val relative = Path.of("assets", "objects", asset.hash.substring(0, 2), asset.hash)
-            items += RuntimeRepairItem(
-                relativePath = relative,
-                expectation = FileExpectation(asset.size, asset.hash),
-                urls = assetUrls(asset.hash),
-                kind = RuntimeFileKind.ASSET
-            )
-        }
+        metadata.assetIndex.objects.entries
+            .groupBy { it.value.hash.lowercase(Locale.ROOT) }
+            .values
+            .forEach { entries ->
+                val asset = entries.first().value
+                val relative = Path.of("assets", "objects", asset.hash.substring(0, 2), asset.hash)
+                items += RuntimeRepairItem(
+                    relativePath = relative,
+                    expectation = FileExpectation(asset.size, asset.hash),
+                    urls = assetUrls(asset.hash),
+                    kind = RuntimeFileKind.ASSET,
+                    sourcePolicy = mergeAssetRepairSourcePolicy(entries.map { it.key })
+                )
+            }
         return items.distinctBy { it.relativePath }
     }
 
     private suspend fun repairItems(
         items: List<RuntimeRepairItem>,
         roots: List<Path>,
-        mode: PlayCheckMode,
         context: TaskContext,
         log: (String) -> Unit
     ) {
@@ -204,13 +208,12 @@ class GameRuntimeRepairer(
                 async(Dispatchers.IO) {
                     checkSemaphore.withPermit {
                         context.ensureActive()
-                        val deep = mode == PlayCheckMode.DEEP || item.kind != RuntimeFileKind.ASSET
                         val invalidItem = item.takeUnless {
                             transfer.isValid(
                                 minecraftDir.resolve(item.relativePath),
                                 item.expectation,
-                                deep,
-                                context::ensureActive
+                                deep = true,
+                                checkCancelled = context::ensureActive
                             )
                         }
                         val done = checked.incrementAndGet().toLong()
@@ -239,7 +242,7 @@ class GameRuntimeRepairer(
             )
             return
         }
-        log("[RDI] 发现${invalid.size}个文件缺失或损坏")
+        log("[RDI] 发现${invalid.size}个文件需要修复或本地复用")
         val completed = AtomicInteger()
         val semaphore = Semaphore(PARALLELISM)
         coroutineScope {
@@ -292,16 +295,32 @@ class GameRuntimeRepairer(
             )
             return
         }
-        log("[RDI] 下载${item.relativePath}")
-        transfer.downloadVerified(
-            urls = item.urls,
-            target = target,
-            expectation = item.expectation,
-            checkCancelled = context::ensureActive,
-            onRetry = { attempt, url, error ->
-                log("[RDI] 第${attempt}次下载失败：$url · ${error.message}")
+        when (item.sourcePolicy) {
+            RepairSourcePolicy.NETWORK_ALLOWED -> {
+                log("[RDI] 下载${item.relativePath}")
+                transfer.downloadVerified(
+                    urls = item.urls,
+                    target = target,
+                    expectation = item.expectation,
+                    checkCancelled = context::ensureActive,
+                    onRetry = { attempt, url, error ->
+                        log("[RDI] 第${attempt}次下载失败：$url · ${error.message}")
+                    }
+                )
             }
-        )
+
+            RepairSourcePolicy.LOCAL_ONLY -> {
+                Files.deleteIfExists(target)
+                log("[RDI] 可选资产无可信本地副本，保持缺失：${item.relativePath}")
+            }
+
+            RepairSourcePolicy.LOCAL_OR_EMPTY_OGG -> {
+                if (!isEmptyOgg(target, context)) {
+                    writeEmptyOgg(target)
+                    log("[RDI] 声音资产无可信本地副本，使用静音OGG：${item.relativePath}")
+                }
+            }
+        }
     }
 
     private fun extractNatives(modpack: Modpack, natives: List<RuntimeRepairItem>, context: TaskContext) {
@@ -357,19 +376,42 @@ class GameRuntimeRepairer(
 
     private fun verifyItems(
         items: List<RuntimeRepairItem>,
-        mode: PlayCheckMode,
         context: TaskContext
     ) {
-        val failed = items.firstOrNull { item ->
-            val deep = mode == PlayCheckMode.DEEP || item.kind != RuntimeFileKind.ASSET
-            !transfer.isValid(
-                minecraftDir.resolve(item.relativePath),
-                item.expectation,
-                deep,
-                context::ensureActive
-            )
-        }
+        val failed = items.firstOrNull { item -> !isSatisfied(item, context) }
         check(failed == null) { "最终校验失败：${failed?.relativePath}" }
+    }
+
+    private fun isSatisfied(item: RuntimeRepairItem, context: TaskContext): Boolean {
+        val target = minecraftDir.resolve(item.relativePath)
+        if (transfer.isValid(
+                target,
+                item.expectation,
+                deep = true,
+                checkCancelled = context::ensureActive
+            )
+        ) return true
+        return when (item.sourcePolicy) {
+            RepairSourcePolicy.NETWORK_ALLOWED -> false
+            RepairSourcePolicy.LOCAL_ONLY -> !Files.exists(target)
+            RepairSourcePolicy.LOCAL_OR_EMPTY_OGG -> isEmptyOgg(target, context)
+        }
+    }
+
+    private fun isEmptyOgg(target: Path, context: TaskContext): Boolean =
+        transfer.isValid(
+            target,
+            EMPTY_OGG_EXPECTATION,
+            checkCancelled = context::ensureActive
+        )
+
+    private fun writeEmptyOgg(target: Path) {
+        target.parent?.let { Files.createDirectories(it) }
+        requireNotNull(javaClass.classLoader.getResourceAsStream(EMPTY_OGG_RESOURCE)) {
+            "缺少内置静音OGG：$EMPTY_OGG_RESOURCE"
+        }.use { input ->
+            Files.copy(input, target, StandardCopyOption.REPLACE_EXISTING)
+        }
     }
 
     private fun mergedLibraries(base: List<MojangLibrary>, override: List<MojangLibrary>): List<MojangLibrary> {
@@ -515,6 +557,11 @@ class GameRuntimeRepairer(
 
     private companion object {
         const val PARALLELISM = 8
+        const val EMPTY_OGG_RESOURCE = "assets/empty.ogg"
+        val EMPTY_OGG_EXPECTATION = FileExpectation(
+            size = 4115,
+            sha1 = "3ce0c3dcf4dbbd430aeafc42a9c75748feb4a312"
+        )
         val classpathOverrideArtifacts = setOf(
             "com.google.code.gson:gson",
             "com.google.guava:guava",
@@ -550,6 +597,59 @@ private data class RuntimeRepairItem(
     val expectation: FileExpectation,
     val urls: List<String>,
     val kind: RuntimeFileKind,
+    val sourcePolicy: RepairSourcePolicy = RepairSourcePolicy.NETWORK_ALLOWED,
     val native: Boolean = false,
     val excludes: List<String> = emptyList()
 )
+
+internal enum class RepairSourcePolicy {
+    NETWORK_ALLOWED,
+    LOCAL_ONLY,
+    LOCAL_OR_EMPTY_OGG
+}
+
+internal fun assetRepairSourcePolicy(path: String): RepairSourcePolicy {
+    val normalized = path.lowercase(Locale.ROOT)
+    if (normalized == "minecraft/resourcepacks/programmer_art.zip") {
+        return RepairSourcePolicy.LOCAL_ONLY
+    }
+    if (normalized.startsWith("realms/")) {
+        return if (normalized == "realms/lang/en_us.json") {
+            RepairSourcePolicy.NETWORK_ALLOWED
+        } else {
+            RepairSourcePolicy.LOCAL_ONLY
+        }
+    }
+    if (normalized.startsWith("minecraft/lang/")) {
+        return if (normalized == "minecraft/lang/zh_cn.json" ||
+            normalized == "minecraft/lang/zh_cn.lang"
+        ) {
+            RepairSourcePolicy.NETWORK_ALLOWED
+        } else {
+            RepairSourcePolicy.LOCAL_ONLY
+        }
+    }
+    if (normalized.startsWith("minecraft/sounds/")) {
+        val soundPath = normalized.removePrefix("minecraft/sounds/")
+        val optionalSound = soundPath.startsWith("records/") ||
+            soundPath.startsWith("music/") ||
+            soundPath.startsWith("ambient/")
+        if (optionalSound) {
+            return if (normalized.endsWith(".ogg")) {
+                RepairSourcePolicy.LOCAL_OR_EMPTY_OGG
+            } else {
+                RepairSourcePolicy.LOCAL_ONLY
+            }
+        }
+    }
+    return RepairSourcePolicy.NETWORK_ALLOWED
+}
+
+internal fun mergeAssetRepairSourcePolicy(paths: Iterable<String>): RepairSourcePolicy {
+    val policies = paths.map(::assetRepairSourcePolicy)
+    return when {
+        policies.any { it == RepairSourcePolicy.NETWORK_ALLOWED } -> RepairSourcePolicy.NETWORK_ALLOWED
+        policies.all { it == RepairSourcePolicy.LOCAL_OR_EMPTY_OGG } -> RepairSourcePolicy.LOCAL_OR_EMPTY_OGG
+        else -> RepairSourcePolicy.LOCAL_ONLY
+    }
+}

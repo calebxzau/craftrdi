@@ -90,6 +90,47 @@ class UnifiedModCatalogTest {
     }
 
     @Test
+    fun ordersModrinthCurseForgeAndMcmodIconsForFallback() = runTest {
+        val modrinth = project(
+            ModPlatform.MODRINTH,
+            "mr-10",
+            "example-mr",
+            "Example",
+            "https://cdn.modrinth.com/icon.png"
+        )
+        val curseForge = project(
+            ModPlatform.CURSEFORGE,
+            "10",
+            "example-cf",
+            "Example",
+            "https://media.forgecdn.net/icon.png"
+        )
+        val briefCatalog = FakeBriefCatalog(
+            ModBrief(
+                mcmodId = 1,
+                popularity = 100,
+                name = "Example",
+                nameCn = "示例",
+                intro = "示例简介",
+                logoUrl = "https://mod.mcmod.cn/icon.png",
+                projects = listOf(ModBriefProject("example-cf", "example-mr"))
+            )
+        )
+
+        val project = UnifiedModCatalog(FakeModCatalog(emptyMap()), briefCatalog)
+            .unify(listOf(curseForge, modrinth))
+
+        assertEquals(
+            listOf(
+                "https://cdn.modrinth.com/icon.png",
+                "https://media.forgecdn.net/icon.png",
+                "https://mod.mcmod.cn/icon.png"
+            ),
+            project.iconUrls
+        )
+    }
+
+    @Test
     fun keepsSuccessfulResultsWhenOnePlatformFails() = runTest {
         val modrinth = project(ModPlatform.MODRINTH, "20", "working", "Working")
         val catalog = FakeModCatalog(
@@ -124,12 +165,18 @@ class UnifiedModCatalogTest {
         assertEquals("Working", result.items.single().name)
     }
 
-    private fun project(platform: ModPlatform, id: String, slug: String, name: String) = ModProject(
+    private fun project(
+        platform: ModPlatform,
+        id: String,
+        slug: String,
+        name: String,
+        iconUrl: String? = null
+    ) = ModProject(
         ref = ModProjectRef(platform, id),
         slug = slug,
         name = name,
         summary = "$name summary",
-        iconUrl = null,
+        iconUrl = iconUrl,
         downloadCount = 10,
         updatedAt = Instant.parse("2026-01-01T00:00:00Z")
     )

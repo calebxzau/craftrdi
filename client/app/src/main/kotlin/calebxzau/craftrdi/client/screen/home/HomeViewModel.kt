@@ -7,7 +7,6 @@ import calebxzau.craftrdi.client.database.PlayRecordStore
 import calebxzau.craftrdi.client.game.Modpack
 import calebxzau.craftrdi.client.modpack.ModpackDeleter
 import calebxzau.craftrdi.client.modpack.ModpackModManager
-import calebxzau.craftrdi.client.play.PlayCheckMode
 import calebxzau.craftrdi.client.play.PlayCoordinator
 import calebxzau.craftrdi.client.play.PlayLaunchResult
 import calebxzau.craftrdi.client.task.ClientTaskManager
@@ -87,8 +86,8 @@ class HomeViewModel(
         }
     )
 
-    fun launchModpack(modpack: Modpack, mode: PlayCheckMode): String? =
-        when (val result = playCoordinator.launch(modpack, mode)) {
+    fun launchModpack(modpack: Modpack): String? =
+        when (val result = playCoordinator.launch(modpack)) {
             is PlayLaunchResult.Started -> result.sessionId.toString()
             is PlayLaunchResult.Existing -> result.sessionId.toString()
             is PlayLaunchResult.Rejected -> {

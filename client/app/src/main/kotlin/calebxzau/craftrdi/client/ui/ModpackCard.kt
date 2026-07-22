@@ -20,10 +20,11 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import calebxzau.craftrdi.client.game.Modpack
+import calebxzau.craftrdi.client.util.baseRoundCornerShape
 
-private val ModpackCardWidth = 320.dp
+private val ModpackCardWidth = 260.dp
 private val ModpackIconSize = 48.dp
-private val ModpackIconShape = RoundedCornerShape(8.dp)
+private val ModpackIconShape = baseRoundCornerShape
 
 @Composable
 fun ModpackCard(
@@ -83,9 +84,9 @@ fun ModpackCard(
                                     fontWeight = FontWeight.Normal
                                 )
                             ) {
-                                append("（")
+                                append("(")
                                 append(comment)
-                                append("）")
+                                append(")")
                             }
                         }
                     },
@@ -94,7 +95,7 @@ fun ModpackCard(
                     overflow = TextOverflow.Ellipsis
                 )
                 Text(
-                    text = "游玩 $playCount 次 · 累计 ${formatPlayDuration(playDurationSeconds)}",
+                    text = "\uDB80\uDE97 $playCount · \uF017 ${formatPlayDuration(playDurationSeconds)}",
                     style = MaterialTheme.typography.bodySmall,
                     color = onSurfaceVariant,
                     maxLines = 1
@@ -125,16 +126,16 @@ fun ModpackCard(
 }
 
 private fun formatPlayDuration(seconds: Long): String {
-    if (seconds == 0L) return "0 分钟"
+    if (seconds == 0L) return "0m"
 
     val totalMinutes = seconds / 60
-    if (totalMinutes == 0L) return "不足 1 分钟"
+    if (totalMinutes == 0L) return "<1m"
 
     val hours = totalMinutes / 60
     val minutes = totalMinutes % 60
     return when {
-        hours == 0L -> "$minutes 分钟"
-        minutes == 0L -> "$hours 小时"
-        else -> "$hours 小时 $minutes 分钟"
+        hours == 0L -> "${minutes}m"
+        minutes == 0L -> "${hours}h"
+        else -> "${hours}h${minutes}m"
     }
 }

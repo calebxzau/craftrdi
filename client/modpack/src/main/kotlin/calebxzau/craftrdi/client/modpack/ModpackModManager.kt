@@ -2,6 +2,9 @@ package calebxzau.craftrdi.client.modpack
 
 import calebxzau.craftrdi.client.database.ModFileCacheEntry
 import calebxzau.craftrdi.client.database.ModFileCacheStore
+import calebxzau.craftrdi.client.database.ModUpdateCacheEntry
+import calebxzau.craftrdi.client.database.ModUpdateCacheFilter
+import calebxzau.craftrdi.client.database.ModUpdateCacheStore
 import calebxzau.craftrdi.client.download.DigestAlgorithm
 import calebxzau.craftrdi.client.download.FileExpectation
 import calebxzau.craftrdi.client.download.VerifiedFileTransfer
@@ -108,6 +111,37 @@ internal fun simplifyCurseForgeVersions(currentName: String, latestName: String)
 }
 
 private val VERSION_NAME_SEPARATOR = Regex("""[-_+\s]+""")
+private const val UPDATE_CACHE_TTL_MILLIS = 24L * 60 * 60 * 1_000
+
+private data class CachedUpdate(
+    val checkedAt: Long,
+    val latest: ModFile?
+)
+
+private data class UpdateRefresh(
+    val found: Map<ModFileRef, ModFile>,
+    val partial: Boolean
+)
+
+private fun ModUpdateCacheEntry.decode(): CachedUpdate? = runCatching {
+    CachedUpdate(
+        checkedAt = checkedAt,
+        latest = latestFileJson?.let(::decodeCachedModFile)
+    )
+}.getOrNull()
+
+private fun ModUpdateCacheEntry.ref(): ModFileRef? = runCatching {
+    ModFileRef(
+        platform = ModPlatform.valueOf(platform),
+        fileId = installedFileId
+    )
+}.getOrNull()
+
+private fun ModFileFilter.toUpdateCacheFilter() = ModUpdateCacheFilter(
+    minecraftVersion = target.minecraftVersion.trim(),
+    loader = target.loader.name,
+    channels = channels.map { it.name }.sorted().joinToString(",")
+)
 
 data class ModRefreshResult(
     val files: List<ManagedModFile>,
@@ -181,6 +215,7 @@ data class ModImportPlan(
 class ModpackModManager(
     private val fileService: ModpackModFileService,
     private val cacheStore: ModFileCacheStore,
+    private val updateCacheStore: ModUpdateCacheStore,
     private val catalog: UnifiedModCatalog,
     private val transfer: VerifiedFileTransfer,
     private val taskQueue: TaskQueue = ClientTaskManager,
@@ -283,7 +318,7 @@ class ModpackModManager(
                 project = project,
                 latestFile = null,
                 cachedSummary = project?.summary ?: managed.cachedSummary,
-                cachedIconUrl = project?.iconUrl ?: managed.cachedIconUrl
+                cachedIconUrl = project?.platformIconUrls?.firstOrNull() ?: managed.cachedIconUrl
             )
         }
         saveCache(modpack.id, projectsRefreshed)
@@ -299,19 +334,10 @@ class ModpackModManager(
             target = ModTarget(modpack.mcVer.mcVer, modpack.loader),
             channels = setOf(ReleaseChannel.RELEASE)
         )
-        val updates = mutableMapOf<ModFileRef, ModFile>()
         val installedFiles = installedCandidatesByName.values.flatten().toSet()
-        if (installedFiles.isNotEmpty()) {
-            try {
-                val lookup = catalog.getUpdates(installedFiles, updateFilter)
-                updates += lookup.found
-                partial = partial || lookup.platformFailures.isNotEmpty()
-            } catch (cancellation: CancellationException) {
-                throw cancellation
-            } catch (_: Exception) {
-                partial = true
-            }
-        }
+        val updateRefresh = refreshUpdates(installedFiles, updateFilter)
+        val updates = updateRefresh.found
+        partial = partial || updateRefresh.partial
         val updated = projectsRefreshed.map { managed ->
             if (!managed.local.readable) return@map managed
             val latest = installedCandidatesByName.getValue(managed.local.fileName)
@@ -326,6 +352,52 @@ class ModpackModManager(
                 stage = ModRefreshStage.UPDATES
             )
         )
+    }
+
+    private suspend fun refreshUpdates(
+        installedFiles: Set<ModFile>,
+        filter: ModFileFilter
+    ): UpdateRefresh {
+        if (installedFiles.isEmpty()) return UpdateRefresh(emptyMap(), partial = false)
+        val cacheFilter = filter.toUpdateCacheFilter()
+        val refreshTime = now()
+        val installedByRef = installedFiles.associateBy(ModFile::ref)
+        val cached = updateCacheStore.list(cacheFilter).getOrDefault(emptyList())
+            .mapNotNull { entry -> entry.ref()?.let { ref -> entry.decode()?.let { ref to it } } }
+            .filter { (ref) -> ref in installedByRef }
+            .toMap()
+        val fresh = cached.filterValues { it.checkedAt >= refreshTime - UPDATE_CACHE_TTL_MILLIS }
+        val found = linkedMapOf<ModFileRef, ModFile>()
+        fresh.forEach { (ref, value) -> value.latest?.let { found[ref] = it } }
+        val remoteFiles = installedFiles.filterTo(linkedSetOf()) { it.ref !in fresh }
+        if (remoteFiles.isEmpty()) return UpdateRefresh(found, partial = false)
+
+        try {
+            val lookup = catalog.getUpdates(remoteFiles, filter)
+            found += lookup.found
+            val failedPlatforms = lookup.platformFailures.keys
+            remoteFiles.filter { it.ref.platform in failedPlatforms }.forEach { installed ->
+                cached[installed.ref]?.latest?.let { found[installed.ref] = it }
+            }
+            val entries = remoteFiles.filter { it.ref.platform !in failedPlatforms }.map { installed ->
+                ModUpdateCacheEntry(
+                    platform = installed.ref.platform.name,
+                    installedFileId = installed.ref.fileId,
+                    filter = cacheFilter,
+                    latestFileJson = lookup.found[installed.ref]?.let(::encodeCachedModFile),
+                    checkedAt = refreshTime
+                )
+            }
+            updateCacheStore.upsert(entries)
+            return UpdateRefresh(found, partial = failedPlatforms.isNotEmpty())
+        } catch (cancellation: CancellationException) {
+            throw cancellation
+        } catch (_: Exception) {
+            remoteFiles.forEach { installed ->
+                cached[installed.ref]?.latest?.let { found[installed.ref] = it }
+            }
+            return UpdateRefresh(found, partial = true)
+        }
     }
 
     suspend fun createInstallPlan(
@@ -991,7 +1063,7 @@ class ModpackModManager(
                 displayName = file.displayName,
                 version = file.version,
                 summary = project?.summary ?: file.cachedSummary,
-                iconUrl = project?.iconUrl ?: file.cachedIconUrl,
+                iconUrl = project?.platformIconUrls?.firstOrNull() ?: file.cachedIconUrl,
                 platform = installed?.ref?.platform?.name,
                 projectId = installed?.project?.projectId,
                 projectSlug = project?.preferred?.slug,

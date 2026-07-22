@@ -196,28 +196,29 @@ internal class ManifestLaunchResolver(
         val missingLibraries = libraryPaths.filterNot { Files.isRegularFile(it) }
         if (missingLibraries.isNotEmpty()) fail(GameLaunchError.MissingLibraries(missingLibraries))
 
-        val versionJars = resolveLaunchVersionJarCandidates(manifest, loaderManifest, rawJvmArgs)
-        val existingVersionJars = versionJars.filter { Files.isRegularFile(it) }
-        if (existingVersionJars.isEmpty()) fail(GameLaunchError.MissingVersionJar(versionJars))
+        val existingVersionJars = if (loaderManifest.isBootstrapModuleLaunch(rawJvmArgs)) {
+            emptyList()
+        } else {
+            val candidates = resolveLaunchVersionJarCandidates(manifest, loaderManifest)
+            candidates.filter { Files.isRegularFile(it) }
+                .ifEmpty { fail(GameLaunchError.MissingVersionJar(candidates)) }
+        }
 
         return (libraryPaths + existingVersionJars).distinct()
     }
 
     private fun resolveLaunchVersionJarCandidates(
         manifest: MojangVersionManifest,
-        loaderManifest: MojangVersionManifest,
-        rawJvmArgs: List<String>
+        loaderManifest: MojangVersionManifest
     ): List<Path> {
         val versionNames = linkedSetOf<String>()
         versionNames += request.versionId
         versionNames += request.loaderVersion.dirName
         loaderManifest.id.takeIf(String::isNotBlank)?.let(versionNames::add)
         loaderManifest.jar?.takeIf(String::isNotBlank)?.let(versionNames::add)
-        if (!loaderManifest.isBootstrapModuleLaunch(rawJvmArgs)) {
-            loaderManifest.inheritsFrom?.takeIf(String::isNotBlank)?.let(versionNames::add)
-            manifest.jar?.takeIf(String::isNotBlank)?.let(versionNames::add)
-            manifest.id.takeIf(String::isNotBlank)?.let(versionNames::add)
-        }
+        loaderManifest.inheritsFrom?.takeIf(String::isNotBlank)?.let(versionNames::add)
+        manifest.jar?.takeIf(String::isNotBlank)?.let(versionNames::add)
+        manifest.id.takeIf(String::isNotBlank)?.let(versionNames::add)
         return versionNames.flatMap { name ->
             listOf(
                 versionsDir.resolve(name).resolve("$name.jar"),

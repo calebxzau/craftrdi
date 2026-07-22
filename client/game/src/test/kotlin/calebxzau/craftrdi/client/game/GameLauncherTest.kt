@@ -41,10 +41,38 @@ class GameLauncherTest {
             assertContains(plan.jvmArgs, "-Xmx8192M")
             assertContains(plan.gameArgs, "Caleb")
             assertContains(plan.gameArgs, "12345678123412341234123456789abc")
-            assertContains(plan.gameArgs, "2560")
+            assertContains(plan.gameArgs.zipWithNext(), "--width" to "2560")
+            assertContains(plan.gameArgs.zipWithNext(), "--height" to "1440")
             assertContains(plan.gameArgs, "world-a")
             assertTrue(plan.classpath.any { it.endsWith("gson-2.11.0.jar") })
             assertTrue(plan.classpath.none { it.endsWith("gson-2.10.0.jar") })
+            assertContains(
+                plan.classpath,
+                installation.minecraftDir.resolve("versions/1.20.1/1.20.1.jar")
+            )
+        }
+    }
+
+    @Test
+    fun omitsInheritedBaseJarForBootstrapLauncher() {
+        withTempInstall { root ->
+            val installation = createInstalledGame(root)
+            installation.minecraftDir
+                .resolve("versions/1.20.1-forge-47.4.20/1.20.1-forge-47.4.20.json")
+                .writeText(bootstrapLoaderManifestJson())
+
+            val plan = GameLauncher().createLaunchPlan(
+                GameLaunchRequest(
+                    mcVersion = McVersion.MC20,
+                    installation = installation,
+                    account = LaunchAccount("Caleb", "uuid", "token"),
+                    versionId = "modpack-instance"
+                )
+            ).getOrThrow()
+
+            assertTrue(
+                installation.minecraftDir.resolve("versions/1.20.1/1.20.1.jar") !in plan.classpath
+            )
         }
     }
 
@@ -179,6 +207,21 @@ class GameLauncherTest {
           "mainClass": "loader.Main",
           "inheritsFrom": "1.20.1",
           "jar": "1.20.1",
+          "libraries": [
+            {"name": "com.google.code.gson:gson:2.11.0", "downloads": {"artifact": {"path": "com/google/code/gson/gson/2.11.0/gson-2.11.0.jar"}}}
+          ]
+        }
+        """.trimIndent()
+
+    private fun bootstrapLoaderManifestJson(): String =
+        """
+        {
+          "id": "1.20.1-forge-47.4.20",
+          "mainClass": "cpw.mods.bootstraplauncher.BootstrapLauncher",
+          "inheritsFrom": "1.20.1",
+          "arguments": {
+            "jvm": ["-p", "module-path", "--add-modules", "ALL-MODULE-PATH"]
+          },
           "libraries": [
             {"name": "com.google.code.gson:gson:2.11.0", "downloads": {"artifact": {"path": "com/google/code/gson/gson/2.11.0/gson-2.11.0.jar"}}}
           ]

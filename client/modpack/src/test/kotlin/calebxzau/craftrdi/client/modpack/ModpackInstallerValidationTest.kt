@@ -78,6 +78,9 @@ class ModpackInstallerValidationTest {
         val source = root.resolve("source").createDirectories()
         source.resolve("mods").createDirectories().resolve("example.jar").writeText("jar")
         source.resolve("config.txt").writeText("config")
+        source.resolve("options.txt").writeText(
+            "lang:en_us\r\ndarkMojangStudiosBackground:false\r\nmaxFps:60"
+        )
         val targetRoot = root.resolve("versions").createDirectories()
         val store = FakeStore()
         val tasks = TaskManager(scope = backgroundScope)
@@ -97,7 +100,45 @@ class ModpackInstallerValidationTest {
 
             assertEquals(TaskStatus.DONE, status)
             assertEquals("jar", targetRoot.resolve("$id/mods/example.jar").readText())
+            assertEquals(
+                "lang:zh_cn\r\ndarkMojangStudiosBackground:true\r\nmaxFps:60\r\nforceUnicodeFont:true",
+                targetRoot.resolve("$id/options.txt").readText()
+            )
             assertEquals(id, store.saved?.id)
+        } finally {
+            httpClient.close()
+            root.toFile().deleteRecursively()
+        }
+    }
+
+    @Test
+    fun createsEmptyPackAndSavesDatabaseRecord() = runTest {
+        val root = Files.createTempDirectory("modpack-install-empty")
+        val targetRoot = root.resolve("versions").createDirectories()
+        val store = FakeStore()
+        val tasks = TaskManager(scope = backgroundScope)
+        val id = UUID.fromString("0190f3a0-7b2c-7000-8000-000000000012")
+        val httpClient = HttpClient(MockEngine { error("HTTP request was not expected") })
+        try {
+            val installer = ModpackInstaller(
+                store = store,
+                httpClient = httpClient,
+                versionsDirectory = targetRoot,
+                newId = { id },
+                taskQueue = tasks
+            )
+
+            val runId = installer.install(request(source = ModpackInstallSource.Empty)).getOrThrow()
+            val status = awaitTerminalStatus(tasks, runId)
+
+            assertEquals(TaskStatus.DONE, status)
+            assertTrue(Files.isDirectory(targetRoot.resolve("$id/mods")))
+            assertEquals(
+                "darkMojangStudiosBackground:true\nlang:zh_cn\nforceUnicodeFont:true",
+                targetRoot.resolve("$id/options.txt").readText()
+            )
+            assertEquals(McVersion.MC20, store.saved?.mcVer)
+            assertEquals(ModLoader.forge, store.saved?.loader)
         } finally {
             httpClient.close()
             root.toFile().deleteRecursively()
@@ -165,15 +206,12 @@ class ModpackInstallerValidationTest {
     private fun request(
         name: String = "RDI5",
         iconUrl: String? = null,
-        versionDirectory: Path = Path.of(".minecraft/versions/RDI5")
+        versionDirectory: Path = Path.of(".minecraft/versions/RDI5"),
+        source: ModpackInstallSource = ModpackInstallSource.CopyFrom(versionDirectory)
     ) = ModpackInstallRequest(
-        candidate = LocalModpackCandidate(
-            name = "RDI5",
-            mcInstallationPath = Path.of(".minecraft"),
-            versionDirectory = versionDirectory,
-            mcVersion = McVersion.MC20,
-            loader = ModLoader.forge
-        ),
+        source = source,
+        mcVersion = McVersion.MC20,
+        loader = ModLoader.forge,
         name = name,
         comment = null,
         iconUrl = iconUrl

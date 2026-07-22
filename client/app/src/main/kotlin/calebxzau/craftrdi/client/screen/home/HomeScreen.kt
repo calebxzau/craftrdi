@@ -5,7 +5,6 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -21,18 +20,23 @@ import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.isPrimaryPressed
 import androidx.compose.ui.input.pointer.isSecondaryPressed
 import androidx.compose.ui.input.pointer.onPointerEvent
+import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
-import calebxzau.craftrdi.client.app.IconFontFamily
+import calebxzau.craftrdi.client.filesystem.AppDirectories
 import calebxzau.craftrdi.client.game.Modpack
-import calebxzau.craftrdi.client.play.PlayCheckMode
+import calebxzau.craftrdi.client.platform.DirectoryOpener
 import calebxzau.craftrdi.client.ui.CircleIconButton
 import calebxzau.craftrdi.client.ui.ModpackCard
+import calebxzau.craftrdi.client.ui.RDropdownMenuItem
+import calebxzau.craftrdi.client.ui.RDropdownMenuItemHeight
 import calebxzau.craftrdi.client.ui.RScrollableColumn
 import calebxzau.craftrdi.client.ui.ScreenContentSurface
 import calebxzau.craftrdi.client.ui.TitleRow
 import calebxzau.craftrdi.client.util.FlowRowV
+import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
+import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 import kotlin.math.roundToInt
 
@@ -54,7 +58,9 @@ fun HomeScreen(
     viewModel: HomeViewModel = koinViewModel()
 ) {
     val state by viewModel.state.collectAsState()
+    val directoryOpener = koinInject<DirectoryOpener>()
     val snackbarHostState = remember { SnackbarHostState() }
+    val scope = rememberCoroutineScope()
     var pendingWarning by rememberSaveable(warningId) { mutableStateOf(warning) }
     var pendingDelete by remember { mutableStateOf<Modpack?>(null) }
 
@@ -77,7 +83,7 @@ fun HomeScreen(
     ) {
         ScreenContentSurface {
             TitleRow("我的整合包") {
-                CircleIconButton("\uDB86\uDDD5", "安装新包", onClick = onInstallModpack)
+                CircleIconButton("\uDB86\uDDD5", "添加", onClick = onInstallModpack)
             }
 
             when {
@@ -107,15 +113,26 @@ fun HomeScreen(
                         state.modpacks.forEach { item ->
                             HomeModpackCard(
                                 item = item,
-                                onPlay = { mode ->
-                                    viewModel.launchModpack(item.modpack, mode)?.let(onOpenPlay)
+                                onPlay = {
+                                    viewModel.launchModpack(item.modpack)?.let(onOpenPlay)
                                 },
                                 onDelete = {
                                     if (viewModel.canDelete(item.modpack)) pendingDelete = item.modpack
                                 },
                                 onOpenResourcePacks = { onOpenResourcePacks(item.modpack.id.toString()) },
                                 onOpenShaderPacks = { onOpenShaderPacks(item.modpack.id.toString()) },
-                                onOpenMods = { onOpenMods(item.modpack.id.toString()) }
+                                onOpenMods = { onOpenMods(item.modpack.id.toString()) },
+                                onOpenDirectory = {
+                                    directoryOpener.open(
+                                        AppDirectories.versionsDir.resolve(item.modpack.id.toString())
+                                    ).onFailure { error ->
+                                        scope.launch {
+                                            snackbarHostState.showSnackbar(
+                                                error.message ?: "无法打开整合包安装目录"
+                                            )
+                                        }
+                                    }
+                                }
                             )
                         }
                     }
@@ -137,7 +154,7 @@ fun HomeScreen(
             title = { Text("删除整合包") },
             text = {
                 Text(
-                    "确定要删除“${modpack.name}”吗？游戏文件、存档和配置都会被永久删除，且无法恢复。"
+                    "确定要删除“${modpack.name}”吗？MC文件、存档和配置都会被永久删除，且无法恢复。"
                 )
             },
             confirmButton = {
@@ -165,13 +182,18 @@ fun HomeScreen(
 @Composable
 private fun HomeModpackCard(
     item: HomeModpackItem,
-    onPlay: (PlayCheckMode) -> Unit,
+    onPlay: () -> Unit,
     onDelete: () -> Unit,
     onOpenResourcePacks: () -> Unit,
     onOpenShaderPacks: () -> Unit,
-    onOpenMods: () -> Unit
+    onOpenMods: () -> Unit,
+    onOpenDirectory: () -> Unit
 ) {
     val modpack = item.modpack
+    val cursorMenuOffset = DpOffset(
+        x = (-16).dp,
+        y = -(8.dp + RDropdownMenuItemHeight / 2f)
+    )
     var menuExpanded by remember(modpack.id) { mutableStateOf(false) }
     var menuPosition by remember(modpack.id) { mutableStateOf(Offset.Zero) }
 
@@ -204,76 +226,54 @@ private fun HomeModpackCard(
         ) {
             DropdownMenu(
                 expanded = menuExpanded,
-                onDismissRequest = { menuExpanded = false }
+                onDismissRequest = { menuExpanded = false },
+                offset = cursorMenuOffset
             ) {
-                val uniHeight = Modifier.height(30.dp)
-                DropdownMenuItem(
-                    modifier = uniHeight,
-                    text = { Text(if (item.modTaskActive) item.modTaskProgress ?: "Mod任务进行中" else "启动") },
-                    leadingIcon = { Text("\uF04B", fontFamily = IconFontFamily) },
+                RDropdownMenuItem(
+                    text = if (item.modTaskActive) item.modTaskProgress ?: "Mod任务进行中" else "启动",
+                    icon = "\uF04B",
                     enabled = !item.modTaskActive,
                     onClick = {
                         menuExpanded = false
-                        onPlay(PlayCheckMode.NORMAL)
+                        onPlay()
                     }
                 )
-                DropdownMenuItem(
-                    modifier = uniHeight,
-                    text = { Text("模组") },
-                    leadingIcon = { Text("\uF1B2", fontFamily = IconFontFamily) },
+                RDropdownMenuItem(
+                    text = "模组",
+                    icon = "\uF1B2",
                     onClick = {
                         menuExpanded = false
                         onOpenMods()
                     }
                 )
-                DropdownMenuItem(
-                    modifier = uniHeight,
-                    text = { Text("资源包") },
-                    leadingIcon = { Text("\uDB80\uDEA2", fontFamily = IconFontFamily) },
+                RDropdownMenuItem(
+                    text = "资源包",
+                    icon = "\uDB80\uDEA2",
                     onClick = {
                         menuExpanded = false
                         onOpenResourcePacks()
                     }
                 )
-                DropdownMenuItem(
-                    modifier = uniHeight,
-                    text = { Text("光影包") },
-                    leadingIcon = { Text("\uDB83\uDC4A", fontFamily = IconFontFamily) },
+                RDropdownMenuItem(
+                    text = "光影包",
+                    icon = "\uDB83\uDC4A",
                     onClick = {
                         menuExpanded = false
                         onOpenShaderPacks()
                     }
                 )
-                DropdownMenuItem(
-                    modifier = uniHeight,
-                    text = { Text("深度检查并启动") },
-                    leadingIcon = {
-                        Text(
-                            text = "\uF002",
-                            fontFamily = IconFontFamily
-                        )
-                    },
-                    enabled = !item.modTaskActive,
+                RDropdownMenuItem(
+                    text = "文件夹",
+                    icon = "\uEAED",
                     onClick = {
                         menuExpanded = false
-                        onPlay(PlayCheckMode.DEEP)
+                        onOpenDirectory()
                     }
                 )
-                DropdownMenuItem(
-                    modifier = uniHeight,
-                    text = {
-                        Text(
-                            text = "删除",
-                            color = MaterialTheme.colorScheme.error
-                        )
-                    },
-                    leadingIcon = {
-                        Text(
-                            text = "\uF1F8",
-                            fontFamily = IconFontFamily,
-                            color = MaterialTheme.colorScheme.error
-                        )
-                    },
+                RDropdownMenuItem(
+                    text = "删除",
+                    icon = "\uF1F8",
+                    danger = true,
                     enabled = !item.modTaskActive,
                     onClick = {
                         menuExpanded = false

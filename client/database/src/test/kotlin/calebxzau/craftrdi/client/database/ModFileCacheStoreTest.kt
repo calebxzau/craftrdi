@@ -91,6 +91,14 @@ class ModFileCacheStoreTest {
             assertNull(entry.alternateProjectId)
             assertNull(entry.alternateFileId)
             assertNull(entry.projectName)
+            val updateStore = SqlDelightModUpdateCacheStore(
+                database = CraftRdiDatabase(driver),
+                dispatcher = UnconfinedTestDispatcher()
+            )
+            assertEquals(
+                emptyList(),
+                updateStore.list(ModUpdateCacheFilter("1.20.1", "forge", "RELEASE")).getOrThrow()
+            )
         } finally {
             driver.close()
         }

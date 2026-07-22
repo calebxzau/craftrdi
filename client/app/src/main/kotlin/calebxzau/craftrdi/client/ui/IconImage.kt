@@ -19,35 +19,43 @@ fun rememberIconImage(url: String?, fallbackPath: String): ImageBitmap? {
     val fallback = remember(fallbackPath) {
         runCatching { loadImageBitmap(fallbackPath) }.getOrNull()
     }
-    return rememberRemoteImage(url, fallback)
+    return rememberRemoteImage(listOfNotNull(url), fallback)
 }
 
 @Composable
-fun rememberRemoteImage(url: String?): ImageBitmap? = rememberRemoteImage(url, null)
+fun rememberRemoteImage(url: String?): ImageBitmap? = rememberRemoteImage(listOfNotNull(url), null)
 
 @Composable
-fun rememberLocalFirstImage(bytes: ByteArray?, remoteUrl: String?): ImageBitmap? {
+fun rememberRemoteImage(urls: List<String>): ImageBitmap? = rememberRemoteImage(urls, null)
+
+@Composable
+fun rememberLocalFirstImage(bytes: ByteArray?, remoteUrls: List<String>): ImageBitmap? {
     val local = remember(bytes) {
         bytes?.let { runCatching { Image.makeFromEncoded(it).toComposeImageBitmap() }.getOrNull() }
     }
-    val remote = rememberRemoteImage(remoteUrl.takeIf { local == null })
+    val remote = rememberRemoteImage(remoteUrls.takeIf { local == null }.orEmpty())
     return local ?: remote
 }
 
 @Composable
-private fun rememberRemoteImage(url: String?, fallback: ImageBitmap?): ImageBitmap? {
+private fun rememberRemoteImage(urls: List<String>, fallback: ImageBitmap?): ImageBitmap? {
     val httpClient = koinInject<HttpClient>()
-    val image by produceState(fallback, url, fallback) {
+    val candidates = remember(urls) { urls.filter(String::isNotBlank).distinct() }
+    val image by produceState(fallback, candidates, fallback) {
         value = fallback
-        if (url.isNullOrBlank()) return@produceState
-
-        value = try {
-            Image.makeFromEncoded(httpClient.get(url).body<ByteArray>())
-                .toComposeImageBitmap()
-        } catch (exception: CancellationException) {
-            throw exception
-        } catch (_: Exception) {
-            fallback
+        candidates.forEach { url ->
+            val loaded = try {
+                Image.makeFromEncoded(httpClient.get(url).body<ByteArray>())
+                    .toComposeImageBitmap()
+            } catch (exception: CancellationException) {
+                throw exception
+            } catch (_: Exception) {
+                null
+            }
+            if (loaded != null) {
+                value = loaded
+                return@produceState
+            }
         }
     }
     return image

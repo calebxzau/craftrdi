@@ -19,6 +19,7 @@ import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.painter.BitmapPainter
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.WindowDecoration
@@ -41,6 +42,7 @@ import calebxzau.craftrdi.client.database.PlayRecordStore
 import calebxzau.craftrdi.client.filesystem.AppDirectories
 import calebxzau.craftrdi.client.game.McInstallationScanner
 import calebxzau.craftrdi.client.game.McInstallationStore
+import calebxzau.craftrdi.client.game.GameWindowSize
 import calebxzau.craftrdi.client.modpack.ModpackDeleter
 import calebxzau.craftrdi.client.modpack.ModpackInstaller
 import calebxzau.craftrdi.client.modcatalog.UnifiedModCatalog
@@ -66,6 +68,7 @@ import kotlinx.coroutines.runBlocking
 import org.koin.core.context.startKoin
 import java.awt.Dimension
 import java.awt.Toolkit
+import java.util.concurrent.atomic.AtomicReference
 
 @OptIn(ExperimentalComposeUiApi::class)
 fun main() {
@@ -75,8 +78,9 @@ fun main() {
 
     val logger = KotlinLogging.logger {}
     val config = AppConfigStore.loadOrCreate()
+    val gameWindowSize = AtomicReference<GameWindowSize?>(null)
     val koinApplication = startKoin {
-        modules(appModule(config))
+        modules(appModule(config, gameWindowSize::get))
     }
     runBlocking {
         koinApplication.koin.get<ModpackDeleter>().recoverStaleDeletingDirectories()
@@ -207,7 +211,13 @@ fun main() {
                         authCoordinator.startAutoLogin()
                     }
 
-                    Box(modifier = Modifier.fillMaxSize()) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .onSizeChanged { size ->
+                                gameWindowSize.set(GameWindowSize(size.width, size.height))
+                            }
+                    ) {
                         WindowChrome(
                             windowState = windowState,
                             minimumSize = minimumSize,
@@ -301,7 +311,7 @@ fun main() {
                     if (showExitConfirm) {
                         AlertDialog(
                             onDismissRequest = { showExitConfirm = false },
-                            title = { Text("仍有游戏或任务正在执行") },
+                            title = { Text("仍有MC或任务正在执行") },
                             text = { Text(buildExitConfirmMessage(activeTasks, activePlaySessions)) },
                             confirmButton = {
                                 TextButton(
@@ -331,11 +341,11 @@ private fun buildExitConfirmMessage(
     val games = activePlaySessions.joinToString("\n") { "• ${it.modpack.name}" }
     return buildString {
         if (activePlaySessions.isNotEmpty()) {
-            append("${activePlaySessions.size} 个游戏会话仍在运行：\n$games\n")
+            append("${activePlaySessions.size} 个MC会话仍在运行：\n$games\n")
         }
         if (activeTasks.isNotEmpty()) {
             append("${activeTasks.size} 个任务仍在运行：\n$titles$more\n")
         }
-        append("\n退出会结束这些游戏和任务。")
+        append("\n退出会结束这些MC和任务。")
     }
 }

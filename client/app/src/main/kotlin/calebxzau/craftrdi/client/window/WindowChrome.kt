@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -47,6 +46,7 @@ import calebxzau.craftrdi.client.app.AppIcons
 import calebxzau.craftrdi.client.app.IconFontFamily
 import calebxzau.craftrdi.client.app.UIFontFamily
 import calebxzau.craftrdi.client.ui.PlayerHeadButton
+import calebxzau.craftrdi.client.ui.RDropdownMenuItem
 import calebxzau.craftrdi.client.ui.SimpleTooltip
 import calebxzau.craftrdi.client.ui.rememberSkinImage
 import calebxzau.craftrdi.client.util.baseRoundCornerRadius
@@ -345,17 +345,17 @@ private fun AccountMenu(
             onDismissRequest = { expanded = false },
             offset = DpOffset(0.dp, 12.dp),
         ) {
-            AccountMenuItem(
+            RDropdownMenuItem(
                 icon = "\uF007",
-                label = "个人信息",
+                text = "个人信息",
                 onClick = {
                     expanded = false
                     onOpenPersonalInfo()
                 }
             )
-            AccountMenuItem(
+            RDropdownMenuItem(
                 icon = "\uF2F5",
-                label = "退出登录",
+                text = "退出登录",
                 onClick = {
                     expanded = false
                     onLogout()
@@ -363,37 +363,6 @@ private fun AccountMenu(
             )
         }
     }
-}
-
-@Composable
-private fun AccountMenuItem(
-    icon: String,
-    label: String,
-    enabled: Boolean = true,
-    onClick: () -> Unit
-) {
-    DropdownMenuItem(
-        text = {
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-                    text = icon,
-                    fontFamily = IconFontFamily,
-                    fontSize = 15.sp,
-                    color = MaterialTheme.colorScheme.primary
-                )
-                Text(
-                    text = label,
-                    style = MaterialTheme.typography.bodyMedium
-                )
-            }
-        },
-        onClick = onClick,
-        enabled = enabled,
-        modifier = Modifier.height(30.dp)
-    )
 }
 
 @Composable

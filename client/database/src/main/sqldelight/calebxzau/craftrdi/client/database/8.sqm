@@ -1,0 +1,10 @@
+CREATE TABLE mod_update_cache (
+    platform TEXT NOT NULL,
+    installed_file_id TEXT NOT NULL,
+    minecraft_version TEXT NOT NULL,
+    loader TEXT NOT NULL,
+    channels TEXT NOT NULL,
+    latest_file_json TEXT,
+    checked_at INTEGER NOT NULL,
+    PRIMARY KEY (platform, installed_file_id, minecraft_version, loader, channels)
+);

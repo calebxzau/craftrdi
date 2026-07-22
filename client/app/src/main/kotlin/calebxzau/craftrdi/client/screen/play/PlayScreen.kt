@@ -58,10 +58,10 @@ fun PlayScreen(
     val selected = sessions.firstOrNull { it.id == selectedId }
     Box(Modifier.fillMaxSize()) {
         ScreenContentSurface {
-            TitleRow("游戏控制台", onBack = onBack)
+            TitleRow("MC控制台", onBack = onBack)
             if (sessions.isEmpty()) {
                 Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    Text("暂无游戏会话")
+                    Text("暂无MC会话")
                 }
                 return@ScreenContentSurface
             }
@@ -125,7 +125,7 @@ private fun androidx.compose.foundation.layout.RowScope.PlaySessionContent(
             when (status) {
                 PlaySessionStatus.PREPARING -> Button(onClick = onCancel) { Text("取消准备") }
                 PlaySessionStatus.CANCELLING -> Button(onClick = {}, enabled = false) { Text("正在取消") }
-                PlaySessionStatus.RUNNING -> Button(onClick = onStop) { Text("结束游戏") }
+                PlaySessionStatus.RUNNING -> Button(onClick = onStop) { Text("结束MC") }
                 PlaySessionStatus.STOPPING -> Button(onClick = {}, enabled = false) { Text("正在结束") }
                 PlaySessionStatus.EXITED,
                 PlaySessionStatus.FAILED,
