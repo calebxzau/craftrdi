@@ -1,3 +1,26 @@
+
+read game source, i have an idea about minecraft network-efficient multiplaying:
+1. player1 sets "firm sections" for a singleplayer world, then upload the firm sections to craftrdi server
+2. afterwards, when player1 changes data of any part of firm section, the changed part will be updated on server
+3. new player2 wanna join player1's world, he must have the same game registry with player1.(by hash checking instead
+   of full compare)
+   then he generate a new world with player1's settings, and download firmsections override corresponding parts of the
+   new world
+4. after firmsections are downloaded,player2 now opens his world and his integrated server(igs for abbr following)
+   will be started
+5. player2's igs's ticking should be paused, only processing terrain generating, no need process other game logic
+   like block place/break, then we use proxy to connect player2 to player1's igs
+   we use player1's igs logic to avoid tick conflict but no need transmit terrain from player1 to player2 for saving
+   bandwidth, terrain will use player2's igs's
+6. if player3,player4,player5 etc. joins, do the same method. every modify made by players in firm sections should be
+   sent to craftrdi server
+7. when player1(the world host) close his game or disconnect craftrdi,select a random player which may be player3
+   connect to his world,his igs will immediately unpause and start ticking, proxy let other players connect to player3's
+   igs
+8. if player3 close or disconnect, do previous step again, choose new host , start his tick, and proxy connect his
+   igs.
+   do you have any advice, and tell me the cons and pros
+
 结论：核心目标可行，但要把架构从“多个IGS同时参与同一世界”改成：
 
 > 单一权威IGS负责游戏逻辑，其他玩家使用本地区块缓存提供地形数据；craftrdi负责内容存储、主机选举和迁移检查点。
@@ -407,3 +430,4 @@ Seam放在[PlayerChunkSender.sendChunk](</mnt/c/Users/calebxzhou/Documents/codin
   - 回退发送字节数
 
 这个切片稳定后，第2步才是把Blob上传到craftrdi，让新玩家不必先从player1下载一次。
+

@@ -8,7 +8,8 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import java.nio.file.Files
-import java.util.UUID
+import kotlin.uuid.Uuid
+import kotlin.uuid.toJavaUuid
 
 class PlayRecordStoreTest {
     @Test
@@ -16,7 +17,7 @@ class PlayRecordStoreTest {
         val databaseFile = Files.createTempDirectory("play-record-store").resolve("data.db")
         val modpackStore = createModpackStore(databaseFile)
         val playStore = createPlayRecordStore(databaseFile)
-        val modpackId = UUID.randomUUID()
+        val modpackId = Uuid.generateV7().toJavaUuid()
         modpackStore.save(
             Modpack(
                 id = modpackId,
@@ -25,8 +26,8 @@ class PlayRecordStoreTest {
                 loader = ModLoader.forge
             )
         ).getOrThrow()
-        val completed = UUID.randomUUID()
-        val interrupted = UUID.randomUUID()
+        val completed = Uuid.generateV7().toJavaUuid()
+        val interrupted = Uuid.generateV7().toJavaUuid()
         playStore.start(completed, modpackId, 1_000).getOrThrow()
         playStore.finish(completed, 11_000, PlayEndReason.EXITED, 0).getOrThrow()
         playStore.start(interrupted, modpackId, 20_000).getOrThrow()

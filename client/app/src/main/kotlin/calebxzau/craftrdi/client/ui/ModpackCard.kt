@@ -125,7 +125,7 @@ fun ModpackCard(
     }
 }
 
-private fun formatPlayDuration(seconds: Long): String {
+fun formatPlayDuration(seconds: Long): String {
     if (seconds == 0L) return "0m"
 
     val totalMinutes = seconds / 60

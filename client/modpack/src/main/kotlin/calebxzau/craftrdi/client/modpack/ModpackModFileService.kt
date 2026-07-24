@@ -8,6 +8,7 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonPrimitive
 import net.peanuuutz.tomlkt.Toml
+import java.io.InputStream
 import java.nio.file.Files
 import java.nio.file.Path
 import java.nio.file.StandardCopyOption
@@ -15,6 +16,7 @@ import java.util.UUID
 import java.util.jar.Attributes
 import java.util.jar.Manifest
 import java.util.zip.ZipFile
+import java.util.zip.ZipInputStream
 import kotlin.io.path.name
 
 private const val MOD_JAR_SUFFIX = ".jar"
@@ -64,6 +66,15 @@ data class LocalModFile(
 class ModpackModFileService(
     private val versionsDirectory: Path
 ) {
+    fun containsEnabledMod(modpackId: UUID, modId: String): Result<Boolean> = runCatching {
+        val directory = modsDirectory(modpackId)
+        if (!Files.isDirectory(directory)) return@runCatching false
+        Files.list(directory).use { paths ->
+            paths.filter { Files.isRegularFile(it) && it.name.endsWith(MOD_JAR_SUFFIX, ignoreCase = true) }
+                .anyMatch { path -> Files.newInputStream(path).use { archiveContainsMod(it, modId) } }
+        }
+    }
+
     fun scan(modpackId: UUID): Result<List<LocalModFile>> = runCatching {
         val directory = modsDirectory(modpackId)
         if (!Files.isDirectory(directory)) return@runCatching emptyList()
@@ -225,6 +236,28 @@ class ModpackModFileService(
         )
     }
 
+    private fun archiveContainsMod(input: InputStream, modId: String): Boolean =
+        ZipInputStream(input).use { archive ->
+            var found = false
+            while (!found) {
+                val entry = archive.nextEntry ?: break
+                when {
+                    entry.name in METADATA_PATHS -> {
+                        val metadata = MODS_TOML.decodeFromString(
+                            ModsTomlMetadata.serializer(),
+                            archive.bufferedReader().readText()
+                        )
+                        found = metadata.mods.any { it.modId == modId }
+                    }
+                    entry.name.startsWith(JARJAR_DIRECTORY) &&
+                        entry.name.endsWith(MOD_JAR_SUFFIX, ignoreCase = true) -> {
+                        found = archive.readBytes().inputStream().use { archiveContainsMod(it, modId) }
+                    }
+                }
+            }
+            found
+        }
+
     private fun parseLegacyMetadata(text: String): LegacyMetadata {
         val root = Json.parseToJsonElement(text)
         val entries = when (root) {
@@ -278,6 +311,7 @@ class ModpackModFileService(
         val MODS_TOML = Toml { ignoreUnknownKeys = true }
         val METADATA_PATHS = listOf("META-INF/neoforge.mods.toml", "META-INF/mods.toml")
         const val LEGACY_METADATA_PATH = "mcmod.info"
+        const val JARJAR_DIRECTORY = "META-INF/jarjar/"
         const val MANIFEST_PATH = "META-INF/MANIFEST.MF"
         const val FML_MOD_TYPE_ATTRIBUTE = "FMLModType"
         const val FILE_JAR_VERSION = "\${file.jarVersion}"

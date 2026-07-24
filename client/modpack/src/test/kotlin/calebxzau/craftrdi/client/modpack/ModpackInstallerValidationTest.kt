@@ -27,6 +27,8 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
+import kotlin.uuid.Uuid
+import kotlin.uuid.toJavaUuid
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class ModpackInstallerValidationTest {
@@ -42,7 +44,7 @@ class ModpackInstallerValidationTest {
     @Test
     fun rejectsExistingNameIgnoringCase() = runTest {
         val existing = Modpack(
-            id = UUID.randomUUID(),
+            id = Uuid.generateV7().toJavaUuid(),
             name = "RDI5",
             mcVer = McVersion.MC20,
             loader = ModLoader.forge

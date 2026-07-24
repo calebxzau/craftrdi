@@ -204,7 +204,14 @@ internal class ManifestLaunchResolver(
                 .ifEmpty { fail(GameLaunchError.MissingVersionJar(candidates)) }
         }
 
-        return (libraryPaths + existingVersionJars).distinct()
+        val additionalClasspath = request.additionalClasspath.map { path ->
+            path.toAbsolutePath().normalize()
+        }
+        if (additionalClasspath.any { !Files.isRegularFile(it) || !it.fileName.toString().endsWith(".jar", ignoreCase = true) }) {
+            fail(GameLaunchError.InvalidAdditionalClasspath(additionalClasspath))
+        }
+        return (libraryPaths + existingVersionJars + additionalClasspath)
+            .distinctBy { it.toAbsolutePath().normalize() }
     }
 
     private fun resolveLaunchVersionJarCandidates(

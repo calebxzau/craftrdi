@@ -44,6 +44,8 @@ import java.time.Instant
 import java.util.UUID
 import java.util.zip.ZipEntry
 import java.util.zip.ZipOutputStream
+import kotlin.uuid.Uuid
+import kotlin.uuid.toJavaUuid
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -563,7 +565,7 @@ class ModpackModManagerTest {
     }
 
     private fun modpack(loader: ModLoader = ModLoader.forge) = Modpack(
-        id = UUID.randomUUID(),
+        id = Uuid.generateV7().toJavaUuid(),
         name = "Test",
         comment = null,
         iconUrl = null,

@@ -12,6 +12,7 @@ object AppIcons {
     const val Download = "\uF019"
     const val AnglesDown = "\uF103"
     const val Save = "\uF0C7"
+    const val Stop = "\uF04D"
     const val Eye = "\uF06E"
     const val EyeSlash = "\uF070"
 }

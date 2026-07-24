@@ -10,6 +10,7 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.TooltipAnchorPosition
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.ExperimentalComposeUiApi
@@ -52,6 +53,7 @@ fun HomeScreen(
     warningId: Long = 0,
     onInstallModpack: () -> Unit,
     onOpenPlay: (String) -> Unit,
+    onOpenInfo: (String) -> Unit,
     onOpenResourcePacks: (String) -> Unit,
     onOpenShaderPacks: (String) -> Unit,
     onOpenMods: (String) -> Unit,
@@ -82,60 +84,76 @@ fun HomeScreen(
         modifier = Modifier.fillMaxSize()
     ) {
         ScreenContentSurface {
-            TitleRow("我的整合包") {
-                CircleIconButton("\uDB86\uDDD5", "添加", onClick = onInstallModpack)
-            }
+            TitleRow("我的整合包")
 
-            when {
-                state.isLoading -> HomeStatusContent {
-                    CircularProgressIndicator()
-                }
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .weight(1f)
+            ) {
+                when {
+                    state.isLoading -> HomeStatusContent {
+                        CircularProgressIndicator()
+                    }
 
-                state.loadFailed -> HomeStatusContent {
-                    Text("整合包加载失败")
-                }
+                    state.loadFailed -> HomeStatusContent {
+                        Text("整合包加载失败")
+                    }
 
-                state.modpacks.isEmpty() -> HomeStatusContent {
-                    Text("没有整合包，请先安装")
-                }
+                    state.modpacks.isEmpty() -> HomeStatusContent {
+                        Text("没有整合包，请先安装")
+                    }
 
-                else -> RScrollableColumn(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .weight(1f),
-                    contentPadding = PaddingValues(20.dp)
-                ) {
-                    FlowRowV(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(16.dp),
-                        verticalArrangement = Arrangement.spacedBy(16.dp)
+                    else -> RScrollableColumn(
+                        modifier = Modifier.fillMaxSize(),
+                        contentPadding = PaddingValues(20.dp)
                     ) {
-                        state.modpacks.forEach { item ->
-                            HomeModpackCard(
-                                item = item,
-                                onPlay = {
-                                    viewModel.launchModpack(item.modpack)?.let(onOpenPlay)
-                                },
-                                onDelete = {
-                                    if (viewModel.canDelete(item.modpack)) pendingDelete = item.modpack
-                                },
-                                onOpenResourcePacks = { onOpenResourcePacks(item.modpack.id.toString()) },
-                                onOpenShaderPacks = { onOpenShaderPacks(item.modpack.id.toString()) },
-                                onOpenMods = { onOpenMods(item.modpack.id.toString()) },
-                                onOpenDirectory = {
-                                    directoryOpener.open(
-                                        AppDirectories.versionsDir.resolve(item.modpack.id.toString())
-                                    ).onFailure { error ->
-                                        scope.launch {
-                                            snackbarHostState.showSnackbar(
-                                                error.message ?: "无法打开整合包安装目录"
-                                            )
+                        FlowRowV(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(16.dp),
+                            verticalArrangement = Arrangement.spacedBy(16.dp)
+                        ) {
+                            state.modpacks.forEach { item ->
+                                HomeModpackCard(
+                                    item = item,
+                                    onPlay = {
+                                        viewModel.launchModpack(item.modpack)?.let(onOpenPlay)
+                                    },
+                                    onOpenInfo = { onOpenInfo(item.modpack.id.toString()) },
+                                    onDelete = {
+                                        if (viewModel.canDelete(item.modpack)) pendingDelete = item.modpack
+                                    },
+                                    onOpenResourcePacks = { onOpenResourcePacks(item.modpack.id.toString()) },
+                                    onOpenShaderPacks = { onOpenShaderPacks(item.modpack.id.toString()) },
+                                    onOpenMods = { onOpenMods(item.modpack.id.toString()) },
+                                    onOpenDirectory = {
+                                        directoryOpener.open(
+                                            AppDirectories.versionsDir.resolve(item.modpack.id.toString())
+                                        ).onFailure { error ->
+                                            scope.launch {
+                                                snackbarHostState.showSnackbar(
+                                                    error.message ?: "无法打开整合包安装目录"
+                                                )
+                                            }
                                         }
                                     }
-                                }
-                            )
+                                )
+                            }
                         }
                     }
+                }
+
+                Box(
+                    modifier = Modifier
+                        .align(Alignment.BottomEnd)
+                        .padding(20.dp)
+                ) {
+                    CircleIconButton(
+                        icon = "\uDB86\uDDD5",
+                        label = "添加",
+                        tooltipAnchorPosition = TooltipAnchorPosition.Above,
+                        onClick = onInstallModpack
+                    )
                 }
             }
         }
@@ -183,6 +201,7 @@ fun HomeScreen(
 private fun HomeModpackCard(
     item: HomeModpackItem,
     onPlay: () -> Unit,
+    onOpenInfo: () -> Unit,
     onDelete: () -> Unit,
     onOpenResourcePacks: () -> Unit,
     onOpenShaderPacks: () -> Unit,
@@ -239,6 +258,14 @@ private fun HomeModpackCard(
                     }
                 )
                 RDropdownMenuItem(
+                    text = "信息",
+                    icon = "\uF05A",
+                    onClick = {
+                        menuExpanded = false
+                        onOpenInfo()
+                    }
+                )
+                RDropdownMenuItem(
                     text = "模组",
                     icon = "\uF1B2",
                     onClick = {
@@ -247,7 +274,7 @@ private fun HomeModpackCard(
                     }
                 )
                 RDropdownMenuItem(
-                    text = "资源包",
+                    text = "材质",
                     icon = "\uDB80\uDEA2",
                     onClick = {
                         menuExpanded = false
@@ -255,7 +282,7 @@ private fun HomeModpackCard(
                     }
                 )
                 RDropdownMenuItem(
-                    text = "光影包",
+                    text = "光影",
                     icon = "\uDB83\uDC4A",
                     onClick = {
                         menuExpanded = false
@@ -263,7 +290,7 @@ private fun HomeModpackCard(
                     }
                 )
                 RDropdownMenuItem(
-                    text = "文件夹",
+                    text = "目录",
                     icon = "\uEAED",
                     onClick = {
                         menuExpanded = false
@@ -286,13 +313,12 @@ private fun HomeModpackCard(
 }
 
 @Composable
-private fun ColumnScope.HomeStatusContent(
+private fun HomeStatusContent(
     content: @Composable () -> Unit
 ) {
     Box(
         modifier = Modifier
-            .fillMaxWidth()
-            .weight(1f),
+            .fillMaxSize(),
         contentAlignment = Alignment.Center
     ) {
         content()

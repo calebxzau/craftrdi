@@ -7,9 +7,13 @@ import calebxzau.craftrdi.client.game.GameLaunchRequest
 import calebxzau.craftrdi.client.game.GameLauncher
 import calebxzau.craftrdi.client.game.GameProcessEvent
 import calebxzau.craftrdi.client.game.GameWindowSize
+import calebxzau.craftrdi.client.game.GameBridgeRuntimeClasspath
 import calebxzau.craftrdi.client.game.LaunchAccount
 import calebxzau.craftrdi.client.game.Modpack
+import calebxzau.craftrdi.client.gamebridge.GameBridgeHost
+import calebxzau.craftrdi.client.gamebridge.GameBridgeLease
 import calebxzau.craftrdi.client.modpack.ModpackDeleter
+import calebxzau.craftrdi.client.modpack.ModpackModFileService
 import calebxzau.craftrdi.client.modpack.ModpackModManager
 import calebxzau.craftrdi.client.task.ClientTaskManager
 import calebxzau.craftrdi.client.task.Task
@@ -30,6 +34,8 @@ import kotlinx.coroutines.joinAll
 import java.nio.file.Files
 import java.nio.file.Path
 import java.util.UUID
+import kotlin.uuid.Uuid
+import kotlin.uuid.toJavaUuid
 
 fun interface PlayIdentityProvider {
     fun currentIdentity(): PlayIdentity
@@ -43,8 +49,10 @@ class PlayCoordinator(
     private val playRecordStore: PlayRecordStore,
     private val physicalMemoryProvider: PhysicalMemoryProvider,
     private val configuredMemoryMbProvider: () -> Int,
+    private val modFileService: ModpackModFileService,
     private val windowSizeProvider: () -> GameWindowSize? = { null },
     private val taskQueue: TaskQueue = ClientTaskManager,
+    private val gameBridgeHost: GameBridgeHost? = null,
     private val scope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.IO),
     private val now: () -> Long = System::currentTimeMillis
 ) : AutoCloseable {
@@ -66,7 +74,7 @@ class PlayCoordinator(
                 return PlayLaunchResult.Rejected("整合包正在执行Mod操作")
             }
             sessions.value.firstOrNull {
-                it.modpack.id == modpack.id && it.status.value.isActive
+                it.modpack.value.id == modpack.id && it.status.value.isActive
             }?.let { return PlayLaunchResult.Existing(it.id) }
             if (sessions.value.count { it.status.value.isActive } >= MAX_ACTIVE_SESSIONS) {
                 return PlayLaunchResult.Rejected("最多只能同时运行${MAX_ACTIVE_SESSIONS}个整合包")
@@ -79,7 +87,7 @@ class PlayCoordinator(
                 return PlayLaunchResult.Rejected("另一个整合包正在准备启动")
             }
 
-            val session = PlaySession(UUID.randomUUID(), modpack)
+            val session = PlaySession(Uuid.generateV7().toJavaUuid(), modpack)
             mutableSessions.value = sessions.value + session
             val task = Task.Leaf("启动整合包：${modpack.name}") { context ->
                 prepareAndLaunch(session, context)
@@ -122,7 +130,13 @@ class PlayCoordinator(
     }
 
     fun activeSession(modpackId: UUID): PlaySession? =
-        sessions.value.firstOrNull { it.modpack.id == modpackId && it.status.value.isActive }
+        sessions.value.firstOrNull { it.modpack.value.id == modpackId && it.status.value.isActive }
+
+    fun updateModpackMetadata(modpack: Modpack) {
+        sessions.value
+            .filter { it.modpack.value.id == modpack.id }
+            .forEach { it.updateModpack(modpack) }
+    }
 
     suspend fun shutdownAndJoin() {
         sessions.value.filter { it.status.value == PlaySessionStatus.PREPARING }
@@ -149,20 +163,44 @@ class PlayCoordinator(
         session: PlaySession,
         context: calebxzau.craftrdi.client.task.TaskContext
     ) {
+        var bridgeLease: GameBridgeLease? = null
         try {
-            session.append("[RDI] 准备启动${session.modpack.name}")
-            val instanceDir = minecraftDir.resolve("versions").resolve(session.modpack.id.toString())
+            val modpack = session.modpack.value
+            session.append("[RDI] 准备启动${modpack.name}")
+            val instanceDir = minecraftDir.resolve("versions").resolve(modpack.id.toString())
             require(Files.isDirectory(instanceDir)) { "整合包目录不存在：$instanceDir" }
             val prepared = repairer.prepare(
-                modpack = session.modpack,
+                modpack = modpack,
                 context = context,
                 log = session::append
             )
             context.ensureActive()
             val identity = identityProvider.currentIdentity()
-            val loaderVersion = session.modpack.mcVer.loaderVersions.getValue(session.modpack.loader)
+            val loaderVersion = modpack.mcVer.loaderVersions.getValue(modpack.loader)
+            bridgeLease = gameBridgeHost?.allow(modpack.id)
+            val bridgeJvmArgs = gameBridgeHost?.let { host ->
+                listOf(
+                    "-Dcraftrdi.gamebridge.port=${host.port}",
+                    "-Dcraftrdi.modpack.id=${modpack.id}",
+                )
+            }.orEmpty()
+            val bridgeClasspath = if (gameBridgeHost == null) {
+                emptyList()
+            } else {
+                val hasKotlinForForge = modFileService
+                    .containsEnabledMod(modpack.id, "kotlinforforge")
+                    .getOrThrow()
+                session.append(
+                    if (hasKotlinForForge) {
+                        "[RDI] 检测到Kotlin for Forge，使用整合包提供的Kotlin运行库"
+                    } else {
+                        "[RDI] 未检测到Kotlin for Forge，注入CraftRDI Kotlin运行库"
+                    }
+                )
+                GameBridgeRuntimeClasspath.resolve(includeKotlinRuntime = !hasKotlinForForge)
+            }
             val request = GameLaunchRequest(
-                mcVersion = session.modpack.mcVer,
+                mcVersion = modpack.mcVer,
                 installation = GameInstallation(
                     minecraftDir = minecraftDir,
                     instanceDir = instanceDir,
@@ -175,23 +213,26 @@ class PlayCoordinator(
                     userType = identity.userType
                 ),
                 loaderVersion = loaderVersion,
-                versionId = session.modpack.id.toString(),
+                versionId = modpack.id.toString(),
                 windowSize = windowSizeProvider(),
                 maxMemoryMb = resolveGameMemoryMb(
                     configuredMb = configuredMemoryMbProvider(),
                     physicalMemory = physicalMemoryProvider.read(),
                 ),
-                extraJvmArgs = session.modpack.mcVer.plusJvmArgs
+                extraJvmArgs = modpack.mcVer.plusJvmArgs + bridgeJvmArgs,
+                additionalClasspath = bridgeClasspath,
             )
             val running = launcher.launch(request, scope).getOrThrow()
             val startedAt = now()
-            val recordId = UUID.randomUUID()
+            val recordId = Uuid.generateV7().toJavaUuid()
             try {
-                playRecordStore.start(recordId, session.modpack.id, startedAt).getOrThrow()
+                playRecordStore.start(recordId, modpack.id, startedAt).getOrThrow()
             } catch (error: Exception) {
                 running.stop(force = true)
                 throw error
             }
+            session.gameBridgeLease = bridgeLease
+            bridgeLease = null
             session.recordId = recordId
             session.runningGame = running
             session.setStatus(PlaySessionStatus.RUNNING)
@@ -209,6 +250,8 @@ class PlayCoordinator(
             session.setStatus(PlaySessionStatus.FAILED)
             session.append("[RDI] 启动失败：${error.message ?: "未知错误"}")
             throw error
+        } finally {
+            bridgeLease?.close()
         }
     }
 
@@ -243,6 +286,8 @@ class PlayCoordinator(
             } catch (error: Exception) {
                 session.append("[RDI] 游玩记录结束时间写入失败：${error.message ?: "未知错误"}")
             } finally {
+                session.gameBridgeLease?.close()
+                session.gameBridgeLease = null
                 session.setStatus(PlaySessionStatus.EXITED)
                 session.append("[RDI] Minecraft已退出，代码${exit.exitCode}")
             }

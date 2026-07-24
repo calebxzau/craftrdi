@@ -8,3 +8,4 @@
 - just use static check for code, no need compile, i will do it myself
 - on wsl, when you wanna read gradle cache, go windows host to read, not read ~
 - you may read each subproject's progress.md to reference what previous agent did
+- all uuids created by our project should use uuidv7

@@ -2,7 +2,6 @@ package calebxzau.craftrdi.client.modpack
 
 import calebxzau.craftrdi.shared.model.ModLoader
 import java.nio.file.Files
-import java.util.UUID
 import java.util.jar.Attributes
 import java.util.jar.JarOutputStream
 import java.util.jar.Manifest
@@ -13,12 +12,14 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
+import kotlin.uuid.Uuid
+import kotlin.uuid.toJavaUuid
 
 class ModpackModFileServiceTest {
     @Test
     fun scansDirectEnabledAndDisabledJars() {
         val root = Files.createTempDirectory("mod-files")
-        val modpackId = UUID.randomUUID()
+        val modpackId = Uuid.generateV7().toJavaUuid()
         val mods = root.resolve("$modpackId/mods")
         Files.createDirectories(mods.resolve("nested"))
         writeModJar(mods.resolve("enabled.jar"), "enabled", "Enabled Mod")
@@ -39,7 +40,7 @@ class ModpackModFileServiceTest {
     @Test
     fun disablesAndEnablesByRenamingTheJar() {
         val root = Files.createTempDirectory("mod-toggle")
-        val modpackId = UUID.randomUUID()
+        val modpackId = Uuid.generateV7().toJavaUuid()
         val mods = root.resolve("$modpackId/mods")
         Files.createDirectories(mods)
         writeModJar(mods.resolve("example.jar"), "example", "Example")
@@ -173,7 +174,7 @@ class ModpackModFileServiceTest {
     @Test
     fun readsManifestOnlyFmlLibraryAsValidFile() {
         val root = Files.createTempDirectory("fml-library")
-        val modpackId = UUID.randomUUID()
+        val modpackId = Uuid.generateV7().toJavaUuid()
         val mods = root.resolve("$modpackId/mods")
         Files.createDirectories(mods)
         val manifest = Manifest().apply {
@@ -196,7 +197,7 @@ class ModpackModFileServiceTest {
     @Test
     fun doesNotTrustUnknownFmlModType() {
         val root = Files.createTempDirectory("unknown-fml-type")
-        val modpackId = UUID.randomUUID()
+        val modpackId = Uuid.generateV7().toJavaUuid()
         val mods = root.resolve("$modpackId/mods")
         Files.createDirectories(mods)
         val manifest = Manifest().apply {
@@ -210,6 +211,30 @@ class ModpackModFileServiceTest {
 
             assertEquals("UNKNOWN", file.metadata.fmlModType)
             assertFalse(file.valid)
+        } finally {
+            root.toFile().deleteRecursively()
+        }
+    }
+
+    @Test
+    fun findsEnabledModInsideJarJarAndIgnoresDisabledJar() {
+        val root = Files.createTempDirectory("nested-mod-presence")
+        val modpackId = Uuid.generateV7().toJavaUuid()
+        val mods = root.resolve("$modpackId/mods")
+        Files.createDirectories(mods)
+        writeModJar(mods.resolve("direct.jar"), "direct_mod", "Direct Mod")
+        writeNestedModJar(mods.resolve("kff.jar.disabled"), "kotlinforforge")
+
+        try {
+            val service = ModpackModFileService(root)
+
+            assertTrue(service.containsEnabledMod(modpackId, "direct_mod").getOrThrow())
+            assertFalse(service.containsEnabledMod(modpackId, "kotlinforforge").getOrThrow())
+
+            writeNestedModJar(mods.resolve("kff.jar"), "kotlinforforge")
+
+            assertTrue(service.containsEnabledMod(modpackId, "kotlinforforge").getOrThrow())
+            assertFalse(service.containsEnabledMod(modpackId, "another_mod").getOrThrow())
         } finally {
             root.toFile().deleteRecursively()
         }
@@ -230,6 +255,29 @@ class ModpackModFileServiceTest {
                 displayName="$name"
                 """.trimIndent().encodeToByteArray()
             )
+            output.closeEntry()
+        }
+    }
+
+    private fun writeNestedModJar(path: java.nio.file.Path, modId: String) {
+        val nested = java.io.ByteArrayOutputStream().also { bytes ->
+            ZipOutputStream(bytes).use { output ->
+                output.putNextEntry(ZipEntry("META-INF/mods.toml"))
+                output.write(
+                    """
+                    modLoader="kotlinforforge"
+                    [[mods]]
+                    modId="$modId"
+                    version="1.0.0"
+                    displayName="Kotlin for Forge"
+                    """.trimIndent().encodeToByteArray()
+                )
+                output.closeEntry()
+            }
+        }.toByteArray()
+        ZipOutputStream(Files.newOutputStream(path)).use { output ->
+            output.putNextEntry(ZipEntry("META-INF/jarjar/kffmod.jar"))
+            output.write(nested)
             output.closeEntry()
         }
     }

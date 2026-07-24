@@ -23,6 +23,8 @@ import calebxzau.craftrdi.client.screen.login.LoginRoute
 import calebxzau.craftrdi.client.screen.login.LoginScreen
 import calebxzau.craftrdi.client.screen.modpackinstall.ModpackInstallRoute
 import calebxzau.craftrdi.client.screen.modpackinstall.ModpackInstallScreen
+import calebxzau.craftrdi.client.screen.modpackinfo.ModpackInfoRoute
+import calebxzau.craftrdi.client.screen.modpackinfo.ModpackInfoScreen
 import calebxzau.craftrdi.client.screen.mods.ModpackModRoute
 import calebxzau.craftrdi.client.screen.mods.ModpackModScreen
 import calebxzau.craftrdi.client.screen.personal.PersonalInfoRoute
@@ -101,9 +103,17 @@ fun App(
                     warningId = route.warningId,
                     onInstallModpack = { navController.navigate(ModpackInstallRoute) },
                     onOpenPlay = { sessionId -> navController.navigate(PlayRoute(sessionId)) },
+                    onOpenInfo = { modpackId -> navController.navigate(ModpackInfoRoute(modpackId)) },
                     onOpenResourcePacks = { modpackId -> navController.navigate(ResourcePackRoute(modpackId)) },
                     onOpenShaderPacks = { modpackId -> navController.navigate(ShaderPackRoute(modpackId)) },
                     onOpenMods = { modpackId -> navController.navigate(ModpackModRoute(modpackId)) }
+                )
+            }
+            composable<ModpackInfoRoute> { backStackEntry ->
+                val route = backStackEntry.toRoute<ModpackInfoRoute>()
+                ModpackInfoScreen(
+                    modpackId = route.modpackId,
+                    onBack = { navController.popBackStack() },
                 )
             }
             composable<ModpackModRoute> { backStackEntry ->
@@ -132,7 +142,7 @@ fun App(
             composable<PlayRoute> { backStackEntry ->
                 val route = backStackEntry.toRoute<PlayRoute>()
                 PlayScreen(
-                    initialSessionId = route.sessionId,
+                    sessionId = route.sessionId,
                     onBack = { navController.popBackStack() }
                 )
             }

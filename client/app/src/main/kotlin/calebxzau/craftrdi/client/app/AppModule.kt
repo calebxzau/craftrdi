@@ -31,11 +31,16 @@ import calebxzau.craftrdi.client.game.McInstallationStore
 import calebxzau.craftrdi.client.game.McInstallationValidator
 import calebxzau.craftrdi.client.game.ParallelMcDirectorySource
 import calebxzau.craftrdi.client.game.WindowsMcDriveProvider
+import calebxzau.craftrdi.client.gamebridge.DefaultGameBridgeHost
+import calebxzau.craftrdi.client.gamebridge.DesktopWindowController
+import calebxzau.craftrdi.client.gamebridge.GameBridgeHost
+import calebxzau.craftrdi.client.gamebridge.WindowController
 import calebxzau.craftrdi.client.modpack.LocalModpackScanner
 import calebxzau.craftrdi.client.modpack.LocalModpackArtifactLocator
 import calebxzau.craftrdi.client.modpack.ModpackArchiveReader
 import calebxzau.craftrdi.client.modpack.ModpackDeleter
 import calebxzau.craftrdi.client.modpack.ModpackInstaller
+import calebxzau.craftrdi.client.modpack.validateModpackIconUrl
 import calebxzau.craftrdi.client.modpack.ModpackContentManager
 import calebxzau.craftrdi.client.modpack.ModpackModFileService
 import calebxzau.craftrdi.client.modpack.ModpackModManager
@@ -60,6 +65,7 @@ import calebxzau.craftrdi.client.platform.ExternalBrowser
 import calebxzau.craftrdi.client.screen.home.HomeViewModel
 import calebxzau.craftrdi.client.screen.content.ModpackContentViewModel
 import calebxzau.craftrdi.client.screen.login.LoginViewModel
+import calebxzau.craftrdi.client.screen.modpackinfo.ModpackInfoViewModel
 import calebxzau.craftrdi.client.screen.modpackinstall.ModpackInstallViewModel
 import calebxzau.craftrdi.client.screen.mods.ModpackModViewModel
 import calebxzau.craftrdi.client.screen.personal.PersonalInfoViewModel
@@ -78,6 +84,7 @@ import calebxzau.craftrdi.client.play.SystemPhysicalMemoryProvider
 import calebxzau.craftrdi.client.play.RuntimePreparer
 import calebxzau.craftrdi.client.play.currentJavaExecutable
 import calebxzau.craftrdi.client.task.ClientTaskManager
+import io.ktor.client.HttpClient
 import org.koin.core.module.dsl.viewModel
 import org.koin.core.module.dsl.viewModelOf
 import org.koin.dsl.module
@@ -161,6 +168,9 @@ fun appModule(
     }
     single { GameMetadataRepository() }
     single { GameLauncher() }
+    single { DesktopWindowController() }
+    single<WindowController> { get<DesktopWindowController>() }
+    single<GameBridgeHost> { DefaultGameBridgeHost(get()) }
     single<PhysicalMemoryProvider> { SystemPhysicalMemoryProvider() }
     single<PlayIdentityProvider> {
         val accountSessionStore = get<AccountSessionStore>()
@@ -199,8 +209,10 @@ fun appModule(
             playRecordStore = get(),
             physicalMemoryProvider = get(),
             configuredMemoryMbProvider = { get<AppConfigRepository>().current().game.maxMemoryMb },
+            modFileService = get(),
             windowSizeProvider = gameWindowSizeProvider,
-            taskQueue = ClientTaskManager
+            taskQueue = ClientTaskManager,
+            gameBridgeHost = get(),
         )
     }
     single<MicrosoftAuthService> { RaphimcMicrosoftAuthService.create() }
@@ -224,6 +236,16 @@ fun appModule(
     }
     viewModel { LoginViewModel(get(), get()) }
     viewModelOf(::HomeViewModel)
+    viewModel { parameters ->
+        val httpClient = get<HttpClient>()
+        ModpackInfoViewModel(
+            modpackId = parameters.get(),
+            modpackStore = get(),
+            playRecordStore = get(),
+            updatePlaySessionMetadata = get<PlayCoordinator>()::updateModpackMetadata,
+            validateIconUrl = { url -> validateModpackIconUrl(httpClient, url) },
+        )
+    }
     viewModel { parameters ->
         ModpackContentViewModel(
             modpackId = parameters.get(),

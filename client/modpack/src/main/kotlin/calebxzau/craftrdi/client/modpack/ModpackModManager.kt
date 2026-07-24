@@ -37,6 +37,7 @@ import java.nio.file.Files
 import java.nio.file.Path
 import java.nio.file.StandardCopyOption
 import java.util.UUID
+import kotlin.uuid.Uuid
 
 data class ManagedModFile(
     val local: LocalModFile,
@@ -859,7 +860,7 @@ class ModpackModManager(
         val download = catalog.resolveDownload(file)
         val fileName = if (enabled) download.fileName else "${download.fileName}.disabled"
         val target = fileService.modsDirectory(modpackId).resolve(fileName)
-        val staging = target.resolveSibling(".${target.fileName}.${UUID.randomUUID()}.installing")
+        val staging = target.resolveSibling(".${target.fileName}.${Uuid.generateV7()}.installing")
         require(Files.notExists(target) || fileName in replaceableFileNames) {
             "文件名冲突：$fileName"
         }

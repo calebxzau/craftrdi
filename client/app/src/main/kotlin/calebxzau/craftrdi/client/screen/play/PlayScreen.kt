@@ -1,147 +1,106 @@
 package calebxzau.craftrdi.client.screen.play
 
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
-import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
+import calebxzau.craftrdi.client.app.AppIcons
 import calebxzau.craftrdi.client.play.PlayCoordinator
+import calebxzau.craftrdi.client.play.PlaySession
 import calebxzau.craftrdi.client.play.PlaySessionStatus
+import calebxzau.craftrdi.client.ui.CircleIconButton
 import calebxzau.craftrdi.client.ui.Console
+import calebxzau.craftrdi.client.ui.ScreenContentSize
 import calebxzau.craftrdi.client.ui.ScreenContentSurface
 import calebxzau.craftrdi.client.ui.TitleRow
+import calebxzau.craftrdi.client.ui.displayName
 import kotlinx.serialization.Serializable
 import org.koin.compose.koinInject
 import java.util.UUID
 
 @Serializable
 data class PlayRoute(
-    val sessionId: String? = null
+    val sessionId: String
 )
 
 @Composable
 fun PlayScreen(
-    initialSessionId: String?,
+    sessionId: String,
     onBack: () -> Unit,
     coordinator: PlayCoordinator = koinInject()
 ) {
     val sessions by coordinator.sessions.collectAsState()
-    var selectedId by remember(initialSessionId) {
-        mutableStateOf(initialSessionId?.let { runCatching { UUID.fromString(it) }.getOrNull() })
+    val parsedSessionId = remember(sessionId) {
+        runCatching { UUID.fromString(sessionId) }.getOrNull()
     }
+    val session = sessions.firstOrNull { it.id == parsedSessionId }
 
-    LaunchedEffect(sessions, initialSessionId) {
-        if (selectedId == null || sessions.none { it.id == selectedId }) {
-            selectedId = initialSessionId
-                ?.let { id -> sessions.firstOrNull { it.id.toString() == id }?.id }
-                ?: sessions.lastOrNull()?.id
+    LaunchedEffect(parsedSessionId, session) {
+        if (session == null) {
+            onBack()
         }
     }
 
-    val selected = sessions.firstOrNull { it.id == selectedId }
     Box(Modifier.fillMaxSize()) {
-        ScreenContentSurface {
-            TitleRow("MC控制台", onBack = onBack)
-            if (sessions.isEmpty()) {
-                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    Text("暂无MC会话")
-                }
-                return@ScreenContentSurface
-            }
-
-            Row(
-                modifier = Modifier.fillMaxSize().padding(12.dp),
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                Column(
-                    modifier = Modifier.width(190.dp).fillMaxHeight(),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    sessions.forEach { session ->
-                        val status by session.status.collectAsState()
-                        OutlinedButton(
-                            onClick = { selectedId = session.id },
-                            modifier = Modifier.width(190.dp)
-                        ) {
-                            Column {
-                                Text(session.modpack.name, maxLines = 1)
-                                Text(
-                                    status.displayName(),
-                                    style = MaterialTheme.typography.labelSmall
-                                )
-                            }
-                        }
-                    }
-                }
-
-                selected?.let { session ->
+        ScreenContentSurface(ScreenContentSize.LARGE) {
+            TitleRow("MC控制台", onBack = onBack){
+                session?.let {
                     PlaySessionContent(
-                        session = session,
-                        onCancel = { coordinator.cancel(session.id) },
-                        onStop = { coordinator.stop(session.id) },
-                        onRemove = { coordinator.remove(session.id) }
+                        session = it,
+                        onCancel = { coordinator.cancel(it.id) },
+                        onStop = { coordinator.stop(it.id) },
+                        onRemove = { coordinator.remove(it.id) },
                     )
                 }
+            }
+            session?.let { session ->
+                Console(session.console, Modifier.weight(1f))
             }
         }
     }
 }
 
 @Composable
-private fun androidx.compose.foundation.layout.RowScope.PlaySessionContent(
-    session: calebxzau.craftrdi.client.play.PlaySession,
+private fun PlaySessionContent(
+    session: PlaySession,
     onCancel: () -> Unit,
     onStop: () -> Unit,
     onRemove: () -> Unit
 ) {
+    val modpack by session.modpack.collectAsState()
     val status by session.status.collectAsState()
-
-    Column(
-        modifier = Modifier.weight(1f).fillMaxHeight(),
-        verticalArrangement = Arrangement.spacedBy(8.dp)
-    ) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            Text("${session.modpack.name} · ${status.displayName()}")
-            when (status) {
-                PlaySessionStatus.PREPARING -> Button(onClick = onCancel) { Text("取消准备") }
-                PlaySessionStatus.CANCELLING -> Button(onClick = {}, enabled = false) { Text("正在取消") }
-                PlaySessionStatus.RUNNING -> Button(onClick = onStop) { Text("结束MC") }
-                PlaySessionStatus.STOPPING -> Button(onClick = {}, enabled = false) { Text("正在结束") }
-                PlaySessionStatus.EXITED,
-                PlaySessionStatus.FAILED,
-                PlaySessionStatus.CANCELLED -> OutlinedButton(onClick = onRemove) { Text("移除会话") }
-            }
-        }
-        Console(session.console, Modifier.weight(1f))
+    val action = when (status) {
+        PlaySessionStatus.PREPARING -> onCancel
+        PlaySessionStatus.RUNNING -> onStop
+        PlaySessionStatus.EXITED,
+        PlaySessionStatus.FAILED,
+        PlaySessionStatus.CANCELLED -> onRemove
+        PlaySessionStatus.CANCELLING,
+        PlaySessionStatus.STOPPING -> null
     }
-}
+    val actionLabel = when (status) {
+        PlaySessionStatus.PREPARING -> "取消准备"
+        PlaySessionStatus.CANCELLING -> "正在取消"
+        PlaySessionStatus.RUNNING -> "结束MC"
+        PlaySessionStatus.STOPPING -> "正在结束"
+        PlaySessionStatus.EXITED,
+        PlaySessionStatus.FAILED,
+        PlaySessionStatus.CANCELLED -> "移除会话"
+    }
 
-private fun PlaySessionStatus.displayName(): String = when (this) {
-    PlaySessionStatus.PREPARING -> "准备中"
-    PlaySessionStatus.CANCELLING -> "正在取消"
-    PlaySessionStatus.RUNNING -> "运行中"
-    PlaySessionStatus.STOPPING -> "正在结束"
-    PlaySessionStatus.EXITED -> "已退出"
-    PlaySessionStatus.FAILED -> "启动失败"
-    PlaySessionStatus.CANCELLED -> "已取消"
+    Text("${modpack.name} · ${status.displayName()}")
+    CircleIconButton(
+        icon = AppIcons.Stop,
+        label = actionLabel,
+        bgColor = MaterialTheme.colorScheme.error,
+        enabled = action != null,
+        showText = false,
+        onClick = { action?.invoke() },
+    )
 }

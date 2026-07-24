@@ -128,6 +128,27 @@ class GameLauncherTest {
         }
     }
 
+    @Test
+    fun mergesAdditionalClasspathIntoTheSingleClasspathArgument() {
+        withTempInstall { root ->
+            val installation = createInstalledGame(root)
+            val okhttp = root.resolve("okhttp-5.4.0.jar")
+            Files.writeString(okhttp, "")
+
+            val plan = GameLauncher().createLaunchPlan(
+                GameLaunchRequest(
+                    mcVersion = McVersion.MC20,
+                    installation = installation,
+                    account = LaunchAccount("Caleb", "uuid", "token"),
+                    additionalClasspath = listOf(okhttp, okhttp),
+                ),
+            ).getOrThrow()
+
+            assertEquals(1, plan.jvmArgs.count { it == "-cp" })
+            assertEquals(1, plan.classpath.count { it.toAbsolutePath().normalize() == okhttp.toAbsolutePath().normalize() })
+        }
+    }
+
     private fun createInstalledGame(root: Path): GameInstallation {
         val minecraftDir = root.resolve("mc")
         val instanceDir = root.resolve("instance")

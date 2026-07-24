@@ -11,6 +11,8 @@ dependencies {
     implementation(project(":database"))
     implementation(project(":download"))
     implementation(project(":game"))
+    implementation(project(":game-bridge"))
+    implementation(project(":shared:game-bridge"))
     implementation(project(":hwspec"))
     implementation(project(":mod-catalog"))
     implementation(project(":modpack"))

@@ -3,6 +3,7 @@ import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 plugins {
     alias(libs.plugins.moddev)
     alias(libs.plugins.kotlin.jvm)
+    alias(libs.plugins.kotlin.serialization)
 }
 
 group = "calebxzau.craftrdi"
@@ -23,6 +24,11 @@ java {
 
 kotlin {
     jvmToolchain(25)
+    sourceSets {
+        val main by getting {
+            kotlin.srcDir("../../shared/game-bridge/src/main/kotlin")
+        }
+    }
     compilerOptions {
         jvmTarget.set(JvmTarget.JVM_25)
     }
@@ -43,6 +49,9 @@ neoForge {
             programArgument("2560")
             programArgument("--height")
             programArgument("1440")
+            systemProperty("mixin.hotSwap", "true")
+            systemProperty("craftrdi.debug", "true")
+            systemProperty("craftrdi.modpack.id", "true")
             gameDirectory = file("run")
         }
     }
@@ -55,7 +64,14 @@ neoForge {
 }
 
 dependencies {
-    compileOnly(kotlin("stdlib"))
+    implementation(kotlin("stdlib"))
+    add("additionalRuntimeClasspath", kotlin("stdlib"))
+    implementation(libs.kotlinx.serialization.json)
+    add("additionalRuntimeClasspath", libs.kotlinx.serialization.json)
+    implementation(libs.kotlinx.coroutines.core)
+    add("additionalRuntimeClasspath", libs.kotlinx.coroutines.core)
+    implementation(libs.okhttp)
+    add("additionalRuntimeClasspath", libs.okhttp)
 }
 
 val modProperties = mapOf(

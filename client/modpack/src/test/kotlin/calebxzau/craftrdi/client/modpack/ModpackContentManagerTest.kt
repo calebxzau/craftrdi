@@ -23,12 +23,14 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
+import kotlin.uuid.Uuid
+import kotlin.uuid.toJavaUuid
 
 class ModpackContentManagerTest {
     @Test
     fun readsDirectoryResourcePackIconAndDescription() = runTest {
         val root = Files.createTempDirectory("directory-resourcepack-metadata")
-        val modpackId = UUID.randomUUID()
+        val modpackId = Uuid.generateV7().toJavaUuid()
         val pack = root.resolve("$modpackId/resourcepacks/Folder Pack").createDirectories()
         pack.resolve("pack.png").writeBytes(PNG_BYTES)
         pack.resolve("pack.mcmeta").writeText("""{"pack":{"description":"Classic textures"}}""")
@@ -53,7 +55,7 @@ class ModpackContentManagerTest {
     @Test
     fun readsZipResourcePackIconAndTextComponentDescription() = runTest {
         val root = Files.createTempDirectory("zip-resourcepack-metadata")
-        val modpackId = UUID.randomUUID()
+        val modpackId = Uuid.generateV7().toJavaUuid()
         val resourcepacks = root.resolve("$modpackId/resourcepacks").createDirectories()
         val zip = resourcepacks.resolve("Faithful.zip")
         ZipOutputStream(Files.newOutputStream(zip)).use { output ->
@@ -88,7 +90,7 @@ class ModpackContentManagerTest {
     @Test
     fun missingResourcePackMetadataFallsBackWithoutChangingShaderEntries() = runTest {
         val root = Files.createTempDirectory("resourcepack-metadata-fallback")
-        val modpackId = UUID.randomUUID()
+        val modpackId = Uuid.generateV7().toJavaUuid()
         root.resolve("$modpackId/resourcepacks/No Metadata").createDirectories()
         root.resolve("$modpackId/shaderpacks/Shader Folder").createDirectories()
         val httpClient = HttpClient(MockEngine { error("HTTP request was not expected") })
@@ -151,7 +153,7 @@ class ModpackContentManagerTest {
                 taskQueue = TaskManager(scope = backgroundScope)
             )
 
-            val entries = manager.list(UUID.randomUUID(), ModpackContentType.SHADER_PACK).getOrThrow()
+            val entries = manager.list(Uuid.generateV7().toJavaUuid(), ModpackContentType.SHADER_PACK).getOrThrow()
 
             assertEquals(emptyList(), entries)
         } finally {
@@ -163,7 +165,7 @@ class ModpackContentManagerTest {
     @Test
     fun deletesDirectoryRecursively() = runTest {
         val root = Files.createTempDirectory("modpack-content-delete")
-        val modpackId = UUID.randomUUID()
+        val modpackId = Uuid.generateV7().toJavaUuid()
         val httpClient = HttpClient(MockEngine { error("HTTP request was not expected") })
         try {
             val manager = ModpackContentManager(
@@ -187,7 +189,7 @@ class ModpackContentManagerTest {
     @Test
     fun downloadsVerifiedFileAndSkipsMatchingExistingFile() = runTest {
         val root = Files.createTempDirectory("modpack-content-download")
-        val modpackId = UUID.randomUUID()
+        val modpackId = Uuid.generateV7().toJavaUuid()
         var requestCount = 0
         val httpClient = HttpClient(MockEngine {
             requestCount++

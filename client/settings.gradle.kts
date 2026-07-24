@@ -34,8 +34,11 @@ include(
     ":download",
     ":task",
     ":server-api",
-    ":shared:model"
+    ":shared:model",
+    ":shared:game-bridge",
+    ":game-bridge"
 )
 
 project(":shared").projectDir = file("../shared")
 project(":shared:model").projectDir = file("../shared/model")
+project(":shared:game-bridge").projectDir = file("../shared/game-bridge")

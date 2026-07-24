@@ -1,6 +1,6 @@
 package calebxzau.craftrdi.client.task
 
-import java.util.UUID
+import kotlin.uuid.Uuid
 
 data class TaskProgress(
     val message: String,
@@ -101,7 +101,7 @@ sealed interface Task {
 
 class TaskCancelledException(message: String = "任务已取消") : RuntimeException(message)
 
-fun newTaskId(): String = UUID.randomUUID().toString()
+fun newTaskId(): String = Uuid.generateV7().toString()
 
 internal fun taskPathKey(path: List<String>): String = path.joinToString(" / ")
 

@@ -136,7 +136,7 @@ fun Console(
                     exporting = false
                     snackbarHostState.showSnackbar(
                         result.fold(
-                            onSuccess = { "日志已导出到 $it" },
+                            onSuccess = { "日志已导出到桌面 ${it.fileName} 可以发给ai帮你解决问题" },
                             onFailure = { "日志导出失败：${it.message ?: "未知错误"}" },
                         )
                     )

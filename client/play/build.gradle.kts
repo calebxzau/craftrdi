@@ -8,6 +8,7 @@ dependencies {
     implementation(project(":download"))
     implementation(project(":modpack"))
     implementation(project(":game"))
+    implementation(project(":game-bridge"))
     implementation(project(":task"))
     implementation(project(":shared:model"))
     implementation(libs.kotlinx.coroutines.core)

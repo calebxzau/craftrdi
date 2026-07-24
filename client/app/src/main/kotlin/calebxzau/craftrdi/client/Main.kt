@@ -29,6 +29,7 @@ import androidx.compose.ui.window.rememberWindowState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.NavDestination.Companion.hasRoute
+import androidx.navigation.toRoute
 import calebxzau.craftrdi.client.app.App
 import calebxzau.craftrdi.client.app.AppBackgroundProvider
 import calebxzau.craftrdi.client.app.AppTheme
@@ -43,6 +44,10 @@ import calebxzau.craftrdi.client.filesystem.AppDirectories
 import calebxzau.craftrdi.client.game.McInstallationScanner
 import calebxzau.craftrdi.client.game.McInstallationStore
 import calebxzau.craftrdi.client.game.GameWindowSize
+import calebxzau.craftrdi.client.gamebridge.DesktopWindowController
+import calebxzau.craftrdi.client.gamebridge.GameBridgeHost
+import calebxzau.craftrdi.client.gamebridge.SingleInstanceManager
+import calebxzau.craftrdi.client.gamebridge.SingleInstanceStartup
 import calebxzau.craftrdi.client.modpack.ModpackDeleter
 import calebxzau.craftrdi.client.modpack.ModpackInstaller
 import calebxzau.craftrdi.client.modcatalog.UnifiedModCatalog
@@ -66,12 +71,35 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import org.koin.core.context.startKoin
+import calebxzau.craftrdi.shared.gamebridge.WindowShow
+import calebxzau.craftrdi.shared.gamebridge.GameBridgeCommandFailure
 import java.awt.Dimension
+import javax.swing.JOptionPane
 import java.awt.Toolkit
+import java.util.UUID
 import java.util.concurrent.atomic.AtomicReference
 
 @OptIn(ExperimentalComposeUiApi::class)
 fun main() {
+    val singleInstanceManager = SingleInstanceManager(AppDirectories.userDataDir)
+    when (val startup = singleInstanceManager.acquireOrActivate()) {
+        SingleInstanceStartup.Acquired -> Unit
+        SingleInstanceStartup.ActivatedExisting -> {
+            singleInstanceManager.close()
+            return
+        }
+
+        is SingleInstanceStartup.ActivationFailed -> {
+            JOptionPane.showMessageDialog(
+                null,
+                startup.reason,
+                "CraftRDI已在运行",
+                JOptionPane.ERROR_MESSAGE,
+            )
+            singleInstanceManager.close()
+            return
+        }
+    }
     AppDirectories.createRequiredDirectories()
     ModpackInstaller.deleteStaleInstallDirectories(AppDirectories.versionsDir)
     System.setProperty("craftrdi.logDir", AppDirectories.logDir.toString())
@@ -81,6 +109,33 @@ fun main() {
     val gameWindowSize = AtomicReference<GameWindowSize?>(null)
     val koinApplication = startKoin {
         modules(appModule(config, gameWindowSize::get))
+    }
+    val gameBridgeHost = koinApplication.koin.get<GameBridgeHost>()
+    val windowController = koinApplication.koin.get<DesktopWindowController>()
+    gameBridgeHost.register(WindowShow) {
+        try {
+            if (!windowController.show()) {
+                throw GameBridgeCommandFailure("Unable to show the CraftRDI window")
+            }
+        } catch (error: GameBridgeCommandFailure) {
+            throw error
+        } catch (error: Exception) {
+            throw GameBridgeCommandFailure("Unable to show the CraftRDI window", error)
+        }
+    }
+    try {
+        gameBridgeHost.start()
+    } catch (error: Exception) {
+        JOptionPane.showMessageDialog(
+            null,
+            "Game Bridge启动失败：${error.message ?: "未知错误"}",
+            "CraftRDI启动失败",
+            JOptionPane.ERROR_MESSAGE,
+        )
+        gameBridgeHost.close()
+        koinApplication.close()
+        singleInstanceManager.close()
+        return
     }
     runBlocking {
         koinApplication.koin.get<ModpackDeleter>().recoverStaleDeletingDirectories()
@@ -116,10 +171,12 @@ fun main() {
         val closeApplicationNow = {
             logger.info { "Stopping craftrdi" }
             applicationScope.cancel()
+            playCoordinator.close()
+            gameBridgeHost.close()
+            singleInstanceManager.close()
             koinApplication.koin.get<McInstallationStore>().close()
             koinApplication.koin.get<ModpackStore>().close()
             koinApplication.koin.get<PlayRecordStore>().close()
-            playCoordinator.close()
             authCoordinator.close()
             koinApplication.koin.get<SavedAccountStore>().close()
             koinApplication.koin.get<UnifiedModCatalog>().close()
@@ -130,12 +187,13 @@ fun main() {
         val taskEntries by ClientTaskManager.entries.collectAsState()
         val activeTasks = remember(taskEntries) { taskEntries.filter { it.status.isActive } }
         val playSessions by playCoordinator.sessions.collectAsState()
-        val activePlaySessions = buildList {
+        val playSessionStatuses = buildMap {
             playSessions.forEach { session ->
-            val status by session.status.collectAsState()
-                if (status.isActive) add(session)
+                val status by session.status.collectAsState()
+                put(session.id, status)
             }
         }
+        val activePlaySessions = playSessions.filter { playSessionStatuses[it.id]?.isActive == true }
         val uiScope = rememberCoroutineScope()
         var showExitConfirm by remember { mutableStateOf(false) }
         var exiting by remember { mutableStateOf(false) }
@@ -180,6 +238,11 @@ fun main() {
                     val navController = rememberNavController()
                     val currentBackStackEntry by navController.currentBackStackEntryAsState()
                     val settingsOpen = currentBackStackEntry?.destination?.hasRoute<SettingsRoute>() == true
+                    val currentPlaySessionId = currentBackStackEntry
+                        ?.takeIf { it.destination.hasRoute<PlayRoute>() }
+                        ?.let { entry ->
+                            runCatching { UUID.fromString(entry.toRoute<PlayRoute>().sessionId) }.getOrNull()
+                        }
                     val accountSession by accountSessionStore.session.collectAsState()
                     val snackbarHostState = remember { SnackbarHostState() }
                     val navigateHome = {
@@ -210,6 +273,18 @@ fun main() {
                     LaunchedEffect(authCoordinator) {
                         authCoordinator.startAutoLogin()
                     }
+                    LaunchedEffect(gameBridgeHost) {
+                        windowController.registerCurrentWindow()
+                        singleInstanceManager.writeRuntime(gameBridgeHost.port)
+                    }
+                    LaunchedEffect(playSessionStatuses, currentPlaySessionId) {
+                        playSessions.forEach { session ->
+                            val status = playSessionStatuses[session.id] ?: return@forEach
+                            if (!status.isActive && session.id != currentPlaySessionId) {
+                                playCoordinator.remove(session.id)
+                            }
+                        }
+                    }
 
                     Box(
                         modifier = Modifier
@@ -234,9 +309,18 @@ fun main() {
                                     }
                                 }
                             },
-                            onOpenPlay = {
+                            playSessions = activePlaySessions,
+                            onOpenPlay = { sessionId ->
                                 requestNavigation {
-                                    navController.navigate(PlayRoute()) { launchSingleTop = true }
+                                    val playOpen = currentBackStackEntry
+                                        ?.destination
+                                        ?.hasRoute<PlayRoute>() == true
+                                    navController.navigate(PlayRoute(sessionId.toString())) {
+                                        if (playOpen) {
+                                            popUpTo<PlayRoute> { inclusive = true }
+                                        }
+                                        launchSingleTop = true
+                                    }
                                 }
                             },
                             onLogin = openLogin,
@@ -338,7 +422,7 @@ private fun buildExitConfirmMessage(
 ): String {
     val titles = activeTasks.take(3).joinToString("\n") { "• ${it.task.title}" }
     val more = if (activeTasks.size > 3) "\n等 ${activeTasks.size} 个任务" else ""
-    val games = activePlaySessions.joinToString("\n") { "• ${it.modpack.name}" }
+    val games = activePlaySessions.joinToString("\n") { "• ${it.modpack.value.name}" }
     return buildString {
         if (activePlaySessions.isNotEmpty()) {
             append("${activePlaySessions.size} 个MC会话仍在运行：\n$games\n")

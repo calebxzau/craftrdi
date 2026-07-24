@@ -1,7 +1,7 @@
 package calebxzau.craftrdi.client.window
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.hoverable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -27,6 +28,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.input.pointer.*
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
@@ -34,6 +36,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
@@ -45,13 +48,21 @@ import calebxzau.craftrdi.client.account.AccountSessionStore
 import calebxzau.craftrdi.client.app.AppIcons
 import calebxzau.craftrdi.client.app.IconFontFamily
 import calebxzau.craftrdi.client.app.UIFontFamily
+import calebxzau.craftrdi.client.play.PlaySession
 import calebxzau.craftrdi.client.ui.PlayerHeadButton
 import calebxzau.craftrdi.client.ui.RDropdownMenuItem
 import calebxzau.craftrdi.client.ui.SimpleTooltip
+import calebxzau.craftrdi.client.ui.displayName
+import calebxzau.craftrdi.client.ui.rememberIconImage
 import calebxzau.craftrdi.client.ui.rememberSkinImage
 import calebxzau.craftrdi.client.util.baseRoundCornerRadius
 import org.koin.compose.koinInject
-import java.awt.*
+import java.awt.Cursor
+import java.awt.Dimension
+import java.awt.MouseInfo
+import java.awt.Point
+import java.awt.Window
+import java.util.UUID
 import kotlin.math.abs
 
 private val TitleBarHeight = 40.dp
@@ -74,7 +85,8 @@ fun FrameWindowScope.WindowChrome(
     onCloseRequest: () -> Unit,
     onOpenHome: () -> Unit,
     onOpenSettings: () -> Unit,
-    onOpenPlay: () -> Unit,
+    playSessions: List<PlaySession>,
+    onOpenPlay: (UUID) -> Unit,
     onLogin: () -> Unit,
     onLogout: () -> Unit,
     onOpenPersonalInfo: () -> Unit,
@@ -112,6 +124,7 @@ fun FrameWindowScope.WindowChrome(
                 onCloseRequest = onCloseRequest,
                 onOpenHome = onOpenHome,
                 onOpenSettings = onOpenSettings,
+                playSessions = playSessions,
                 onOpenPlay = onOpenPlay,
                 onLogin = onLogin,
                 onLogout = onLogout,
@@ -142,7 +155,8 @@ private fun TitleBar(
     onCloseRequest: () -> Unit,
     onOpenHome: () -> Unit,
     onOpenSettings: () -> Unit,
-    onOpenPlay: () -> Unit,
+    playSessions: List<PlaySession>,
+    onOpenPlay: (UUID) -> Unit,
     onLogin: () -> Unit,
     onLogout: () -> Unit,
     onOpenPersonalInfo: () -> Unit,
@@ -216,11 +230,7 @@ private fun TitleBar(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                ChromeIconButton(
-                    icon = "\uDB80\uDF73",
-                    description = "Minecraft",
-                    onClick = onOpenPlay
-                )
+                PlaySessionMenu(playSessions, onOpenPlay)
                 TaskMenuButton()
                 ChromeIconButton(
                     icon = AppIcons.Settings,
@@ -279,6 +289,80 @@ private fun TitleBar(
 }
 
 @Composable
+private fun PlaySessionMenu(
+    sessions: List<PlaySession>,
+    onOpenPlay: (UUID) -> Unit,
+) {
+    var expanded by remember { mutableStateOf(false) }
+
+    Box {
+        ChromeIconButton(
+            icon = "\uDB80\uDF73",
+            description = "运行中MC",
+            onClick = { expanded = true },
+        )
+        DropdownMenu(
+            expanded = expanded,
+            onDismissRequest = { expanded = false },
+            offset = DpOffset(0.dp, 12.dp),
+        ) {
+            if (sessions.isEmpty()) {
+                DropdownMenuItem(
+                    text = { Text("没有运行MC") },
+                    onClick = {},
+                    enabled = false,
+                )
+            } else {
+                sessions.asReversed().forEach { session ->
+                    val modpack by session.modpack.collectAsState()
+                    val status by session.status.collectAsState()
+                    val icon = rememberIconImage(modpack.iconUrl, modpack.mcVer.icon)
+                    DropdownMenuItem(
+                        text = {
+                            Column(Modifier.widthIn(min = 180.dp, max = 240.dp)) {
+                                Text(
+                                    text = modpack.name,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
+                                Text(
+                                    text = status.displayName(),
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
+                        },
+                        leadingIcon = {
+                            if (icon == null) {
+                                Box(
+                                    Modifier
+                                        .size(32.dp)
+                                        .clip(RoundedCornerShape(6.dp))
+                                        .background(MaterialTheme.colorScheme.surfaceVariant)
+                                )
+                            } else {
+                                Image(
+                                    bitmap = icon,
+                                    contentDescription = null,
+                                    contentScale = ContentScale.Crop,
+                                    modifier = Modifier
+                                        .size(32.dp)
+                                        .clip(RoundedCornerShape(6.dp)),
+                                )
+                            }
+                        },
+                        onClick = {
+                            expanded = false
+                            onOpenPlay(session.id)
+                        },
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
 internal fun ChromeIconButton(
     icon: String,
     description: String,
@@ -289,9 +373,7 @@ internal fun ChromeIconButton(
             onClick = onClick,
             modifier = Modifier.size(ChromeIconButtonSize),
             shape = CircleShape,
-            //color = Color.White,
             contentColor = Color.Black,
-           // border = BorderStroke(1.dp, Color.Black)
         ) {
             Box(
                 modifier = Modifier.fillMaxSize(),

@@ -50,6 +50,7 @@ data class GameLaunchRequest(
     val quickPlay: QuickPlayOptions? = null,
     val maxMemoryMb: Int = 8192,
     val extraJvmArgs: List<String> = emptyList(),
+    val additionalClasspath: List<Path> = emptyList(),
     val launcherName: String = "craftrdi",
     val launcherVersion: String = "0.1.0"
 )
@@ -110,6 +111,8 @@ sealed class GameLaunchError {
     data class MissingVersionJar(val candidates: List<Path>) : GameLaunchError()
     data class InvalidLibraryDescriptor(val descriptor: String) : GameLaunchError()
     data class UnresolvedTokens(val values: List<String>) : GameLaunchError()
+    data class InvalidAdditionalClasspath(val paths: List<Path>) : GameLaunchError()
+    data class MissingGameBridgeDependency(val dependency: String, val location: String?) : GameLaunchError()
 }
 
 class GameLaunchException(val launchError: GameLaunchError) : RuntimeException(launchError.toString())

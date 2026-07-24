@@ -40,6 +40,8 @@ import java.util.UUID
 import java.util.concurrent.atomic.AtomicInteger
 import java.util.zip.ZipFile
 import kotlin.io.path.name
+import kotlin.uuid.Uuid
+import kotlin.uuid.toJavaUuid
 
 sealed interface ModpackInstallSource {
     data object Empty : ModpackInstallSource
@@ -63,13 +65,11 @@ class ModpackInstaller(
     private val store: ModpackStore,
     private val httpClient: HttpClient,
     private val versionsDirectory: Path,
-    private val newId: () -> UUID = { UuidV7.generate() },
+    private val newId: () -> UUID = { Uuid.generateV7().toJavaUuid() },
     private val taskQueue: TaskQueue = ClientTaskManager,
     private val artifactLocator: LocalModpackArtifactLocator? = null,
     private val transfer: VerifiedFileTransfer? = null
 ) {
-    private val logger = KotlinLogging.logger {}
-
     suspend fun install(request: ModpackInstallRequest): Result<String> = runCatching {
         val normalized = normalize(request)
         validate(normalized)
@@ -86,24 +86,7 @@ class ModpackInstaller(
             "已有同名整合包正在安装"
         }
         check(store.findByName(request.name).getOrThrow() == null) { "整合包名称已存在" }
-        request.iconUrl?.let { validateImageUrl(it) }
-    }
-
-    private suspend fun validateImageUrl(url: String) {
-        try {
-            httpClient.prepareGet(url).execute { response ->
-                require(response.status.isSuccess()) { "图标地址请求失败：${response.status}" }
-                val contentType = response.headers[HttpHeaders.ContentType]?.substringBefore(';')?.trim()
-                require(contentType?.startsWith("image/", ignoreCase = true) == true) {
-                    "图标地址没有返回图片"
-                }
-            }
-        } catch (cancellation: CancellationException) {
-            throw cancellation
-        } catch (error: Exception) {
-            logger.warn(error) { "Invalid modpack icon $url: ${error.message}" }
-            throw IllegalArgumentException("无效的图标：$url")
-        }
+        request.iconUrl?.let { validateModpackIconUrl(httpClient, it) }
     }
 
     private fun createTask(request: ModpackInstallRequest): Task = Task.Leaf(
@@ -423,5 +406,24 @@ class ModpackInstaller(
             }
         }
 
+    }
+}
+
+private val modpackIconLogger = KotlinLogging.logger {}
+
+suspend fun validateModpackIconUrl(httpClient: HttpClient, url: String) {
+    try {
+        httpClient.prepareGet(url).execute { response ->
+            require(response.status.isSuccess()) { "图标地址请求失败：${response.status}" }
+            val contentType = response.headers[HttpHeaders.ContentType]?.substringBefore(';')?.trim()
+            require(contentType?.startsWith("image/", ignoreCase = true) == true) {
+                "图标地址没有返回图片"
+            }
+        }
+    } catch (cancellation: CancellationException) {
+        throw cancellation
+    } catch (error: Exception) {
+        modpackIconLogger.warn(error) { "Invalid modpack icon $url: ${error.message}" }
+        throw IllegalArgumentException("无效的图标：$url")
     }
 }

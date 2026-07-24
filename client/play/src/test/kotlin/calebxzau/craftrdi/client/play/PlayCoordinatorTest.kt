@@ -6,6 +6,7 @@ import calebxzau.craftrdi.client.database.PlayRecord
 import calebxzau.craftrdi.client.database.PlayRecordStore
 import calebxzau.craftrdi.client.game.GameLauncher
 import calebxzau.craftrdi.client.game.Modpack
+import calebxzau.craftrdi.client.modpack.ModpackModFileService
 import calebxzau.craftrdi.client.task.Task
 import calebxzau.craftrdi.client.task.TaskEntry
 import calebxzau.craftrdi.client.task.TaskQueue
@@ -20,6 +21,8 @@ import kotlin.test.assertEquals
 import kotlin.test.assertIs
 import java.nio.file.Path
 import java.util.UUID
+import kotlin.uuid.Uuid
+import kotlin.uuid.toJavaUuid
 
 class PlayCoordinatorTest {
     @Test
@@ -54,6 +57,18 @@ class PlayCoordinatorTest {
         assertIs<PlayLaunchResult.Started>(coordinator.launch(modpacks.last()))
     }
 
+    @Test
+    fun updatesMetadataForAnExistingSession() {
+        val coordinator = coordinator(HoldingTaskQueue())
+        val modpack = modpack("Old name")
+        assertIs<PlayLaunchResult.Started>(coordinator.launch(modpack))
+
+        coordinator.updateModpackMetadata(modpack.copy(name = "New name", comment = "Updated"))
+
+        assertEquals("New name", coordinator.sessions.value.single().modpack.value.name)
+        assertEquals("Updated", coordinator.sessions.value.single().modpack.value.comment)
+    }
+
     private fun coordinator(taskQueue: TaskQueue) = PlayCoordinator(
         minecraftDir = Path.of("mc"),
         identityProvider = PlayIdentityProvider {
@@ -64,12 +79,13 @@ class PlayCoordinatorTest {
         playRecordStore = FakePlayRecordStore(),
         physicalMemoryProvider = PhysicalMemoryProvider { PhysicalMemory(32768, 16384) },
         configuredMemoryMbProvider = { 0 },
+        modFileService = ModpackModFileService(Path.of("mc/versions")),
         taskQueue = taskQueue,
         scope = TestScope()
     )
 
     private fun modpack(name: String) = Modpack(
-        id = UUID.randomUUID(),
+        id = Uuid.generateV7().toJavaUuid(),
         name = name,
         mcVer = McVersion.MC20,
         loader = ModLoader.forge
@@ -80,7 +96,7 @@ class PlayCoordinatorTest {
 
         override fun submit(task: Task, dedupeKey: String?): TaskSubmission {
             if (active != null) return TaskSubmission(active!!.first, false)
-            val runId = UUID.randomUUID().toString()
+            val runId = Uuid.generateV7().toString()
             active = runId to task
             return TaskSubmission(runId, true)
         }

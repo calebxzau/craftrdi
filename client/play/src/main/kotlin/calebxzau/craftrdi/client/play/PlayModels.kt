@@ -2,6 +2,7 @@ package calebxzau.craftrdi.client.play
 
 import calebxzau.craftrdi.client.game.Modpack
 import calebxzau.craftrdi.client.game.RunningGame
+import calebxzau.craftrdi.client.gamebridge.GameBridgeLease
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -30,21 +31,29 @@ data class PlayIdentity(
 
 class PlaySession internal constructor(
     val id: UUID,
-    val modpack: Modpack
+    modpack: Modpack
 ) {
+    private val mutableModpack = MutableStateFlow(modpack)
     private val mutableStatus = MutableStateFlow(PlaySessionStatus.PREPARING)
     val console = ConsoleState()
 
+    val modpack: StateFlow<Modpack> = mutableModpack.asStateFlow()
     val status: StateFlow<PlaySessionStatus> = mutableStatus.asStateFlow()
 
     internal var taskRunId: String? = null
     internal var runningGame: RunningGame? = null
     internal var recordId: UUID? = null
     internal var exitJob: Job? = null
+    internal var gameBridgeLease: GameBridgeLease? = null
     internal var requestedEndReason: calebxzau.craftrdi.client.database.PlayEndReason? = null
 
     internal fun setStatus(status: PlaySessionStatus) {
         mutableStatus.value = status
+    }
+
+    internal fun updateModpack(modpack: Modpack) {
+        require(modpack.id == mutableModpack.value.id)
+        mutableModpack.value = modpack
     }
 
     internal fun append(line: String) {
